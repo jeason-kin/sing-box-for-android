@@ -91,7 +91,9 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
+          curl -LsS -o /dev/null -w "Kotlin marker HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.21/org.jetbrains.kotlin.android.gradle.plugin-2.4.21.pom || true
+          curl -LsS -o /dev/null -w "Kotlin plugin HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.21/kotlin-gradle-plugin-2.4.21.pom || true
+          ./gradlew --no-daemon --refresh-dependencies --info --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
       - name: Verify and collect arm64 APK
         shell: bash
         run: |
