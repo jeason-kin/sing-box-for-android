@@ -732,4 +732,6 @@
     <string name="subscription_target">关联节点选择组</string>
     <string name="subscription_no_selector">当前配置没有节点选择组，请先导入含选择组的完整配置。</string>
     <string name="subscription_result">已导入 %1$d 个节点 · 跳过 %2$d 个重复或不支持的条目</string>
+    <string name="subscription_information">订阅信息</string>
+    <string name="subscription_information_only">本次订阅只返回状态提示，已保留上次节点。</string>
 </resources>

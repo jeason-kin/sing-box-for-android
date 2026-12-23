@@ -288,6 +288,11 @@ fun ProfilesCard(
 
                 ProfileInfoRow(profile = selectedProfile)
 
+                selectedProfile?.typed?.subscriptionInformation?.takeIf { it.isNotEmpty() }?.let { information ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    io.nekohasekai.sfa.compose.screen.dashboard.SubscriptionInformation(information)
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 ProfileActionRow(

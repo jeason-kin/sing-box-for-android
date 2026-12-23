@@ -19,11 +19,14 @@
 
 ### 范围和限制
 - 普通文本和 Base64 节点列表，Shadowsocks 常见 AEAD/2022 方法、VLESS TCP/REALITY、TLS、WS、gRPC 的支持子集。
-- 跳过流量、到期和导航类伪节点、重复节点及不兼容条目。不会把空结果或失败页面替换成运行配置。
+- 流量、到期、重置及导航等订阅提示原文展示在配置卡片和编辑配置中；不参与代理切换或自动测速。重复节点及不兼容节点条目跳过。不会把空结果或失败页面替换成运行配置；若仅返回流量或到期提示，更新展示内容但仍保留上次节点。
 - 目前每个本地配置一个独立订阅源；原有远程 JSON 配置不变。
 - 不保证任意机场协议扩展兼容；不自动关闭证书检查。
 - Android WorkManager 调度受系统省电和网络状态制约，周期不是实时保证。
 - 本地 JSON 修改与订阅刷新互斥；如果打开编辑器后发生刷新，拒绝用旧副本覆盖并要求重新打开。
+
+## 测速
+沿用 sing-box 核心的 URLTest（真连接延迟测试），默认通过每个节点访问 https://www.gstatic.com/generate_204，发起 HTTPS HEAD 请求并测量响应时间，单位毫秒；超时 15 秒。不是 ICMP Ping，也不是下载带宽测试。信息行不会作为节点参加测速。
 
 ## 构建
 - Android 客户端源码基线与 `version.properties` 一致。
@@ -37,6 +40,6 @@
 Inherited upstream GPL license and attribution are kept in LICENSE and README.
 
 ## 本轮验证状态（源码开发版）
-- Kotlin/JVM：5 项解析及配置合并测试通过。
+- Kotlin/JVM：7 项解析及配置合并测试通过。
 - 官方 Linux sing-box 1.14.10：独立配置与含 Tailscale 的合成配置均通过 `check`；35 节点的合成测试保留所有非 outbound 字段。
 - Android 完整构建及手机测试仍待完成。云端 Java/Gradle 依赖解析未成功，不应将此版本视为可安装发行版。

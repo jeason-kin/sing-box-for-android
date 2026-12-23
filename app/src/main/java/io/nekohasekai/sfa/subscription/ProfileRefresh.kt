@@ -43,6 +43,7 @@ object ProfileRefresh {
         profile.type = TypedProfile.Type.Local
         profile.subscriptionTarget = SubscriptionConfig.DEFAULT_TARGET
         profile.subscriptionUserAgent = agent
+        profile.subscriptionInformation = result.information
         return result.config
     }
 
@@ -91,6 +92,7 @@ object ProfileRefresh {
         val merged = SubscriptionConfig.merge(previous, SubscriptionConfig.parse(fetchSubscription(cleanUrl, agent)), target, wasAttached || SubscriptionConfig.canAdoptManagedGroup(previous, target))
         validateSubscription(merged.config)
         typed.subscriptionTarget = target
+        typed.subscriptionInformation = merged.information
         commit(profile, previous, merged.config, merged.nodeCount, merged.skipped)
     }
 
@@ -111,11 +113,17 @@ object ProfileRefresh {
         val previous = if (file.exists()) file.readText() else null
         if (typed.isSubscription) {
             requireNotNull(previous) { "Local base configuration is missing." }
-            val merged = SubscriptionConfig.merge(
-                previous, SubscriptionConfig.parse(fetchSubscription(typed.remoteURL, typed.subscriptionUserAgent)),
-                typed.subscriptionTarget, true,
-            )
+            val feed = SubscriptionConfig.parse(fetchSubscription(typed.remoteURL, typed.subscriptionUserAgent))
+            if (feed.nodes.isEmpty()) {
+                // For example, an expired subscription can return only its
+                // status entries. Keep every working node while exposing the
+                // latest returned information.
+                typed.subscriptionInformation = feed.information
+                return commit(profile, previous, previous, 0, feed.skipped)
+            }
+            val merged = SubscriptionConfig.merge(previous, feed, typed.subscriptionTarget, true)
             validateSubscription(merged.config)
+            typed.subscriptionInformation = merged.information
             return commit(profile, previous, merged.config, merged.nodeCount, merged.skipped)
         }
         val content = HTTPClient().use { it.getString(typed.remoteURL) }
@@ -129,6 +137,7 @@ object ProfileRefresh {
         validateSubscription(merged.config)
         typed.type = TypedProfile.Type.Local
         typed.subscriptionTarget = SubscriptionConfig.DEFAULT_TARGET
+        typed.subscriptionInformation = merged.information
         return commit(profile, previous, merged.config, merged.nodeCount, merged.skipped)
     }
 

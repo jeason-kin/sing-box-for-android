@@ -761,4 +761,6 @@
     <string name="subscription_target">Attach to selector</string>
     <string name="subscription_no_selector">This configuration has no selector. Import a complete profile with a proxy selector first.</string>
     <string name="subscription_result">%1$d nodes imported · %2$d duplicate or unsupported entries skipped</string>
+    <string name="subscription_information">Subscription information</string>
+    <string name="subscription_information_only">The provider returned information only; previous nodes were kept.</string>
 </resources>

@@ -35,8 +35,8 @@ object SubscriptionConfig {
     private val json = Json { prettyPrint = true }
 
     data class Node(val name: String, val outbound: JsonObject)
-    data class Feed(val nodes: List<Node>, val skipped: Int)
-    data class Merge(val config: String, val nodeCount: Int, val skipped: Int)
+    data class Feed(val nodes: List<Node>, val skipped: Int, val information: List<String> = emptyList())
+    data class Merge(val config: String, val nodeCount: Int, val skipped: Int, val information: List<String> = emptyList())
 
     fun isJsonProfile(body: String): Boolean = body.trimStart().removePrefix("\uFEFF").trimStart().startsWith("{")
 
@@ -67,12 +67,24 @@ object SubscriptionConfig {
         }
         val decoded = if (trimmed.contains("://")) trimmed else decode64(trimmed)
         val nodes = linkedMapOf<String, Node>()
+        val information = mutableListOf<String>()
+        var informationLength = 0
         var skipped = 0
         decoded.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
+            val fragment = line.substringAfter('#', "")
+            val name = runCatching { if (fragment.isBlank()) "" else decode(fragment) }.getOrDefault("")
+            if (infoNames.containsMatchIn(name.trim())) {
+                // Preserve the provider's exact display text and ordering,
+                // including duplicate labels. They are information rows,
+                // not routable or auto-test candidates.
+                informationLength += name.length
+                require(information.size < MAX_NODES && informationLength <= 64_000) {
+                    "Subscription information is too large."
+                }
+                information.add(name)
+                return@forEach
+            }
             val node = runCatching {
-                val fragment = line.substringAfter('#', "")
-                val name = if (fragment.isBlank()) "" else decode(fragment)
-                if (infoNames.containsMatchIn(name.trim())) return@runCatching null
                 val outbound = when {
                     line.startsWith("ss://", true) -> parseSs(line)
                     line.startsWith("vless://", true) -> parseVless(line)
@@ -85,8 +97,8 @@ object SubscriptionConfig {
             }
             require(nodes.size <= MAX_NODES) { "Too many subscription nodes." }
         }
-        require(nodes.isNotEmpty()) { "No compatible SS or VLESS nodes were found." }
-        return Feed(nodes.values.toList(), skipped)
+        require(nodes.isNotEmpty() || information.isNotEmpty()) { "No compatible SS or VLESS nodes were found." }
+        return Feed(nodes.values.toList(), skipped, information.toList())
     }
 
     /**
@@ -95,6 +107,9 @@ object SubscriptionConfig {
      * and all non-outbound config fields are preserved.
      */
     fun merge(baseContent: String, feed: Feed, target: String, alreadyAttached: Boolean): Merge {
+        require(feed.nodes.isNotEmpty()) {
+            "No compatible nodes were returned. " + feed.information.joinToString("\n")
+        }
         val base = runCatching { Json.parseToJsonElement(baseContent) as? JsonObject }.getOrNull()
             ?: error("A valid JSON base configuration is required.")
         val original = outbounds(base)
@@ -160,7 +175,7 @@ object SubscriptionConfig {
         }
         return Merge(json.encodeToString(JsonObject.serializer(),
             JsonObject(base + ("outbounds" to JsonArray(targetOutbounds + group + auto + generated)))),
-            generated.size, feed.skipped)
+            generated.size, feed.skipped, feed.information)
     }
 
     fun standalone(body: String): Merge {

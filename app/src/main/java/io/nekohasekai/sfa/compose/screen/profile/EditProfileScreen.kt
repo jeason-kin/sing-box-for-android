@@ -423,7 +423,10 @@ fun EditProfileScreen(
                                     singleLine = true,
                                 )
                                 uiState.subscriptionSummary?.let { (nodes, skipped) ->
-                                    Text(stringResource(R.string.subscription_result, nodes, skipped))
+                                    Text(if (nodes == 0) stringResource(R.string.subscription_information_only) else stringResource(R.string.subscription_result, nodes, skipped))
+                                }
+                                uiState.profile?.typed?.subscriptionInformation?.takeIf { it.isNotEmpty() }?.let {
+                                    io.nekohasekai.sfa.compose.screen.dashboard.SubscriptionInformation(it)
                                 }
                             }
 

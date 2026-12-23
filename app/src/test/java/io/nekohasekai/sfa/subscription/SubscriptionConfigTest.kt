@@ -30,7 +30,8 @@ class SubscriptionConfigTest {
         val raw = SubscriptionConfig.parse(body)
         val encoded = SubscriptionConfig.parse(Base64.getEncoder().encodeToString(body.toByteArray()))
         assertEquals(2, raw.nodes.size)
-        assertEquals(3, raw.skipped)
+        assertEquals(2, raw.skipped)
+        assertEquals(listOf("剩余流量：100GB"), raw.information)
         assertEquals(raw, encoded)
         assertEquals("HK A", raw.nodes[0].name)
         assertEquals("fixture-secret", (raw.nodes[0].outbound["password"] as JsonPrimitive).content)
@@ -75,6 +76,30 @@ class SubscriptionConfigTest {
         assertEquals(JsonPrimitive(SubscriptionConfig.GROUP), outbound(result.config, "Proxy")["default"])
         assertEquals(JsonPrimitive("Proxy"), (obj(result.config)["route"] as JsonObject)["final"])
         assertTrue(SubscriptionConfig.selectors(result.config).contains("Proxy"))
+    }
+
+    @Test fun providerInformationPreservedAcrossRefreshes() {
+        val info = listOf("剩余流量：288.5 GB", "距离下次重置剩余：26 天", "套餐到期：2027-03-17", "导航页：www.示例.net")
+        val rawLines = info.map { ss.substringBefore('#') + "#" + it }
+        val initial = SubscriptionConfig.parse((rawLines + ss + reality + rawLines.first()).joinToString("\n"))
+        assertEquals(info + info.first(), initial.information)
+        assertEquals(2, initial.nodes.size)
+        assertEquals(0, initial.skipped)
+        val merged = SubscriptionConfig.merge(config, initial, "Proxy", false)
+        assertEquals(initial.information, merged.information)
+        val updated = SubscriptionConfig.parse((listOf(ss, reality, ss.substringBefore('#') + "#剩余流量：287.5 GB")).joinToString("\n"))
+        val refreshed = SubscriptionConfig.merge(merged.config, updated, "Proxy", true)
+        assertEquals(listOf("剩余流量：287.5 GB"), refreshed.information)
+        assertEquals(merged.config, refreshed.config) // Updating information alone does not restart VPN.
+    }
+
+    @Test fun informationOnlyDoesNotCreateEmptyNodeGroup() {
+        val feed = SubscriptionConfig.parse(ss.substringBefore('#') + "#套餐到期：2027-03-17")
+        assertTrue(feed.nodes.isEmpty())
+        assertEquals(listOf("套餐到期：2027-03-17"), feed.information)
+        assertThrows(IllegalArgumentException::class.java) {
+            SubscriptionConfig.merge(config, feed, "Proxy", false)
+        }
     }
 
     @Test fun sameNameDifferentEndpoint() {
