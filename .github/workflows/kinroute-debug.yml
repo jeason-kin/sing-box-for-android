@@ -112,7 +112,8 @@ jobs:
           bundle = json.loads(os.environ["KINROUTE_SIGNING_BUNDLE"])
           directory = pathlib.Path(os.environ["SIGN_DIR"])
           (directory / "kinroute.p12").write_bytes(base64.b64decode(bundle["p12"], validate=True))
-          (directory / "password").write_text(bundle["password"] + "\n")
+          (directory / "store-password").write_text(bundle["password"] + "\n")
+          (directory / "key-password").write_text(bundle["password"] + "\n")
           PYTHON
           unset KINROUTE_SIGNING_BUNDLE
           APK="$(find app/build/outputs/apk/other/debug -name '*arm64-v8a*.apk' -print -quit)"
@@ -120,7 +121,7 @@ jobs:
           mkdir -p artifact
           SIGNED="$SIGN_DIR/signed.apk"
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
-          "$APKSIGNER" sign --ks "$SIGN_DIR/kinroute.p12" --ks-type PKCS12 --ks-key-alias kinroute --ks-pass "file:$SIGN_DIR/password" --key-pass "file:$SIGN_DIR/password" --v4-signing-enabled false --out "$SIGNED" "$APK"
+          "$APKSIGNER" sign --ks "$SIGN_DIR/kinroute.p12" --ks-type PKCS12 --ks-key-alias kinroute --ks-pass "file:$SIGN_DIR/store-password" --key-pass "file:$SIGN_DIR/key-password" --v4-signing-enabled false --out "$SIGNED" "$APK"
           "$APKSIGNER" verify --print-certs "$SIGNED" | tee apk-signature.txt
           test "$(awk -F': ' '/certificate SHA-256 digest:/{print $NF}' apk-signature.txt | sort -u)" = 6e78b7fa2cd6ffb1dc0d244f71b4b80a154ffcabd2bc39cd08bd59927a9cb91d
           "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$SIGNED" | tee apk-badging.txt
