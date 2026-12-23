@@ -43,3 +43,5 @@ Inherited upstream GPL license and attribution are kept in LICENSE and README.
 - Kotlin/JVM：9 项解析、配置替换、旧版迁移及错误保护测试通过。
 - 官方 Linux sing-box 1.14.10：独立配置与含 Tailscale 的合成配置均通过 `check`；35 节点的合成测试保留所有非 outbound 字段。
 - kin.1 已由用户安装；kin.2 完整构建成功，但实机确认临时签名冲突。kin.3 改用固定签名，后续安装包都必须通过固定证书校验。
+
+Ordinary raw-node downloads use a v2rayN-compatible User-Agent by default; a custom value overrides it. For VLESS TCP/RAW, compatible redundant provider mode fields and matching server-name aliases are accepted. Unrecognized extra fields are tolerated; conflicting known server names and unsupported actual protocol or transport modes remain rejected. Exact duplicate name/config entries are deduplicated, while distinct provider names are retained. GitHub Actions delivers the verified signed APK as a single unarchived artifact.

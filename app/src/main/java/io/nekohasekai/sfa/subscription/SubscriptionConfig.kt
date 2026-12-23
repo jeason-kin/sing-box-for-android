@@ -74,7 +74,7 @@ object SubscriptionConfig {
             "Subscription did not return a node list."
         }
         val decoded = if (trimmed.contains("://")) trimmed else decode64(trimmed)
-        val nodes = linkedMapOf<String, Node>()
+        val nodes = linkedMapOf<Pair<String, String>, Node>()
         val information = mutableListOf<String>()
         var informationLength = 0
         var skipped = 0
@@ -100,7 +100,7 @@ object SubscriptionConfig {
                 } ?: return@runCatching null
                 Node(name.ifBlank { outbound.string("server") ?: "Node" }.take(96), outbound)
             }.getOrNull()
-            if (node == null || nodes.putIfAbsent(fingerprint(node.outbound), node) != null) {
+            if (node == null || nodes.putIfAbsent(node.name to fingerprint(node.outbound), node) != null) {
                 skipped++
             }
             require(nodes.size <= MAX_NODES) { "Too many subscription nodes." }
@@ -219,9 +219,14 @@ object SubscriptionConfig {
     }
 
     private fun parseSs(line: String): JsonObject {
-        var authority = line.substringAfter("://").substringBefore('#')
-        require(!authority.contains('?')) { "Unsupported Shadowsocks plugin." }
-        authority = authority.trimEnd('/')
+        val link = line.substringAfter("://").substringBefore('#')
+        // Extra subscription metadata is harmless; a real plugin changes
+        // the connection protocol and must not be silently discarded.
+        val plugins = link.substringAfter('?', "").split('&')
+            .filter { decode(it.substringBefore('=')) == "plugin" }
+            .map { decode(it.substringAfter('=', "")) }
+        require(plugins.all(String::isBlank)) { "Unsupported Shadowsocks plugin." }
+        var authority = link.substringBefore('?').trimEnd('/')
         if (!authority.contains('@')) authority = decode64(authority)
         val userInfo = authority.substringBeforeLast('@')
         val endpoint = URI("ss://" + authority.substringAfterLast('@'))
@@ -244,7 +249,10 @@ object SubscriptionConfig {
         val pairs = uri.rawQuery.orEmpty().split('&').filter(String::isNotBlank).map {
             decode(it.substringBefore('=')) to decode(it.substringAfter('=', ""))
         }
-        require(pairs.map { it.first }.distinct().size == pairs.size)
+        val mappedFields = setOf("security", "type", "flow", "encryption", "headerType", "fp", "sni", "servername",
+            "mode", "pbk", "sid", "path", "host", "serviceName", "alpn")
+        require(pairs.filter { it.first in mappedFields }.groupBy { it.first }
+            .values.all { entries -> entries.map { it.second }.distinct().size == 1 })
         val params = pairs.toMap()
         val security = params["security"].orEmpty().ifBlank { "none" }
         val transport = params["type"].orEmpty().ifBlank { "tcp" }
@@ -254,10 +262,19 @@ object SubscriptionConfig {
         require(security in setOf("none", "tls", "reality"))
         require(flow in setOf("", "xtls-rprx-vision") && (flow.isEmpty() || transport in setOf("tcp", "raw")))
         require(params["headerType"].orEmpty() in setOf("", "none"))
+        // The gRPC mode has no meaning for TCP/RAW/WS. On actual gRPC,
+        // accept the ordinary single-stream mode and reject unmapped modes.
+        val mode = params["mode"].orEmpty()
+        require(transport != "grpc" || mode in setOf("", "gun"))
+        // Providers may send both spellings of the TLS server name. Require
+        // agreement if both are provided; never silently override a name.
+        val sni = params["sni"].orEmpty()
+        val serverName = params["servername"].orEmpty()
+        require(sni.isEmpty() || serverName.isEmpty() || sni.equals(serverName, ignoreCase = true))
         val fingerprint = params["fp"].orEmpty()
-        // Do not silently ignore unrecognised security or transport options.
-        val known = setOf("security", "type", "flow", "encryption", "headerType", "fp", "sni", "pbk", "sid", "spx", "path", "host", "serviceName", "alpn")
-        require(params.keys.all { it in known })
+        // Unrecognised extension fields are not a reason to hide a node.
+        // Explicit protocol/security/transport settings above still need
+        // to be representable by the core. Do not disable TLS validation.
         return buildJsonObject {
             put("type", "vless")
             put("server", server(uri))
@@ -267,7 +284,7 @@ object SubscriptionConfig {
             if (security != "none") {
                 put("tls", buildJsonObject {
                     put("enabled", true)
-                    params["sni"]?.takeIf(String::isNotBlank)?.let { put("server_name", it) }
+                    sni.ifBlank { serverName }.takeIf(String::isNotBlank)?.let { put("server_name", it) }
                     params["alpn"]?.takeIf(String::isNotBlank)?.let { put("alpn", array(it.split(','))) }
                     if (fingerprint.isNotBlank() || security == "reality") {
                         put("utls", buildJsonObject {

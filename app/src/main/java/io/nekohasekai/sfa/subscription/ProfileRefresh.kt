@@ -25,9 +25,14 @@ object ProfileRefresh {
         }
         require(agent.length <= 256 && agent.none { it == '\r' || it == '\n' }) { "Invalid User-Agent." }
         return try {
-            HTTPClient().use { it.getString(url.trim(), agent.ifBlank { HTTPClient.userAgent }) }
-        } catch (_: Exception) {
-            error("Subscription download failed. Check the URL and connection.")
+            HTTPClient().use { it.getString(url.trim(), agent.ifBlank { "v2rayN" }) }
+        } catch (e: Exception) {
+            // libbox HTTP errors can include the entire server response,
+            // and network errors may embed the secret subscription URL.
+            // Display only a verified status code, never the response or URL.
+            val status = Regex("^HTTP ([1-5][0-9]{2})(?:\\s|$)").find(e.message.orEmpty())?.groupValues?.get(1)
+            if (status != null) error("Subscription server returned HTTP $status. Existing nodes were kept.")
+            error("Subscription download failed: connection or TLS error. Existing nodes were kept.")
         }
     }
 

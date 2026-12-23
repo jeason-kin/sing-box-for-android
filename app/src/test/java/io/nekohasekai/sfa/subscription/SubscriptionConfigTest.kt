@@ -77,6 +77,34 @@ class SubscriptionConfigTest {
         assertEquals(JsonPrimitive("01234567"), (tls["reality"] as JsonObject)["short_id"])
     }
 
+    @Test fun realityProviderAliasesAndTcpMode() {
+        val variant = reality.replace("&headerType=", "&mode=multi")
+            .replace("&sni=example.org", "&sni=example.org&servername=example.org")
+        assertEquals(SubscriptionConfig.parse(reality), SubscriptionConfig.parse(variant))
+        val aliasOnly = variant.replace("&sni=example.org", "")
+        assertEquals(SubscriptionConfig.parse(variant), SubscriptionConfig.parse(aliasOnly))
+        val conflicting = variant.replace("servername=example.org", "servername=other.example")
+        val unsupportedTransport = variant.replace("type=tcp", "type=xhttp")
+        val extra = variant.replace("mode=multi", "mode=provider-extension&unmapped=multi")
+        assertEquals(SubscriptionConfig.parse(variant), SubscriptionConfig.parse(extra))
+        listOf(conflicting, unsupportedTransport).forEach {
+            val rejected = SubscriptionConfig.parse("$ss\n$it")
+            assertEquals(1, rejected.nodes.size)
+            assertEquals(1, rejected.skipped)
+        }
+    }
+
+    @Test fun harmlessExtensionsAndDistinctProviderLabels() {
+        val extended = ss.replace("#", "?providerExtension=value#")
+        assertEquals(SubscriptionConfig.parse(ss), SubscriptionConfig.parse(extended))
+        val plugin = ss.replace("#", "?plugin=unsupported#")
+        assertEquals(1, SubscriptionConfig.parse("$ss\n$plugin").skipped)
+        val alias = ss.replace("#HK%20A", "#HK%20Alias")
+        val feed = SubscriptionConfig.parse("$ss\n$alias")
+        assertEquals(2, feed.nodes.size)
+        assertEquals(listOf("HK A", "HK Alias"), feed.nodes.map { it.name })
+    }
+
     @Test fun mergeRetainsLocalConfiguration() {
         val first = SubscriptionConfig.merge(config, SubscriptionConfig.parse("$ss\n$reality"), "Proxy", false)
         for (key in obj(config).keys - "outbounds") assertEquals(obj(config)[key], obj(first.config)[key])
