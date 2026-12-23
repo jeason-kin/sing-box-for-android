@@ -42,14 +42,23 @@ jobs:
       - name: Install pinned Android SDK and NDK
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.0.13004108" "platform-tools"
-          printf 'ANDROID_NDK_HOME=%s\n' "$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+          SDK="$RUNNER_TEMP/kinroute-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+          echo "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  $RUNNER_TEMP/android-tools.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.0.13004108" "platform-tools"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nANDROID_NDK_HOME=%s\n' "$SDK" "$SDK" "$SDK/ndk/28.0.13004108" >> "$GITHUB_ENV"
       - name: Restore official libbox cache
         uses: actions/cache@v4
         id: core-cache
         with:
-          path: app/libs/libbox.aar
+          path: |
+            app/libs/libbox.aar
+            app/libs/libbox-legacy.aar
           key: kinroute-official-libbox-arm64-v1.14.10-b668747-ndk-r28-go1.26.12
       - name: Build official arm64 libbox
         if: steps.core-cache.outputs.cache-hit != 'true'
@@ -65,8 +74,7 @@ jobs:
       - name: Verify library architecture
         run: |
           unzip -Z1 app/libs/libbox.aar | grep -E '^jni/arm64-v8a/libbox\.so$'
-          # Only the other flavor is built. Keep a legacy AAR for Gradle configurations if cached.
-          test -f app/libs/libbox-legacy.aar || cp app/libs/libbox.aar app/libs/libbox-legacy.aar
+          test -f app/libs/libbox-legacy.aar
       - name: Configure Gradle
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
         with:
