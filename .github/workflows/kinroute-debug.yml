@@ -1,0 +1,98 @@
+name: KinRoute Android debug
+on:
+  push:
+    branches: [subscription-dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kinroute-debug-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout KinRoute
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          fetch-depth: 1
+          submodules: recursive
+          persist-credentials: false
+      - name: Checkout official sing-box core
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          repository: SagerNet/sing-box
+          ref: v1.14.10
+          path: sing-box-core
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pinned core revision
+        run: test "$(git -C sing-box-core rev-parse HEAD)" = b6687472371b340a3eb800beeba34d899c5df659
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Set up JDK
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android SDK and NDK
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.0.13004108" "platform-tools"
+          printf 'ANDROID_NDK_HOME=%s\n' "$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+      - name: Restore official libbox cache
+        uses: actions/cache@v4
+        id: core-cache
+        with:
+          path: app/libs/libbox.aar
+          key: kinroute-official-libbox-arm64-v1.14.10-b668747-ndk-r28-go1.26.12
+      - name: Build official arm64 libbox
+        if: steps.core-cache.outputs.cache-hit != 'true'
+        working-directory: sing-box-core
+        shell: bash
+        run: |
+          git tag -f v1.14.10
+          make lib_install
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          go run ./cmd/internal/build_libbox -target android -platform android/arm64
+          mkdir -p ../app/libs
+          cp libbox.aar libbox-legacy.aar ../app/libs/
+      - name: Verify library architecture
+        run: |
+          unzip -Z1 app/libs/libbox.aar | grep -E '^jni/arm64-v8a/libbox\.so$'
+          # Only the other flavor is built. Keep a legacy AAR for Gradle configurations if cached.
+          test -f app/libs/libbox-legacy.aar || cp app/libs/libbox.aar app/libs/libbox-legacy.aar
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
+        with:
+          cache-provider: basic
+      - name: Test and assemble debug APK
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
+      - name: Verify and collect arm64 APK
+        shell: bash
+        run: |
+          APK="$(find app/build/outputs/apk/other/debug -name '*arm64-v8a*.apk' -print -quit)"
+          test -n "$APK" && test -f "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$APK" | tee apk-badging.txt
+          grep -q "package: name='com.jeasonkin.kinroute'" apk-badging.txt
+          unzip -Z1 "$APK" | grep -E '^lib/arm64-v8a/libbox\.so$'
+          mkdir -p artifact
+          cp "$APK" artifact/KinRoute-1.14.10-kin.1-arm64-debug.apk
+          (cd artifact && sha256sum *.apk > SHA256SUMS)
+          cp apk-badging.txt artifact/
+      - name: Upload tested APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KinRoute-arm64-debug
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 3
