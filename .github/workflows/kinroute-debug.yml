@@ -50,10 +50,10 @@ jobs:
           mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
           SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.0.13004108" "platform-tools"
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-37.1" "platforms;android-24" "platforms;android-21" "build-tools;37.0.0" "ndk;28.0.13004108" "platform-tools"
           printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nANDROID_NDK_HOME=%s\n' "$SDK" "$SDK" "$SDK/ndk/28.0.13004108" >> "$GITHUB_ENV"
       - name: Restore official libbox cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         id: core-cache
         with:
           path: |
@@ -75,6 +75,14 @@ jobs:
         run: |
           unzip -Z1 app/libs/libbox.aar | grep -E '^jni/arm64-v8a/libbox\.so$'
           test -f app/libs/libbox-legacy.aar
+      - name: Cache verified core libraries
+        if: steps.core-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            app/libs/libbox.aar
+            app/libs/libbox-legacy.aar
+          key: kinroute-official-libbox-arm64-v1.14.10-b668747-ndk-r28-go1.26.12
       - name: Configure Gradle
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
         with:
