@@ -757,7 +757,7 @@
     <string name="subscription_ordinary">Node subscription (SS / VLESS)</string>
     <string name="subscription_new_hint">Creates a separate proxy profile. To retain Tailscale, import your existing JSON and attach the subscription in Edit profile instead.</string>
     <string name="subscription_user_agent">Subscription User-Agent (optional)</string>
-    <string name="subscription_attach_hint">Updates only the Subscription · Nodes group, leaving your routes, DNS, Tailscale and manual nodes intact. Clear the URL and save to stop refreshes while keeping the current nodes.</string>
+    <string name="subscription_attach_hint">Replaces the proxy nodes in the selected group. Routes, DNS, Tailscale, direct connections and unrelated groups are preserved. Clear the URL and save to stop refreshes while keeping the current nodes.</string>
     <string name="subscription_target">Attach to selector</string>
     <string name="subscription_no_selector">This configuration has no selector. Import a complete profile with a proxy selector first.</string>
     <string name="subscription_result">%1$d nodes imported · %2$d duplicate or unsupported entries skipped</string>

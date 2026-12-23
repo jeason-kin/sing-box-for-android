@@ -13,8 +13,8 @@ import java.security.MessageDigest
 import java.util.UUID
 
 /**
- * A node feed is not a complete sing-box profile. Only merge the dedicated
- * managed group; a provider cannot replace local routes, DNS, or endpoints.
+ * A node feed is not a complete sing-box profile. Replace proxy nodes in the selected group; a provider cannot replace
+ * local routes, DNS, or endpoints.
  */
 object SubscriptionConfig {
     const val GROUP = "Subscription · Nodes"
@@ -49,15 +49,23 @@ object SubscriptionConfig {
     fun canAdoptManagedGroup(content: String, target: String): Boolean = runCatching {
         val config = Json.parseToJsonElement(content) as JsonObject
         val existing = outbounds(config).associateBy { it.string("tag") }
-        val members = existing[GROUP]?.members().orEmpty()
-        val nodes = members.filter { it != AUTO }
-        existing[target]?.members()?.contains(GROUP) == true &&
-            existing[GROUP]?.string("type") == "selector" &&
-            existing[AUTO]?.string("type") == "urltest" && nodes.isNotEmpty() &&
-            existing[AUTO]?.members() == nodes && nodes.all {
-                it.startsWith(PREFIX) && existing[it]?.string("type") in setOf("shadowsocks", "vless")
-            }
+        val members = existing[target]?.members().orEmpty()
+        val legacy = existing[GROUP]
+        val nodes = (if (legacy != null) legacy.members() else members)
+            .filter { it.startsWith(PREFIX) }
+        nodes.isNotEmpty() &&
+            existing[AUTO]?.string("type") == "urltest" &&
+            existing[AUTO]?.members() == nodes &&
+            nodes.all { existing[it]?.string("type") in proxyTypes } &&
+            if (legacy != null) {
+                GROUP in members && legacy.string("type") == "selector" &&
+                    legacy.members() == nodes + AUTO
+            } else AUTO in members
     }.getOrDefault(false)
+
+    private val proxyTypes = setOf("shadowsocks", "vless", "vmess", "trojan",
+        "hysteria", "hysteria2", "tuic", "wireguard", "socks", "http", "ssh",
+        "shadowtls", "anytls", "tor", "naive")
 
     fun parse(body: String): Feed {
         require(body.length <= MAX_FEED_SIZE) { "Subscription is too large." }
@@ -102,9 +110,9 @@ object SubscriptionConfig {
     }
 
     /**
-     * Reserved groups are created on first attachment, then used as the
-     * authoritative list of managed nodes on future refreshes. Manual nodes
-     * and all non-outbound config fields are preserved.
+     * The selected selector owns the subscription's proxy nodes. Refreshes
+     * replace those nodes, keep direct/non-proxy choices and unrelated
+     * outbounds, and migrate the previous nested group on the first refresh.
      */
     fun merge(baseContent: String, feed: Feed, target: String, alreadyAttached: Boolean): Merge {
         require(feed.nodes.isNotEmpty()) {
@@ -114,22 +122,21 @@ object SubscriptionConfig {
             ?: error("A valid JSON base configuration is required.")
         val original = outbounds(base)
         val existing = original.associateBy { it.string("tag") }
-        require(target != GROUP && target != AUTO && existing[target]?.string("type") == "selector") {
+        val selector = existing[target]
+        require(target != GROUP && target != AUTO && selector?.string("type") == "selector") {
             "Choose an existing proxy selector."
         }
         val oldGroup = existing[GROUP]
         val oldAuto = existing[AUTO]
-        if (!alreadyAttached) {
-            require(oldGroup == null && oldAuto == null) { "Subscription group name is already in use." }
-        } else {
-            require(oldGroup?.string("type") == "selector" && oldAuto?.string("type") == "urltest") {
-                "Subscription group was removed or modified; the previous configuration was retained."
+        if (alreadyAttached || oldGroup != null || oldAuto != null) {
+            require(canAdoptManagedGroup(baseContent, target)) {
+                "Subscription group was removed, modified, or already in use; the previous configuration was retained."
             }
         }
-        val oldTags = oldGroup?.members().orEmpty().filter { it != AUTO }.toSet()
-        require(oldTags.all { it.startsWith(PREFIX) && existing[it]?.string("type") in setOf("shadowsocks", "vless") }) {
-            "Subscription group contains unmanaged nodes."
-        }
+        val targetMembers = requireNotNull(selector).members()
+        val oldTags = (targetMembers + oldGroup?.members().orEmpty())
+            .filter { existing[it]?.string("type") in proxyTypes }.toSet()
+        val retainedMembers = targetMembers.filter { it !in oldTags && it != GROUP && it != AUTO }
         val preserved = original.filter { it.string("tag") !in oldTags && it.string("tag") !in setOf(GROUP, AUTO) }
         val used = preserved.mapNotNull { it.string("tag") }.toMutableSet()
         used.addAll(listOf(GROUP, AUTO))
@@ -147,15 +154,8 @@ object SubscriptionConfig {
             JsonObject(node.outbound + ("tag" to JsonPrimitive(tag)))
         }
         val nodeTags = generated.map { requireNotNull(it.string("tag")) }
-        val groupMembers = nodeTags + AUTO
-        val oldDefault = oldGroup?.string("default")
-        val selectedDefault = oldDefault?.takeIf { it in groupMembers } ?: nodeTags.first()
-        val group = buildJsonObject {
-            put("type", "selector")
-            put("tag", GROUP)
-            put("outbounds", array(groupMembers))
-            put("default", selectedDefault)
-        }
+        val oldDefault = selector.string("default").let { if (it == GROUP) oldGroup?.string("default") else it }
+        val selectedDefault = oldDefault?.takeIf { it in nodeTags || it == AUTO } ?: nodeTags.first()
         val auto = buildJsonObject {
             put("type", "urltest")
             put("tag", AUTO)
@@ -163,29 +163,23 @@ object SubscriptionConfig {
         }
         val targetOutbounds = preserved.map { outbound ->
             if (outbound.string("tag") == target) {
-                JsonObject(outbound + ("outbounds" to array((outbound.members() + GROUP).distinct())))
+                JsonObject(outbound + mapOf(
+                    "outbounds" to array((nodeTags + AUTO + retainedMembers).distinct()),
+                    "default" to JsonPrimitive(selectedDefault),
+                ))
             } else {
-                // Refuse to remove a managed node directly referenced by any
-                // unrelated group. The core validates other references.
-                require(outbound.members().none { it in oldTags && it !in nodeTags }) {
+                require(outbound.members().none { it == GROUP || it in oldTags && it !in nodeTags }) {
                     "An external group still references a removed subscription node."
                 }
                 outbound
             }
         }
         return Merge(json.encodeToString(JsonObject.serializer(),
-            JsonObject(base + ("outbounds" to JsonArray(targetOutbounds + group + auto + generated)))),
+            JsonObject(base + ("outbounds" to JsonArray(targetOutbounds + auto + generated)))),
             generated.size, feed.skipped, feed.information)
     }
 
-    fun standalone(body: String): Merge {
-        val result = merge(DEFAULT_CONFIG, parse(body), DEFAULT_TARGET, false)
-        val config = Json.parseToJsonElement(result.config) as JsonObject
-        val updated = outbounds(config).map {
-            if (it.string("tag") == DEFAULT_TARGET) JsonObject(it + ("default" to JsonPrimitive(GROUP))) else it
-        }
-        return result.copy(config = json.encodeToString(JsonObject.serializer(), JsonObject(config + ("outbounds" to JsonArray(updated)))))
-    }
+    fun standalone(body: String): Merge = merge(DEFAULT_CONFIG, parse(body), DEFAULT_TARGET, false)
 
     private fun outbounds(base: JsonObject): List<JsonObject> =
         (base["outbounds"] as? JsonArray).orEmpty().map { it as? JsonObject ?: error("Invalid outbound.") }

@@ -72,7 +72,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = getVersionProps("VERSION_CODE").toInt()
-        versionName = getVersionProps("VERSION_NAME") + "-kin.1"
+        versionName = getVersionProps("VERSION_NAME") + "-kin.2"
         base.archivesName.set("KinRoute-${versionName}")
     }
 

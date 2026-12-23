@@ -11,8 +11,8 @@
 
 ### 保留 Tailscale / 自定义分流
 先将原有合法 JSON 配置导入为本地配置，再进入「编辑配置」→「普通节点订阅」。
-填入 HTTPS 地址，选择关联的现有代理 selector，保存。原有选择组会增加一个 `Subscription · Nodes` 入口；在组页面选择这个入口后，可直接切换订阅节点，也可选择 `Subscription · Auto`。
-更新只替换该订阅组的节点，不覆盖 DNS、路由、Tailscale endpoint、或原先手工维护的节点。原本手工节点仍可选；不要误删它们。
+填入 HTTPS 地址，选择关联的现有代理 selector，保存。订阅直接替换该选择组中的旧代理节点，直接在原选择组切换；也可选择 `Subscription · Auto`。旧版嵌套的 `Subscription · Nodes` 组在下一次成功刷新时迁移。
+不覆盖 DNS、路由、Tailscale endpoint、直连及其他无关组。若其他配置引用了被替换的节点而导致无法通过配置校验，则保留原配置并报错。
 若首次使用新安装的独立客户端，Tailscale 可能需要重新登录。
 在配置页面点击刷新或启用自动更新。清空订阅链接并保存会停止后续更新，但保留现有节点；重新填写即可恢复。
 导出普通 JSON 会保留运行配置和节点，但不会导出订阅 URL 或登录状态。导入后需要重新填写订阅地址。
@@ -39,7 +39,7 @@
 ## License
 Inherited upstream GPL license and attribution are kept in LICENSE and README.
 
-## 本轮验证状态（源码开发版）
-- Kotlin/JVM：7 项解析及配置合并测试通过。
+## 验证状态
+- Kotlin/JVM：9 项解析、配置替换、旧版迁移及错误保护测试通过。
 - 官方 Linux sing-box 1.14.10：独立配置与含 Tailscale 的合成配置均通过 `check`；35 节点的合成测试保留所有非 outbound 字段。
-- Android 完整构建及手机测试仍待完成。云端 Java/Gradle 依赖解析未成功，不应将此版本视为可安装发行版。
+- kin.1 已通过完整 Android 构建并由用户安装；kin.2 修改需重新通过 Android CI 和手机验证。

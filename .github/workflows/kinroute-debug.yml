@@ -105,7 +105,7 @@ jobs:
           grep -q "package: name='com.jeasonkin.kinroute'" apk-badging.txt
           unzip -Z1 "$APK" | grep -E '^lib/arm64-v8a/libbox\.so$'
           mkdir -p artifact
-          cp "$APK" artifact/KinRoute-1.14.10-kin.1-arm64-debug.apk
+          cp "$APK" artifact/KinRoute-1.14.10-kin.2-arm64-debug.apk
           (cd artifact && sha256sum *.apk > SHA256SUMS)
           cp apk-badging.txt artifact/
       - name: Upload tested APK

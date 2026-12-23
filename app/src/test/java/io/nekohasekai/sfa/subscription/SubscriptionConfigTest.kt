@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.*
+import kotlinx.serialization.json.jsonArray
 import org.junit.Test
 import java.util.Base64
 
@@ -25,6 +26,42 @@ class SubscriptionConfigTest {
     private fun outbound(value: String, tag: String): JsonObject =
         (obj(value)["outbounds"] as JsonArray).map { it as JsonObject }.single { it["tag"] == JsonPrimitive(tag) }
 
+    private fun tags(value: String) =
+        obj(value)["outbounds"]!!.jsonArray.map { ((it as JsonObject)["tag"] as JsonPrimitive).content }
+    private fun members(value: String, tag: String) =
+        outbound(value, tag)["outbounds"]!!.jsonArray.map { (it as JsonPrimitive).content }
+
+    @Test fun migratesNestedGroupAndOldProxyNodes() {
+        val legacy = config.replace(
+            "\"outbounds\":[\"manual\"]",
+            "\"outbounds\":[\"manual\",\"Subscription · Nodes\"]",
+        ).replace(
+            "{\"type\":\"direct\",\"tag\":\"direct\"}",
+            """{"type":"direct","tag":"direct"},
+                {"type":"selector","tag":"Subscription · Nodes","outbounds":["Sub · HK A","Subscription · Auto"],"default":"Sub · HK A"},
+                {"type":"urltest","tag":"Subscription · Auto","outbounds":["Sub · HK A"]},
+                {"type":"shadowsocks","tag":"Sub · HK A","server":"ss.example","server_port":443,"method":"chacha20-ietf-poly1305","password":"fixture-secret"}""",
+        )
+        assertTrue(SubscriptionConfig.canAdoptManagedGroup(legacy, "Proxy"))
+        val merged = SubscriptionConfig.merge(legacy, SubscriptionConfig.parse(reality), "Proxy", true)
+        assertFalse(tags(merged.config).contains("manual"))
+        assertFalse(tags(merged.config).contains("Sub · HK A"))
+        assertFalse(tags(merged.config).contains(SubscriptionConfig.GROUP))
+        assertEquals(listOf("Sub · SG 02", SubscriptionConfig.AUTO), members(merged.config, "Proxy"))
+        assertTrue(SubscriptionConfig.canAdoptManagedGroup(merged.config, "Proxy"))
+        for (key in obj(config).keys - "outbounds") assertEquals(obj(config)[key], obj(merged.config)[key])
+    }
+
+    @Test fun refusesDeletingNodeReferencedByAnotherGroup() {
+        val shared = config.replace(
+            "{\"type\":\"direct\",\"tag\":\"direct\"}",
+            """{"type":"direct","tag":"direct"},{"type":"selector","tag":"Other","outbounds":["manual"]}""",
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SubscriptionConfig.merge(shared, SubscriptionConfig.parse(ss), "Proxy", false)
+        }
+    }
+
     @Test fun rawAndBase64Feeds() {
         val body = "$ss\n$reality\n$ss\n" + ss.substringBefore('#') + "#剩余流量：100GB\nvmess://unsupported"
         val raw = SubscriptionConfig.parse(body)
@@ -43,8 +80,11 @@ class SubscriptionConfigTest {
     @Test fun mergeRetainsLocalConfiguration() {
         val first = SubscriptionConfig.merge(config, SubscriptionConfig.parse("$ss\n$reality"), "Proxy", false)
         for (key in obj(config).keys - "outbounds") assertEquals(obj(config)[key], obj(first.config)[key])
-        assertEquals(outbound(config, "manual"), outbound(first.config, "manual"))
-        assertEquals(JsonPrimitive("manual"), outbound(first.config, "Proxy")["default"])
+        assertFalse(tags(first.config).contains("manual"))
+        assertFalse(tags(first.config).contains(SubscriptionConfig.GROUP))
+        assertEquals(JsonPrimitive("Sub · HK A"), outbound(first.config, "Proxy")["default"])
+        assertEquals(listOf("Sub · HK A", "Sub · SG 02", SubscriptionConfig.AUTO), members(first.config, "Proxy"))
+        assertEquals(outbound(config, "direct"), outbound(first.config, "direct"))
         assertEquals(2, first.nodeCount)
         val second = SubscriptionConfig.merge(first.config, SubscriptionConfig.parse(reality), "Proxy", true)
         assertEquals(1, second.nodeCount)
@@ -52,8 +92,10 @@ class SubscriptionConfigTest {
         val tags = (obj(second.config)["outbounds"] as JsonArray).map { (it as JsonObject)["tag"] }
         assertFalse(tags.contains(JsonPrimitive("Sub · HK A")))
         assertTrue(tags.contains(JsonPrimitive("Sub · SG 02")))
-        assertEquals(JsonPrimitive("Sub · SG 02"), outbound(second.config, SubscriptionConfig.GROUP)["default"])
-        assertEquals(outbound(config, "manual"), outbound(second.config, "manual"))
+        assertEquals(JsonPrimitive("Sub · SG 02"), outbound(second.config, "Proxy")["default"])
+        assertFalse(tags(second.config).contains("manual"))
+        assertFalse(tags(second.config).contains(SubscriptionConfig.GROUP))
+        assertEquals(listOf("Sub · SG 02", SubscriptionConfig.AUTO), members(second.config, "Proxy"))
         // A third identical refresh must not write or reload the service.
         assertEquals(second.config, SubscriptionConfig.merge(second.config, SubscriptionConfig.parse(reality), "Proxy", true).config)
     }
@@ -63,17 +105,21 @@ class SubscriptionConfigTest {
             assertThrows(IllegalArgumentException::class.java) { SubscriptionConfig.parse(it) }
         }
         val first = SubscriptionConfig.merge(config, SubscriptionConfig.parse(ss), "Proxy", false)
+        val modified = first.config.replace("\"type\": \"urltest\"", "\"type\": \"selector\"")
+        assertNotEquals(first.config, modified)
         assertThrows(IllegalArgumentException::class.java) {
-            SubscriptionConfig.merge(first.config, SubscriptionConfig.parse(ss), "Proxy", false)
+            SubscriptionConfig.merge(modified, SubscriptionConfig.parse(ss), "Proxy", true)
         }
         assertThrows(IllegalArgumentException::class.java) {
             SubscriptionConfig.merge(config, SubscriptionConfig.parse(ss), "missing", false)
         }
+
     }
 
     @Test fun standaloneUsesSubscriptionByDefault() {
         val result = SubscriptionConfig.standalone("$ss\n$reality")
-        assertEquals(JsonPrimitive(SubscriptionConfig.GROUP), outbound(result.config, "Proxy")["default"])
+        assertEquals(JsonPrimitive("Sub · HK A"), outbound(result.config, "Proxy")["default"])
+        assertEquals(listOf("Sub · HK A", "Sub · SG 02", SubscriptionConfig.AUTO, "direct"), members(result.config, "Proxy"))
         assertEquals(JsonPrimitive("Proxy"), (obj(result.config)["route"] as JsonObject)["final"])
         assertTrue(SubscriptionConfig.selectors(result.config).contains("Proxy"))
     }
