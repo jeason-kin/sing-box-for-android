@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -303,8 +304,8 @@ fun EditProfileScreen(
                     }
                 }
 
-                // Remote Profile Options
-                if (uiState.profileType == TypedProfile.Type.Remote) {
+                // Remote profile or ordinary node subscription
+                if (uiState.profileType != null) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors =
@@ -335,11 +336,14 @@ fun EditProfileScreen(
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.remote_configuration),
+                                            text = stringResource(
+                                                if (uiState.profileType == TypedProfile.Type.Local) R.string.subscription_ordinary
+                                                else R.string.remote_configuration,
+                                            ),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = MaterialTheme.colorScheme.tertiary,
                                         )
-                                        uiState.lastUpdated?.let { lastUpdated ->
+                                        uiState.lastUpdated?.takeIf { it.time > 0 }?.let { lastUpdated ->
                                             Text(
                                                 text =
                                                 stringResource(
@@ -358,7 +362,8 @@ fun EditProfileScreen(
                                 // Update button in top-right corner
                                 IconButton(
                                     onClick = { viewModel.updateRemoteProfile() },
-                                    enabled = !uiState.isUpdating && !uiState.showUpdateSuccess,
+                                    enabled = !uiState.isUpdating && !uiState.showUpdateSuccess && !uiState.hasChanges &&
+                                        uiState.profile?.typed?.canRefresh == true,
                                 ) {
                                     when {
                                         uiState.isUpdating -> {
@@ -392,6 +397,35 @@ fun EditProfileScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                             )
+
+                            if (uiState.profileType == TypedProfile.Type.Local) {
+                                Text(stringResource(R.string.subscription_attach_hint), style = MaterialTheme.typography.bodySmall)
+                                if (uiState.profile?.typed?.isSubscription == true) {
+                                    Text(stringResource(R.string.subscription_target) + ": " + uiState.subscriptionTarget)
+                                } else {
+                                    Text(stringResource(R.string.subscription_target))
+                                    uiState.subscriptionTargets.forEach { target ->
+                                        FilterChip(
+                                            selected = target == uiState.subscriptionTarget,
+                                            onClick = { viewModel.updateSubscriptionTarget(target) },
+                                            label = { Text(target) },
+                                        )
+                                    }
+                                    if (uiState.subscriptionTargets.isEmpty()) {
+                                        Text(stringResource(R.string.subscription_no_selector), style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                                OutlinedTextField(
+                                    value = uiState.subscriptionUserAgent,
+                                    onValueChange = viewModel::updateSubscriptionUserAgent,
+                                    label = { Text(stringResource(R.string.subscription_user_agent)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                )
+                                uiState.subscriptionSummary?.let { (nodes, skipped) ->
+                                    Text(stringResource(R.string.subscription_result, nodes, skipped))
+                                }
+                            }
 
                             HorizontalDivider()
 
@@ -534,7 +568,7 @@ fun EditProfileScreen(
                     Button(
                         onClick = { viewModel.saveChanges() },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !uiState.isSaving && uiState.autoUpdateIntervalError == null,
+                        enabled = !uiState.isSaving && !uiState.isUpdating && uiState.autoUpdateIntervalError == null,
                     ) {
                         if (uiState.isSaving) {
                             CircularProgressIndicator(

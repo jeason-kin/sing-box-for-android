@@ -380,10 +380,10 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
     private fun processQRCode(value: String) {
         try {
             val uri = Uri.parse(value)
-            require(uri.scheme == "sing-box" && uri.host == "import-remote-profile") {
+            require(uri.scheme in setOf("sing-box", "kinroute") && uri.host == "import-remote-profile") {
                 getApplication<Application>().getString(R.string.error_invalid_remote_profile_uri)
             }
-            Libbox.parseRemoteProfileImportLink(uri.toString())
+            Libbox.parseRemoteProfileImportLink(uri.toString().replaceFirst("kinroute://", "sing-box://"))
             _uiState.update { it.copy(result = QRScanResult.RemoteProfile(uri)) }
         } catch (e: Exception) {
             lastRejectedQRCode = value

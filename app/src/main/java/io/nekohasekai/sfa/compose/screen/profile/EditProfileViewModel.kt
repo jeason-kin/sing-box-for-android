@@ -12,7 +12,8 @@ import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.database.TypedProfile
-import io.nekohasekai.sfa.utils.HTTPClient
+import io.nekohasekai.sfa.subscription.ProfileRefresh
+import io.nekohasekai.sfa.subscription.SubscriptionConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,10 @@ data class EditProfileUiState(
     val icon: String? = null,
     val profileType: TypedProfile.Type? = null,
     val remoteUrl: String = "",
+    val subscriptionTarget: String = "",
+    val subscriptionTargets: List<String> = emptyList(),
+    val subscriptionUserAgent: String = "",
+    val subscriptionSummary: Pair<Int, Int>? = null,
     val autoUpdate: Boolean = false,
     val autoUpdateInterval: Int = 60,
     val lastUpdated: Date? = null,
@@ -38,6 +43,8 @@ data class EditProfileUiState(
     val originalName: String = "",
     val originalIcon: String? = null,
     val originalRemoteUrl: String = "",
+    val originalSubscriptionTarget: String = "",
+    val originalSubscriptionUserAgent: String = "",
     val originalAutoUpdate: Boolean = false,
     val originalAutoUpdateInterval: Int = 60,
     // State flags
@@ -74,6 +81,9 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                 }
 
                 val typedProfile = profile.typed
+                val targets = if (typedProfile.type == TypedProfile.Type.Local) {
+                    SubscriptionConfig.selectors(File(typedProfile.path).readText())
+                } else emptyList()
                 _uiState.update {
                     it.copy(
                         profile = profile,
@@ -84,6 +94,11 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                         profileType = typedProfile.type,
                         remoteUrl = typedProfile.remoteURL,
                         originalRemoteUrl = typedProfile.remoteURL,
+                        subscriptionTarget = typedProfile.subscriptionTarget.ifBlank { targets.singleOrNull().orEmpty() },
+                        originalSubscriptionTarget = typedProfile.subscriptionTarget.ifBlank { targets.singleOrNull().orEmpty() },
+                        subscriptionTargets = targets,
+                        subscriptionUserAgent = typedProfile.subscriptionUserAgent,
+                        originalSubscriptionUserAgent = typedProfile.subscriptionUserAgent,
                         autoUpdate = typedProfile.autoUpdate,
                         originalAutoUpdate = typedProfile.autoUpdate,
                         autoUpdateInterval = typedProfile.autoUpdateInterval,
@@ -137,13 +152,27 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
 
     fun updateRemoteUrl(url: String) {
         _uiState.update { state ->
-            state.copy(
+            val updated = state.copy(
                 remoteUrl = url,
-                hasChanges =
-                checkHasChanges(
-                    state.copy(remoteUrl = url),
-                ),
+                autoUpdate = if (state.profileType == TypedProfile.Type.Local &&
+                    state.remoteUrl.isBlank() && url.isNotBlank() && state.originalRemoteUrl.isBlank()
+                ) true else state.autoUpdate,
             )
+            updated.copy(hasChanges = checkHasChanges(updated))
+        }
+    }
+
+    fun updateSubscriptionTarget(target: String) {
+        _uiState.update { state ->
+            val changed = state.copy(subscriptionTarget = target)
+            changed.copy(hasChanges = checkHasChanges(changed))
+        }
+    }
+
+    fun updateSubscriptionUserAgent(agent: String) {
+        _uiState.update { state ->
+            val changed = state.copy(subscriptionUserAgent = agent)
+            changed.copy(hasChanges = checkHasChanges(changed))
         }
     }
 
@@ -185,6 +214,8 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
     private fun checkHasChanges(state: EditProfileUiState): Boolean = state.name != state.originalName ||
         state.icon != state.originalIcon ||
         state.remoteUrl != state.originalRemoteUrl ||
+        state.subscriptionTarget != state.originalSubscriptionTarget ||
+        state.subscriptionUserAgent != state.originalSubscriptionUserAgent ||
         state.autoUpdate != state.originalAutoUpdate ||
         state.autoUpdateInterval != state.originalAutoUpdateInterval
 
@@ -192,7 +223,7 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
         val state = _uiState.value
         val profile = state.profile ?: return
 
-        if (state.autoUpdateIntervalError != null) {
+        if (state.autoUpdateIntervalError != null || state.isSaving || state.isUpdating) {
             return
         }
 
@@ -200,24 +231,36 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
             _uiState.update { it.copy(isSaving = true) }
 
             try {
-                // Update profile object
-                profile.name = state.name
-                profile.icon = state.icon
-                profile.typed.remoteURL = state.remoteUrl
-
-                profile.typed.autoUpdate = state.autoUpdate
-                profile.typed.autoUpdateInterval = state.autoUpdateInterval
-
-                // Save to database
-                ProfileManager.update(profile)
+                val saved = if (profile.typed.type == TypedProfile.Type.Local) {
+                    ProfileRefresh.saveLocal(profile.id, state.name, state.icon, state.remoteUrl,
+                        state.subscriptionTarget, state.subscriptionUserAgent, state.autoUpdate, state.autoUpdateInterval)
+                } else {
+                    profile.name = state.name
+                    profile.icon = state.icon
+                    profile.typed.remoteURL = state.remoteUrl
+                    profile.typed.autoUpdate = state.autoUpdate
+                    profile.typed.autoUpdateInterval = state.autoUpdateInterval
+                    ProfileManager.update(profile)
+                    ProfileRefresh.Result(profile, false)
+                }
+                if (saved.changed && profile.id == Settings.selectedProfile) {
+                    runCatching { Libbox.newStandaloneCommandClient().serviceReload() }
+                }
 
                 // Update UI state with new original values
                 _uiState.update {
                     it.copy(
                         originalName = state.name,
                         originalIcon = state.icon,
-                        originalRemoteUrl = state.remoteUrl,
-                        originalAutoUpdate = state.autoUpdate,
+                        profile = saved.profile,
+                        originalRemoteUrl = saved.profile.typed.remoteURL,
+                        remoteUrl = saved.profile.typed.remoteURL,
+                        originalSubscriptionTarget = state.subscriptionTarget,
+                        originalSubscriptionUserAgent = state.subscriptionUserAgent,
+                        originalAutoUpdate = saved.profile.typed.autoUpdate,
+                        autoUpdate = saved.profile.typed.autoUpdate,
+                        lastUpdated = saved.profile.typed.lastUpdated,
+                        subscriptionSummary = saved.nodes?.let { it to saved.skipped } ?: it.subscriptionSummary,
                         originalAutoUpdateInterval = state.autoUpdateInterval,
                         hasChanges = false,
                         isSaving = false,
@@ -238,35 +281,26 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
         val state = _uiState.value
         val profile = state.profile ?: return
 
-        if (profile.typed.type != TypedProfile.Type.Remote) return
+        if (!profile.typed.canRefresh || state.hasChanges || state.isSaving || state.isUpdating) return
 
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isUpdating = true) }
 
             try {
-                var selectedProfileUpdated = false
-
-                // Fetch remote config
-                val content = HTTPClient().use { it.getString(profile.typed.remoteURL) }
-                Libbox.checkConfig(content)
-
-                // Check if content changed
-                val file = File(profile.typed.path)
-                if (!file.exists() || file.readText() != content) {
-                    file.writeText(content)
-                    if (profile.id == Settings.selectedProfile) {
-                        selectedProfileUpdated = true
-                    }
-                }
-
-                // Update last updated time
-                profile.typed.lastUpdated = Date()
-                ProfileManager.update(profile)
+                val result = ProfileRefresh.refresh(profile.id)
+                val selectedProfileUpdated = result.changed && profile.id == Settings.selectedProfile
 
                 // Update UI state with success indicator
                 _uiState.update {
                     it.copy(
-                        lastUpdated = profile.typed.lastUpdated,
+                        profile = result.profile,
+                        profileType = result.profile.typed.type,
+                        subscriptionTargets = if (result.profile.typed.type == TypedProfile.Type.Local)
+                            SubscriptionConfig.selectors(File(result.profile.typed.path).readText()) else emptyList(),
+                        subscriptionTarget = result.profile.typed.subscriptionTarget,
+                        originalSubscriptionTarget = result.profile.typed.subscriptionTarget,
+                        lastUpdated = result.profile.typed.lastUpdated,
+                        subscriptionSummary = result.nodes?.let { it to result.skipped } ?: it.subscriptionSummary,
                         isUpdating = false,
                         showUpdateSuccess = true,
                     )

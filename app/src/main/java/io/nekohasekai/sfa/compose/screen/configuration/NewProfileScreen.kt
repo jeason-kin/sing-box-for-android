@@ -510,6 +510,25 @@ fun NewProfileScreen(
                             },
                         )
 
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(stringResource(R.string.subscription_ordinary), modifier = Modifier.weight(1f))
+                            Switch(checked = uiState.ordinarySubscription, onCheckedChange = viewModel::updateOrdinarySubscription)
+                        }
+                        if (uiState.ordinarySubscription) {
+                            Text(stringResource(R.string.subscription_new_hint), style = MaterialTheme.typography.bodySmall)
+                            OutlinedTextField(
+                                value = uiState.subscriptionUserAgent,
+                                onValueChange = viewModel::updateSubscriptionUserAgent,
+                                label = { Text(stringResource(R.string.subscription_user_agent)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                            )
+                        }
+
                         HorizontalDivider()
 
                         Row(

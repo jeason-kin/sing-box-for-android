@@ -14,8 +14,8 @@ import java.io.Closeable
 
 class GitHubUpdateChecker : Closeable {
     companion object {
-        private const val RELEASES_URL = "https://api.github.com/repos/SagerNet/sing-box/releases"
-        private const val METADATA_FILENAME = "SFA-version-metadata.json"
+        private const val RELEASES_URL = "https://api.github.com/repos/jeason-kin/sing-box-for-android/releases"
+        private const val METADATA_FILENAME = "KinRoute-version-metadata.json"
     }
 
     private val client = Libbox.newHTTPClient().apply {

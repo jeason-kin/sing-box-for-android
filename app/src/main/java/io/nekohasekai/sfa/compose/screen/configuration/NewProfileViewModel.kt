@@ -9,6 +9,7 @@ import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.TypedProfile
+import io.nekohasekai.sfa.subscription.ProfileRefresh
 import io.nekohasekai.sfa.utils.HTTPClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,8 @@ data class NewProfileUiState(
     val profileSource: ProfileSource = ProfileSource.CreateNew,
     // Remote profile fields
     val remoteUrl: String = "",
+    val ordinarySubscription: Boolean = false,
+    val subscriptionUserAgent: String = "",
     val autoUpdate: Boolean = true,
     val autoUpdateInterval: Int = 60,
     // File import
@@ -112,6 +115,14 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
                 remoteUrlError = if (url.isNotBlank()) null else it.remoteUrlError,
             )
         }
+    }
+
+    fun updateOrdinarySubscription(enabled: Boolean) {
+        _uiState.update { it.copy(ordinarySubscription = enabled) }
+    }
+
+    fun updateSubscriptionUserAgent(value: String) {
+        _uiState.update { it.copy(subscriptionUserAgent = value) }
     }
 
     fun updateAutoUpdate(enabled: Boolean) {
@@ -299,9 +310,7 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
         typedProfile.path = configFile.path
 
         // Fetch initial config - this MUST succeed for remote profiles
-        val content = HTTPClient().use { it.getString(state.remoteUrl) }
-        Libbox.checkConfig(content)
-        val configContent = content
+        val configContent = ProfileRefresh.initial(state.remoteUrl, typedProfile, state.ordinarySubscription, state.subscriptionUserAgent)
 
         configFile.writeText(configContent)
 

@@ -8,7 +8,7 @@ import java.util.Locale
 class HTTPClient : Closeable {
     companion object {
         val userAgent by lazy {
-            var userAgent = "SFA (sing-box "
+            var userAgent = "KinRoute (sing-box "
             userAgent += Libbox.version()
             userAgent += "; language "
             userAgent += Locale.getDefault().toLanguageTag().replace("-", "_")
@@ -23,9 +23,9 @@ class HTTPClient : Closeable {
         client.modernTLS()
     }
 
-    fun getString(url: String): String {
+    fun getString(url: String, agent: String = userAgent): String {
         val request = client.newRequest()
-        request.setUserAgent(userAgent)
+        request.setUserAgent(agent)
         request.setURL(url)
         val response = request.execute()
         return response.content.unwrap

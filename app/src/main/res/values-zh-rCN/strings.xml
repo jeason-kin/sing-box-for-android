@@ -725,4 +725,11 @@
     <string name="taildrop_dismiss">关闭</string>
     <string name="taildrop_open_app">打开 sing-box</string>
     <string name="taildrop_notification_title">正在发送文件</string>
+    <string name="subscription_ordinary">普通节点订阅（SS / VLESS）</string>
+    <string name="subscription_new_hint">新建独立代理配置。若要保留 Tailscale，请先导入原有 JSON，然后在编辑配置中添加订阅。</string>
+    <string name="subscription_user_agent">订阅 User-Agent（可选）</string>
+    <string name="subscription_attach_hint">仅更新 Subscription · Nodes 节点组，保留原有路由、DNS、Tailscale 和手动节点。清空链接并保存可停止更新，保留现有节点。</string>
+    <string name="subscription_target">关联节点选择组</string>
+    <string name="subscription_no_selector">当前配置没有节点选择组，请先导入含选择组的完整配置。</string>
+    <string name="subscription_result">已导入 %1$d 个节点 · 跳过 %2$d 个重复或不支持的条目</string>
 </resources>

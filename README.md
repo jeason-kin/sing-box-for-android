@@ -1,6 +1,8 @@
-# SFA
+# KinRoute
 
-Experimental Android client for sing-box, the universal proxy platform.
+Independent Android client experiment based on the upstream SFA source and sing-box 1.14.10. This is not affiliated with SagerNet.
+
+See [node subscription guide](docs/node-subscription.md).
 
 ## Documentation
 

@@ -39,6 +39,12 @@ class TypedProfile() : Parcelable {
     var lastUpdated: Date = Date(0)
     var autoUpdate: Boolean = false
     var autoUpdateInterval = 60
+    // Local profiles may independently subscribe to a provider's node list.
+    var subscriptionTarget = ""
+    var subscriptionUserAgent = ""
+
+    val isSubscription: Boolean get() = type == Type.Local && subscriptionTarget.isNotBlank()
+    val canRefresh: Boolean get() = remoteURL.isNotBlank() && (type == Type.Remote || isSubscription)
 
     constructor(reader: Parcel) : this() {
         val version = reader.readInt()
@@ -50,16 +56,22 @@ class TypedProfile() : Parcelable {
         if (version >= 1) {
             autoUpdateInterval = reader.readInt()
         }
+        if (version >= 2) {
+            subscriptionTarget = reader.readString() ?: ""
+            subscriptionUserAgent = reader.readString() ?: ""
+        }
     }
 
     override fun writeToParcel(writer: Parcel, flags: Int) {
-        writer.writeInt(1)
+        writer.writeInt(2)
         writer.writeString(path)
         writer.writeInt(type.ordinal)
         writer.writeString(remoteURL)
         writer.writeInt(if (autoUpdate) 1 else 0)
         writer.writeLong(lastUpdated.time)
         writer.writeInt(autoUpdateInterval)
+        writer.writeString(subscriptionTarget)
+        writer.writeString(subscriptionUserAgent)
     }
 
     override fun describeContents(): Int = 0

@@ -629,8 +629,8 @@ private suspend fun createProfileContent(profile: Profile): ByteArray {
         }
     }
     content.config = java.io.File(profile.typed.path).readText()
-    content.remotePath = profile.typed.remoteURL
-    content.autoUpdate = profile.typed.autoUpdate
+    content.remotePath = if (profile.typed.type == TypedProfile.Type.Remote) profile.typed.remoteURL else ""
+    content.autoUpdate = profile.typed.type == TypedProfile.Type.Remote && profile.typed.autoUpdate
     content.autoUpdateInterval = profile.typed.autoUpdateInterval
     content.lastUpdated = profile.typed.lastUpdated.time
     return content.encode()
@@ -651,7 +651,7 @@ private fun ProfileInfoRow(profile: Profile?) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(
-                imageVector = if (profile.typed.type == TypedProfile.Type.Remote) {
+                imageVector = if (profile.typed.canRefresh) {
                     Icons.Default.Cloud
                 } else {
                     Icons.Outlined.Description
@@ -661,17 +661,17 @@ private fun ProfileInfoRow(profile: Profile?) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = if (profile.typed.type == TypedProfile.Type.Remote) {
-                    stringResource(R.string.profile_type_remote)
-                } else {
-                    stringResource(R.string.profile_type_local)
+                text = when {
+                    profile.typed.isSubscription -> stringResource(R.string.subscription_ordinary)
+                    profile.typed.type == TypedProfile.Type.Remote -> stringResource(R.string.profile_type_remote)
+                    else -> stringResource(R.string.profile_type_local)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        if (profile.typed.type == TypedProfile.Type.Remote) {
+        if (profile.typed.canRefresh) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -718,7 +718,7 @@ private fun ProfileActionRow(
             onClick = onEdit,
         )
 
-        if (profile.typed.type == TypedProfile.Type.Remote) {
+        if (profile.typed.canRefresh) {
             ActionButton(
                 icon = when {
                     showUpdateSuccess -> Icons.Default.Check

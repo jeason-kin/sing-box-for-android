@@ -1,5 +1,7 @@
 package io.nekohasekai.sfa.compose.screen.profile
 
+import io.nekohasekai.sfa.subscription.ProfileRefresh
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -196,7 +198,7 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
 
                 // Save to file without validation
                 profile?.let { p ->
-                    File(p.typed.path).writeText(currentContent)
+                    ProfileRefresh.saveLocalContent(p.id, _uiState.value.originalContent, currentContent)
                 }
 
                 _uiState.update {

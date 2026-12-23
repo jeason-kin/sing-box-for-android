@@ -278,8 +278,8 @@ class MainActivity :
             pendingNavigationRoute.value = "settings/privilege"
         }
         val uri = intent.data ?: return
-        if (uri.scheme == "sing-box") {
-            val target = if (uri.isOpaque) Uri.parse("sing-box://" + uri.schemeSpecificPart) else uri
+        if (uri.scheme in setOf("sing-box", "kinroute")) {
+            val target = if (uri.isOpaque) Uri.parse("kinroute://" + uri.schemeSpecificPart) else uri
             if (target.host == "taildrop") {
                 val endpointTag = target.getQueryParameter("endpoint")
                 if (!endpointTag.isNullOrEmpty()) {
@@ -292,9 +292,9 @@ class MainActivity :
             launchCustomTab(uri.toString())
             return
         }
-        if (uri.scheme == "sing-box" && uri.host == "import-remote-profile") {
+        if (uri.scheme in setOf("sing-box", "kinroute") && uri.host == "import-remote-profile") {
             try {
-                val profile = Libbox.parseRemoteProfileImportLink(uri.toString())
+                val profile = Libbox.parseRemoteProfileImportLink(uri.toString().replaceFirst("kinroute://", "sing-box://"))
                 pendingImportProfile = Triple(profile.name, profile.host, profile.url)
                 showImportProfileDialog = true
             } catch (e: Exception) {

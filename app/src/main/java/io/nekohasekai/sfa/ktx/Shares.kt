@@ -24,8 +24,8 @@ suspend fun Context.shareProfile(profile: Profile) {
         }
     }
     content.config = File(profile.typed.path).readText()
-    content.remotePath = profile.typed.remoteURL
-    content.autoUpdate = profile.typed.autoUpdate
+    content.remotePath = if (profile.typed.type == TypedProfile.Type.Remote) profile.typed.remoteURL else ""
+    content.autoUpdate = profile.typed.type == TypedProfile.Type.Remote && profile.typed.autoUpdate
     content.autoUpdateInterval = profile.typed.autoUpdateInterval
     content.lastUpdated = profile.typed.lastUpdated.time
 

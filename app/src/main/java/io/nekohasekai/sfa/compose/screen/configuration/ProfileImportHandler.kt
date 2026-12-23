@@ -9,6 +9,7 @@ import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.TypedProfile
+import io.nekohasekai.sfa.subscription.ProfileRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -104,9 +105,9 @@ class ProfileImportHandler(private val context: Context) {
     suspend fun parseQRCode(data: String): QRCodeParseResult = withContext(Dispatchers.IO) {
         try {
             // Check if it's a sing-box remote profile import link
-            if (data.startsWith("sing-box://import-remote-profile")) {
+            if ((data.startsWith("sing-box://import-remote-profile") || data.startsWith("kinroute://import-remote-profile"))) {
                 try {
-                    val profileInfo = Libbox.parseRemoteProfileImportLink(data)
+                    val profileInfo = Libbox.parseRemoteProfileImportLink(data.replaceFirst("kinroute://", "sing-box://"))
                     return@withContext QRCodeParseResult.RemoteProfile(
                         name = profileInfo.name,
                         host = profileInfo.host,
@@ -148,9 +149,9 @@ class ProfileImportHandler(private val context: Context) {
     suspend fun importFromQRCode(data: String): ImportResult = withContext(Dispatchers.IO) {
         try {
             // Check if it's a sing-box remote profile import link
-            if (data.startsWith("sing-box://import-remote-profile")) {
+            if ((data.startsWith("sing-box://import-remote-profile") || data.startsWith("kinroute://import-remote-profile"))) {
                 try {
-                    val profileInfo = Libbox.parseRemoteProfileImportLink(data)
+                    val profileInfo = Libbox.parseRemoteProfileImportLink(data.replaceFirst("kinroute://", "sing-box://"))
                     return@withContext importRemoteProfile(profileInfo.name, profileInfo.url)
                 } catch (e: Exception) {
                     return@withContext ImportResult.Error(
@@ -260,11 +261,11 @@ class ProfileImportHandler(private val context: Context) {
                 userOrder = ProfileManager.nextOrder()
             }
 
-        // Create empty config file for remote profile
+        // Download and validate before creating/selecting the profile.
         val fileID = ProfileManager.nextFileID()
         val configDirectory = File(context.filesDir, "configs").also { it.mkdirs() }
         val configFile = File(configDirectory, "$fileID.json")
-        configFile.writeText("{}")
+        configFile.writeText(ProfileRefresh.initial(url, typedProfile))
         typedProfile.path = configFile.path
 
         // Create profile in database and select it

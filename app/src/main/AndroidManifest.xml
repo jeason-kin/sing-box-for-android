@@ -77,7 +77,7 @@
 
                 <data
                     android:host="import-remote-profile"
-                    android:scheme="sing-box" />
+                    android:scheme="kinroute" />
 
             </intent-filter>
 
