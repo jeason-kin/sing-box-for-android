@@ -8,5 +8,4 @@ interface IRootShellSession {
     void signal(int sig);
     int waitFor();
     void close();
-    @nullable ParcelFileDescriptor getStderrFD();
 }

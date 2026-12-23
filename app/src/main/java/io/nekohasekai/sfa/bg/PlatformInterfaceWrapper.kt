@@ -355,11 +355,8 @@ interface PlatformInterfaceWrapper : PlatformInterface {
         private val rootSession: IRootShellSession,
     ) : ShellSession {
         private val masterPfd: ParcelFileDescriptor = rootSession.masterFD
-        private val stderrPfd: ParcelFileDescriptor? = rootSession.stderrFD
 
         override fun masterFD(): Int = masterPfd.fd
-
-        override fun stderrFD(): Int = stderrPfd?.fd ?: -1
 
         override fun resize(rows: Int, cols: Int) {
             rootSession.resize(rows, cols)
@@ -373,7 +370,6 @@ interface PlatformInterfaceWrapper : PlatformInterface {
 
         override fun close() {
             masterPfd.close()
-            stderrPfd?.close()
             rootSession.close()
         }
     }

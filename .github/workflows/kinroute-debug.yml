@@ -87,13 +87,14 @@ jobs:
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
         with:
           cache-provider: basic
+          cache-read-only: false
       - name: Test and assemble debug APK
         shell: bash
         run: |
           chmod +x gradlew
           curl -LsS -o /dev/null -w "Kotlin marker HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.21/org.jetbrains.kotlin.android.gradle.plugin-2.4.21.pom || true
           curl -LsS -o /dev/null -w "Kotlin plugin HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.21/kotlin-gradle-plugin-2.4.21.pom || true
-          ./gradlew --no-daemon --refresh-dependencies --info --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
+          ./gradlew --no-daemon --info --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
       - name: Verify and collect arm64 APK
         shell: bash
         run: |
