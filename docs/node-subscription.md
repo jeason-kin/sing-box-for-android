@@ -33,7 +33,7 @@
 - JDK 17 用于构建与官方配套的 libbox；Gradle/Android 插件使用仓库锁定版本。
 - 从 SagerNet/sing-box 官方 v1.14.10 源码按其 `cmd/internal/build_libbox` 构建带 Tailscale 的 Android AAR，放置在 `app/libs/libbox.aar`（legacy flavor 另需 `libbox-legacy.aar`）。
 - 安装该工程指定的 SDK 37.1 / NDK 28.0.13004108 后执行 `./gradlew :app:testOtherDebugUnitTest :app:assembleOtherDebug`。
-- 调试 APK 可安装到 arm64 手机测试，正式 APK 应另行使用自己的私有签名密钥，绝不能把密钥或订阅写入公开仓库。
+- arm64 测试 APK 从 kin.3 起统一使用固定私有签名。GitHub Actions 仅在 subscription-dev 分支构建，最后一步从仓库加密 Secret KINROUTE_SIGNING_BUNDLE 签名；缺少 Secret 或证书指纹不符就拒绝发布。固定证书 SHA-256：6e78b7fa2cd6ffb1dc0d244f71b4b80a154ffcabd2bc39cd08bd59927a9cb91d。kin.1/kin.2 临时签名与其不同，首次迁移需先导出配置；以后保持应用 ID、签名及递增 versionCode 即可覆盖升级。绝不能把私钥、密码或订阅写入公开仓库。
 - 验收：先验证全量编译，再在手机进行真实订阅导入、手动刷新、自动刷新、同时访问正常代理目标与家庭服务，以及 Wi-Fi/移动网络切换，不应仅凭代码或 VPN 图标宣称通过。
 
 ## License
@@ -42,4 +42,4 @@ Inherited upstream GPL license and attribution are kept in LICENSE and README.
 ## 验证状态
 - Kotlin/JVM：9 项解析、配置替换、旧版迁移及错误保护测试通过。
 - 官方 Linux sing-box 1.14.10：独立配置与含 Tailscale 的合成配置均通过 `check`；35 节点的合成测试保留所有非 outbound 字段。
-- kin.1 已通过完整 Android 构建并由用户安装；kin.2 修改需重新通过 Android CI 和手机验证。
+- kin.1 已由用户安装；kin.2 完整构建成功，但实机确认临时签名冲突。kin.3 改用固定签名，后续安装包都必须通过固定证书校验。

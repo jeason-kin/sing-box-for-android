@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.ref == 'refs/heads/subscription-dev'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -95,19 +96,43 @@ jobs:
           curl -LsS -o /dev/null -w "Kotlin marker HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.21/org.jetbrains.kotlin.android.gradle.plugin-2.4.21.pom || true
           curl -LsS -o /dev/null -w "Kotlin plugin HTTP %{http_code}\\n" https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.4.21/kotlin-gradle-plugin-2.4.21.pom || true
           ./gradlew --no-daemon --info --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g :app:testOtherDebugUnitTest :app:assembleOtherDebug --stacktrace
-      - name: Verify and collect arm64 APK
+      - name: Sign and verify arm64 APK with the fixed KinRoute key
         shell: bash
+        env:
+          KINROUTE_SIGNING_BUNDLE: ${{ secrets.KINROUTE_SIGNING_BUNDLE }}
         run: |
+          set -euo pipefail
+          umask 077
+          test -n "$KINROUTE_SIGNING_BUNDLE" || { echo "KinRoute signing secret missing; refusing to deliver a temporary-signed APK."; exit 1; }
+          SIGN_DIR="$(mktemp -d "${RUNNER_TEMP}/kinroute-signing.XXXXXX")"
+          trap 'rm -rf "$SIGN_DIR"' EXIT
+          export SIGN_DIR
+          python3 - <<'PYTHON'
+          import base64, json, os, pathlib
+          bundle = json.loads(os.environ["KINROUTE_SIGNING_BUNDLE"])
+          directory = pathlib.Path(os.environ["SIGN_DIR"])
+          (directory / "kinroute.p12").write_bytes(base64.b64decode(bundle["p12"], validate=True))
+          (directory / "password").write_text(bundle["password"] + "\n")
+          PYTHON
+          unset KINROUTE_SIGNING_BUNDLE
           APK="$(find app/build/outputs/apk/other/debug -name '*arm64-v8a*.apk' -print -quit)"
           test -n "$APK" && test -f "$APK"
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$APK" | tee apk-badging.txt
-          grep -q "package: name='com.jeasonkin.kinroute'" apk-badging.txt
-          unzip -Z1 "$APK" | grep -E '^lib/arm64-v8a/libbox\.so$'
           mkdir -p artifact
-          cp "$APK" artifact/KinRoute-1.14.10-kin.2-arm64-debug.apk
+          SIGNED="$SIGN_DIR/signed.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          "$APKSIGNER" sign --ks "$SIGN_DIR/kinroute.p12" --ks-type PKCS12 --ks-key-alias kinroute --ks-pass "file:$SIGN_DIR/password" --key-pass "file:$SIGN_DIR/password" --v4-signing-enabled false --out "$SIGNED" "$APK"
+          "$APKSIGNER" verify --print-certs "$SIGNED" | tee apk-signature.txt
+          test "$(awk -F': ' '/certificate SHA-256 digest:/{print $NF}' apk-signature.txt | sort -u)" = 6e78b7fa2cd6ffb1dc0d244f71b4b80a154ffcabd2bc39cd08bd59927a9cb91d
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$SIGNED" | tee apk-badging.txt
+          grep -q "package: name='com.jeasonkin.kinroute'" apk-badging.txt
+          unzip -Z1 "$SIGNED" | grep -E '^lib/arm64-v8a/libbox\.so$'
+          VERSION="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" apk-badging.txt)"
+          test -n "$VERSION" && [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]]
+          CODE="$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" apk-badging.txt)"
+          test "$CODE" = "$(sed -n 's/^VERSION_CODE=//p' version.properties)"
+          mv "$SIGNED" "artifact/KinRoute-$VERSION-arm64-debug.apk"
           (cd artifact && sha256sum *.apk > SHA256SUMS)
-          cp apk-badging.txt artifact/
+          cp apk-badging.txt apk-signature.txt artifact/
       - name: Upload tested APK
         uses: actions/upload-artifact@v4
         with:
