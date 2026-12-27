@@ -443,6 +443,7 @@ class DashboardViewModel :
     }
 
     private fun handleServiceStatusChange(status: Status) {
+        if (status == Status.Stopped) traffic.clear()
         val isRemote = RemoteControlManager.remoteServer.value != null
         when (status) {
             Status.Started -> {
@@ -582,9 +583,14 @@ class DashboardViewModel :
         }
     }
 
+    private val traffic = TrafficHistory()
+
+    internal fun trafficSamples(range: Int) = traffic.samples(range)
+
     override fun updateStatus(status: StatusMessage) {
         viewModelScope.launch(Dispatchers.Main) {
             updateState {
+                traffic.add(status.downlink.toFloat(), status.uplink.toFloat())
                 // Update history by adding new values and removing old ones
                 val newUplinkHistory = (uplinkHistory.drop(1) + status.uplink.toFloat())
                 val newDownlinkHistory = (downlinkHistory.drop(1) + status.downlink.toFloat())

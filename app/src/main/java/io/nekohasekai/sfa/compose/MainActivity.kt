@@ -75,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,6 +116,7 @@ import io.nekohasekai.sfa.compose.component.ServiceStatusBar
 import io.nekohasekai.sfa.compose.component.SnackbarHost
 import io.nekohasekai.sfa.compose.component.UpdateAvailableDialog
 import io.nekohasekai.sfa.compose.component.UptimeText
+import io.nekohasekai.sfa.compose.glass.KinRoute
 import io.nekohasekai.sfa.compose.model.Connection
 import io.nekohasekai.sfa.compose.navigation.NavHost
 import io.nekohasekai.sfa.compose.navigation.NewProfileArgs
@@ -390,7 +392,7 @@ class MainActivity :
         val importHandler = remember { ProfileImportHandler(this@MainActivity) }
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-        val useNavigationRail =
+        val wideLayout =
             windowSizeClass.isWidthAtLeastBreakpointCompat(WindowSizeClassCompat.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
         // Snackbar state
@@ -769,6 +771,10 @@ class MainActivity :
         val remoteConnected by RemoteControlManager.isConnected.collectAsState()
         val remoteStartedAt by RemoteControlManager.startedAt.collectAsState()
         val isRemote = remoteServer != null
+        var classic by rememberSaveable { mutableStateOf(false) }
+        val useGlass = !classic && !isRemote
+        val glassHome = useGlass && (currentRoute == Screen.Dashboard.route || currentRoute == null)
+        val useNavigationRail = wideLayout && !glassHome
 
         // Initialize the dashboard view model and store reference
         val dashboardViewModel: DashboardViewModel = viewModel()
@@ -825,7 +831,7 @@ class MainActivity :
         val isGroupsRoute = currentRootRoute == Screen.Groups.route
         val isLogRoute = currentRootRoute == Screen.Log.route
 
-        val isSubScreen = isSettingsSubScreen || isToolsSubScreen || isConnectionsDetail || isProfileRoute
+        val isSubScreen = glassHome || isSettingsSubScreen || isToolsSubScreen || isConnectionsDetail || isProfileRoute
         // Get LogViewModel instance if we're on the Log screen
         val logViewModel: LogViewModel? =
             if (isLogRoute) {
@@ -1005,13 +1011,13 @@ class MainActivity :
         }
 
         val topBarContent: @Composable () -> Unit = {
-            topBarOverride?.invoke()
+            if (!glassHome) topBarOverride?.invoke()
         }
 
         val scaffoldContent: @Composable (PaddingValues) -> Unit = { paddingValues ->
             CompositionLocalProvider(LocalScaffoldPadding provides paddingValues) {
                 Box(
-                    modifier = Modifier.fillMaxSize().consumeWindowInsets(paddingValues),
+                    modifier = if (glassHome) Modifier.fillMaxSize() else Modifier.fillMaxSize().consumeWindowInsets(paddingValues),
                 ) {
                     // Service Status Bar (shown when service is running or stopping);
                     // remote control replaces it with the remote session bar.
@@ -1022,6 +1028,9 @@ class MainActivity :
                     val bottomOverlayPadding = paddingValues.calculateBottomPadding()
 
                     NavHost(
+                        home = if (useGlass) {
+                            { KinRoute(dashboardViewModel, tailscaleState.endpoints) { classic = true } }
+                        } else null,
                         navController = navController,
                         serviceStatus = currentServiceStatus,
                         showStartFab = showStartFab,
@@ -1345,6 +1354,8 @@ class MainActivity :
                 }
             }
         }
+
+        BackHandler(classic && !isRemote && currentRoute == Screen.Dashboard.route) { classic = false }
 
         LaunchedEffect(dashboardUiState.hasGroups) {
             if (!dashboardUiState.hasGroups) {

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -108,14 +109,19 @@ fun NavHost(
     openConnectStatusViewModel: OpenConnectStatusViewModel? = null,
     openVPNStatusViewModel: OpenVPNStatusViewModel? = null,
     modifier: Modifier = Modifier,
+    home: (@Composable () -> Unit)? = null,
 ) {
+    val currentHome = rememberUpdatedState(home)
     androidx.navigation.compose.NavHost(
         navController = navController,
         startDestination = Screen.Dashboard.route,
         modifier = modifier,
     ) {
         composable(Screen.Dashboard.route) {
-            if (dashboardViewModel != null) {
+            val content = currentHome.value
+            if (content != null) {
+                content()
+            } else if (dashboardViewModel != null) {
                 DashboardScreen(
                     serviceStatus = serviceStatus,
                     showStartFab = showStartFab,

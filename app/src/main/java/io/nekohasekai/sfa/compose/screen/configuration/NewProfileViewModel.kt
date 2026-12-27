@@ -150,6 +150,10 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    internal fun resetAfterCreation() {
+        _uiState.value = NewProfileUiState()
+    }
+
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }

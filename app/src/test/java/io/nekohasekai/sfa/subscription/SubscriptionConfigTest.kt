@@ -152,6 +152,17 @@ class SubscriptionConfigTest {
         assertTrue(SubscriptionConfig.selectors(result.config).contains("Proxy"))
     }
 
+    @Test fun standaloneSupportsAllThreeRoutingModes() {
+        val root = obj(SubscriptionConfig.standalone(ss).config)
+        val dns = (root["dns"] as JsonObject)["rules"]!!.jsonArray
+        val route = (root["route"] as JsonObject)["rules"]!!.jsonArray
+        assertEquals(obj("""{"clash_mode":"Direct","server":"local-dns"}"""), dns.single())
+        assertEquals(obj("""{"protocol":"dns","action":"hijack-dns"}"""), route[1])
+        assertEquals(obj("""{"clash_mode":"Direct","outbound":"direct"}"""), route[2])
+        assertEquals(obj("""{"clash_mode":"Global","outbound":"Proxy"}"""), route[3])
+        assertEquals(obj("""{"ip_is_private":true,"outbound":"direct"}"""), route[4])
+    }
+
     @Test fun providerInformationPreservedAcrossRefreshes() {
         val info = listOf("剩余流量：288.5 GB", "距离下次重置剩余：26 天", "套餐到期：2027-03-17", "导航页：www.示例.net")
         val rawLines = info.map { ss.substringBefore('#') + "#" + it }

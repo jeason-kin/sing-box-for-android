@@ -326,10 +326,11 @@ object SubscriptionConfig {
     // imported local configuration; this template contains no user endpoint.
     private const val DEFAULT_CONFIG = """{
         "log":{"level":"warn"},
-        "dns":{"servers":[{"type":"udp","tag":"local-dns","server":"223.5.5.5"},{"type":"https","tag":"remote-dns","server":"1.1.1.1","detour":"Proxy"}],"final":"remote-dns"},
+        "dns":{"servers":[{"type":"udp","tag":"local-dns","server":"223.5.5.5"},{"type":"https","tag":"remote-dns","server":"1.1.1.1","detour":"Proxy"}],"rules":[{"clash_mode":"Direct","server":"local-dns"}],"final":"remote-dns"},
         "inbounds":[{"type":"tun","tag":"tun-in","address":["172.19.0.1/30"],"auto_route":true,"stack":"mixed"}],
         "outbounds":[{"type":"selector","tag":"Proxy","outbounds":["direct"],"default":"direct"},{"type":"direct","tag":"direct"}],
-        "route":{"rules":[{"action":"sniff"},{"protocol":"dns","action":"hijack-dns"},{"ip_is_private":true,"outbound":"direct"}],"final":"Proxy","auto_detect_interface":true,"default_domain_resolver":"local-dns"},
+        "route":{"rules":[{"action":"sniff"},{"protocol":"dns","action":"hijack-dns"},{"clash_mode":"Direct","outbound":"direct"},
+            {"clash_mode":"Global","outbound":"Proxy"},{"ip_is_private":true,"outbound":"direct"}],"final":"Proxy","auto_detect_interface":true,"default_domain_resolver":"local-dns"},
         "experimental":{"cache_file":{"enabled":true}}
     }"""
 }
