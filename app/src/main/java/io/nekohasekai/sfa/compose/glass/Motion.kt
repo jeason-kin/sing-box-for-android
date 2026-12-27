@@ -230,6 +230,73 @@ private fun DrawScope.drop(
     }
 }
 
+internal data class SegmentLens(
+    val position: Float,
+    val sx: Float = 1f,
+    val sy: Float = 1f,
+)
+
+private val segmentCurve = CubicBezierEasing(.26f, .6f, .32f, 1f)
+private val releaseCurve = CubicBezierEasing(.19f, 1.2f, .25f, 1f)
+
+// The segment settles before its page does. Keyframe offsets apply after easing.
+internal fun segmentAt(
+    start: SegmentLens,
+    end: Float,
+    phase: Float,
+): SegmentLens {
+    val apex = SegmentLens(start.position * .38f + end * .62f, 1.075f, .966f)
+    val settle = SegmentLens(end, 1.006f, .998f)
+    return when {
+        phase < .32f -> start.interpolate(apex, phase / .32f)
+        phase < .69f -> apex.interpolate(settle, (phase - .32f) / .37f)
+        else -> settle.interpolate(SegmentLens(end), (phase - .69f) / .31f)
+    }
+}
+
+private fun SegmentLens.interpolate(
+    other: SegmentLens,
+    t: Float,
+) = SegmentLens(position + (other.position - position) * t, sx + (other.sx - sx) * t, sy + (other.sy - sy) * t)
+
+@Composable
+private fun segmentMotion(
+    index: Int,
+    drag: Float?,
+    reduced: Boolean,
+): SegmentLens {
+    var lens by remember { mutableStateOf(SegmentLens(index.toFloat())) }
+    var previous by remember { mutableIntStateOf(index) }
+    LaunchedEffect(index, drag, reduced) {
+        val end = index.toFloat()
+        val changed = previous != index
+        previous = index
+        val start = lens
+        when {
+            reduced -> {
+                lens = SegmentLens(drag ?: end)
+            }
+
+            drag != null -> {
+                lens = SegmentLens(drag, 1.035f, 1.02f)
+            }
+
+            changed -> {
+                animate(0f, 1f, animationSpec = tween(365, easing = segmentCurve)) { phase, _ ->
+                    lens = segmentAt(start, end, phase)
+                }
+            }
+
+            start != SegmentLens(end) -> {
+                animate(0f, 1f, animationSpec = tween(350, easing = releaseCurve)) { phase, _ ->
+                    lens = start.interpolate(SegmentLens(end), phase)
+                }
+            }
+        }
+    }
+    return lens
+}
+
 @Composable
 internal fun Selector(
     labels: List<String>,
@@ -249,7 +316,9 @@ internal fun Selector(
     // Keep one clock across press/release and rapid retargets. Resetting
     // last on each index change otherwise loses a frame of travel.
     val reduced = LocalReducedMotion.current
-    LaunchedEffect(window, reduced) {
+    val segment = if (nav) null else key(window) { segmentMotion(index, drag, reduced) }
+    LaunchedEffect(window, reduced, nav) {
+        if (!nav) return@LaunchedEffect
         val motion = coroutineContext[MotionDurationScale]
         snapshotFlow { target to (drag != null) }.collect {
             if (reduced || motion?.scaleFactor == 0f) {
@@ -309,7 +378,7 @@ internal fun Selector(
         },
     ) {
         frame // Redraw together so the tint and the moving lens stay in phase.
-        val x = water.x.toFloat()
+        val x = segment?.position ?: water.x.toFloat()
         val k = water.deform.toFloat()
         val rise = water.lift.toFloat()
         if (nav) {
@@ -353,8 +422,8 @@ internal fun Selector(
                         .width(cell)
                         .fillMaxHeight()
                         .graphicsLayer {
-                            scaleX = 1f + abs(k) * .075f
-                            scaleY = 1f - abs(k) * .034f
+                            scaleX = segment?.sx ?: 1f
+                            scaleY = segment?.sy ?: 1f
                         }.shadow(4.dp, CircleShape, false, Color(0x44142c59), Color(0x44142c59))
                         .background(Brush.linearGradient(listOf(Color(0x61ffffff), Color.Transparent, Color(0x30ffffff))), CircleShape)
                         .background(if (bg.dark) Color.Transparent else Color(0x25ffffff), CircleShape)

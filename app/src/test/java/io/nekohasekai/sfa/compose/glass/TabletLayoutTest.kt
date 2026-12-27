@@ -110,4 +110,16 @@ class TabletLayoutTest {
         assertEquals(1.0, lens.x, 0.0)
         assertEquals(0.0, lens.deform, 0.0)
     }
+
+    @Test fun segmentReachesTheDestinationBeforeItsShapeSettles() {
+        val start = SegmentLens(0f)
+        assertEquals(start, segmentAt(start, 2f, 0f))
+        assertEquals(SegmentLens(1.24f, 1.075f, .966f), segmentAt(start, 2f, .32f))
+        assertEquals(SegmentLens(2f, 1.006f, .998f), segmentAt(start, 2f, .69f))
+        assertEquals(SegmentLens(2f), segmentAt(start, 2f, 1f))
+        val held = SegmentLens(1.7f, 1.035f, 1.02f)
+        assertEquals(held, segmentAt(held, 0f, 0f))
+        assertEquals(.646f, segmentAt(held, 0f, .32f).position, .00001f)
+        assertEquals(SegmentLens(0f), segmentAt(held, 0f, 1f))
+    }
 }
