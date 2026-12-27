@@ -824,6 +824,348 @@ html,body,#stage,.phone{overflow:clip;overscroll-behavior:none}
   .phone .paperUI .paperSheet{animation-name:wallIn}
 }
 @keyframes wallIn{from{transform:translateX(110%)}}
+
+/* Reuse the same glass, header, wallpaper and scroll owner on every route. */
+.phone .hub,.phone .setup .detail{--inset:clamp(15px,3vw,25px)}
+.phone .setup .detail{max-width:772px;width:100%;padding:8px clamp(16px,4vw,40px) 36px;gap:17px}
+.phone .setup.detailPage header h2{max-width:65%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone .cluster{display:flex;flex-direction:column;gap:16px;min-width:0}
+.phone .hub{display:grid;align-content:start;gap:16px}
+.phone .hub .cluster{width:100%;max-width:none;margin:0}
+.phone .block{min-width:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.phone .block h3{font-size:14px;font-weight:550;padding:0 11px;color:var(--fg)}
+.phone .detail .glass,.phone .hub .glass,.phone .logbox{--fog:7px;--glass:#f5fbff87;border-radius:28px}
+.phone.dark :is(.detail,.hub) .glass,.phone.dark .logbox{--glass:#071d3c88}
+.phone .detail .list,.phone .hub .list{padding:2px var(--inset)}
+.phone :is(.detail,.hub) .list .item{min-height:65px;padding:9px 0;gap:12px}
+.phone :is(.detail,.hub) .list .item b{font-size:16px;font-weight:550}
+.phone :is(.detail,.hub) .list .item>.sub{max-width:39%;font-size:13px}
+.phone .list .item>svg.sub{width:17px;flex:none}
+.phone :is(.detail,.hub) .list .iconbox{background:linear-gradient(135deg,#418bff,#0061e8);color:white;box-shadow:inset 0 1px 2px #fffa,0 4px 9px #1457a415;flex:none;border-radius:12px}
+.phone :is(.detail,.hub) .list .brandmark{box-shadow:none;background:none}
+.phone :is(.detail,.hub) .item:is([data-a=tools],[data-a="open:reports"],[data-a="open:terminalPrefs"],[data-a=logs]) .iconbox{background:linear-gradient(145deg,#aa88ff,#6455ed)}
+.phone :is(.detail,.hub) .item:is([data-a=profiles],[data-a=add],[data-a="open:imports"],[data-a="open:appPrefs"]) .iconbox{background:linear-gradient(145deg,#ffd05e,#f68224)}
+.phone :is(.detail,.hub) .item:is([data-a="open:remote"],[data-a="open:core"],[data-a="open:overrides"],[data-a=auto]) .iconbox{background:linear-gradient(145deg,#24d4c2,#009986)}
+.phone .summary{display:flex;align-items:center;gap:16px;padding:21px var(--inset)}
+.phone .summary .emblem{width:56px;height:56px;display:grid;place-items:center;border-radius:19px;color:var(--blue);background:var(--milk);border:1px solid var(--edge);flex:none}
+.phone .summary h2{font-size:20px;line-height:1.4;overflow-wrap:anywhere}
+.phone .summary small,.phone .detail .asideText,.phone .hub .asideText{display:block;line-height:1.6;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.phone .summary .grow{min-width:0}
+.phone .detail .asideText{margin:0 10px}
+.phone .detail .summary .link{min-width:48px;min-height:44px}
+.phone .formLine{display:flex;align-items:center;gap:14px;min-height:64px;font-size:15px}
+.phone .formLine>span{flex:none}
+.phone .formLine>input,.phone .formLine>select,.phone .formLine>textarea,.phone .logbox input{flex:1;min-width:0;width:100%;font:inherit;color:var(--fg);background:none;border:0;user-select:text;padding:8px 3px;border-radius:6px}
+.phone .formLine>input,.phone .formLine>select{text-align:right}
+.phone .formLine>select option{color:#183455;background:#f4f9ff}
+.phone .formLine>textarea{resize:vertical;min-height:250px;font:14px/1.6 monospace}
+.phone .detail label+.item,.phone .detail .formLine+.formLine,.phone .detail .item+.formLine,.phone .kv+.kv,.phone .profileLine+.profileLine{border-top:1px solid var(--line)}
+.phone .kv{padding:16px 0;display:flex;gap:12px;align-items:baseline;justify-content:space-between;font-size:15px}
+.phone .kv span{color:var(--sub);flex:none}
+.phone .kv b{font-size:15px;text-align:right;overflow-wrap:anywhere;font-weight:500}
+.phone .detail .danger{color:#b22d3d}
+.phone.dark .detail .danger{color:#ffa4b2}
+.phone .profileLine,.phone .inlineButtons{display:flex;align-items:center;gap:8px}
+.phone .profileLine .item{flex:1;min-width:0}
+.phone .profileLine .link{min-height:48px;padding-inline:6px}
+.phone .profileLine .flagIcon{color:var(--blue);flex:none}
+.phone .profileLine .grow small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.phone .inlineButtons>*{flex:1;min-width:0}
+.phone .toolGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phone .toolGrid button{flex-direction:column;align-items:flex-start;gap:6px;padding:19px;text-align:left;min-height:130px}
+.phone .toolGrid svg{color:var(--blue);margin-bottom:8px}
+.phone .toolGrid b{font-size:17px}
+.phone .toolGrid small{font-size:12px}
+.phone .detail .primary,.phone .detail .simple{min-height:50px;flex:none}
+.phone .detail .simple{background:var(--milk);border:1px solid var(--edge);border-radius:26px}
+.phone .detail pre{font:14px/1.7 monospace;margin:0;white-space:pre-wrap;word-break:break-word;user-select:text}
+.phone .glass.console{background:#06182dcc;color:#c5ffe6;padding:21px}
+.phone .logbox{margin:12px 0;padding:12px}
+.phone .logbox .row{flex-wrap:wrap;gap:9px;margin-top:6px}
+.phone .logbox button{font-size:13px;min-height:38px;padding:0 13px;background:var(--milk);border-radius:21px;color:var(--blue)}
+.phone .detail .logbox{margin:0}
+.phone .log .logText{user-select:text;overflow-wrap:anywhere}
+.phone .detail .logs{margin:0}
+.phone .remoteChip{font-size:14px;color:var(--fg);font-weight:550;gap:6px;border-radius:28px;height:40px;padding:0 12px;background:var(--milk);max-width:45vw}
+.remoteChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .remoteChip:before{content:'';border-radius:50%;height:8px;width:8px;background:#02a884;flex:none}
+.phone .detail .spinner{height:3px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.phone .spinner:before{content:'';display:block;width:45%;height:100%;background:var(--blue);animation:probe 1s infinite ease-in-out}
+@keyframes probe{from{transform:translateX(-100%)}to{transform:translateX(240%)}}
+.phone .detail .list .grow small{overflow-wrap:anywhere}
+.phone .detail .errorText{color:#b2253d;padding:0 8px;font-size:14px}
+.phone.dark .detail .errorText{color:#ffafb5}
+.phone .detail .errorText:empty{display:none}
+.phone .detail .item.selected b{color:var(--blue)}
+.phone .insetLink{display:flex;justify-content:center;min-height:42px;padding:0 10px;gap:6px;color:var(--blue)}
+@media(min-width:840px) and (orientation:landscape){
+ .phone .hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ .phone .setup .detail.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:start;max-width:1120px}
+ .phone .detail.columns .errorText{grid-column:1/-1}
+}
+@media(max-width:375px){
+ .phone :is(.detail,.hub) .list .item{gap:8px}
+ .phone :is(.detail,.hub) .list .item b{font-size:14px}
+ .phone .toolGrid button{padding:15px}
+ .phone .toolGrid b{font-size:15px}
+ .phone .profileLine .link{padding:0 3px}
+}
+
+.phone .statusBox{padding:5px 20px;min-height:68px;flex:none}.phone .detail .formLine input::placeholder{color:var(--sub);opacity:.8}.phone .detail .glass .simple+.primary{margin-top:14px}.phone .detail .toggle{flex:none}.phone .tray .danger{color:#b3243d}.phone.dark .tray .danger{color:#ffabb9}.phone .detail .logs{padding:14px 18px}
+@media(min-width:600px) and (orientation:landscape){
+ .phone .scroll,.phone .scroll:has(.results){width:min(calc(100% - var(--rail)),var(--reach))}
+}
+.phone .detail .primary,.phone .detail .simple{flex-shrink:0}
+.phone .detail .inlineButtons button{flex:1}
+.phone .detail .formLine textarea{font-family:monospace}
+.phone .detail .list .item .iconbox+ .grow{min-width:0}
+.phone .detail .list .item .sub{min-width:0}
+.phone .hub .list .item .sub{min-width:0}
+.phone .toast{pointer-events:none}
+.phone .hub .list .item .sub:not(svg){max-width:38%}
+.phone .setup .detail .errorText:empty{display:none}
+@media(max-width:365px){
+ .phone .remoteChip{max-width:38vw}
+ .phone .hub .list .item .sub:not(svg){max-width:31%}
+}
+.phone .detail .managedRow .iconbox{background:linear-gradient(145deg,#24d4c2,#009986)}
+.phone .detail .managedRow small{color:var(--sub);font-size:13px;margin-top:3px}
+.phone .detail .managedRow .grow{padding:10px 0}
+.phone .krBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.phone .krBar .link,.phone .krApp>.link{font-weight:550;min-height:38px;background:var(--milk);border-radius:24px;padding:6px 13px}
+.phone .list .krBar{padding:9px 0}
+.phone .krStack{display:flex;flex-direction:column;gap:12px}
+.phone .krApp{display:flex;align-items:center;gap:9px;min-width:0}
+.phone .krApp+.krApp,.phone .item+.krApp,.phone .krApp+.item{border-top:1px solid var(--line)}
+.phone .krApp>.krBar,.phone .krApp>.circle,.phone .krApp>.link{flex:none}
+.phone .krApp>.item{flex:1;min-width:0}
+.phone .krApp .circle{height:34px;width:34px}
+.phone .krApp .grow,.phone .item small,.phone .item b,.phone .krSample,.phone .logText,.phone .log,.phone .console pre{overflow-wrap:anywhere}
+.phone .krApp[draggable]{cursor:grab}
+.phone .krEmpty{padding:19px 4px;text-align:center;font-size:14px;color:var(--sub)}
+.phone .krSample,.phone .krCode,.phone .krCopy{font:14px/22px monospace;white-space:pre-wrap;user-select:text;width:100%;color:var(--fg);padding:18px 0;max-height:38dvh;overflow:auto}
+.phone .krCode,.phone .krCopy{background:transparent;border:0;resize:vertical;height:36dvh;min-height:180px;outline:none}
+.phone .krLens{display:grid;place-items:center;color:white;background:linear-gradient(145deg,#182f5277,#172339c9);border-radius:32px;width:min(220px,60vw);aspect-ratio:1;align-self:center;box-shadow:inset 0 1px 3px #fff8}
+.phone .krQR{width:min(220px,60vw);aspect-ratio:1;position:relative;margin:24px auto;background:white;border-radius:22px;overflow:hidden}
+.phone .krQR span{position:absolute;inset:0;animation:qrCycle var(--dur) steps(1,end) infinite;animation-delay:calc(var(--i) * var(--dur) / 3);opacity:0}
+@keyframes qrCycle{0%{opacity:1}33.33%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.phone .krQR span{animation:none}.phone .krQR span:first-child{opacity:1}}
+.phone .krQR svg{width:100%;height:100%}
+.phone .logs .log{display:flex;width:100%;align-items:baseline;text-align:left;gap:9px;justify-content:flex-start}
+.phone .logs .log small{flex:none}
+.phone .logs .log[aria-pressed=true]{color:var(--blue);background:var(--milk)}
+.phone .logbox .krBar{margin-top:7px;gap:4px}
+.phone .logbox .krBar button{padding-inline:10px}
+.phone .tray .formLine textarea{min-height:116px;width:100%;user-select:text}
+.phone .tray .primary,.phone .tray .simple{margin-top:10px}
+.phone .setupTitle .krBar{gap:6px}
+.phone .setupTitle .krBar .link{font-size:14px;padding:4px 8px;min-height:36px}
+.phone .setupTitle{flex-wrap:wrap;gap:5px}
+.phone .homeDetails .statusBox{padding:6px 19px;border-radius:27px}
+.phone .homeDetails .statusBox .item{min-height:60px}
+.phone .detail .list .profileLine .link{flex:none}
+.phone .detail .profileLine{gap:4px}
+.phone .detail .profileLine .item{gap:8px}
+.phone .toast{z-index:20}
+@media(max-width:430px){.phone .detail .profileLine .link{font-size:13px;padding-inline:4px}.phone .krApp .circle{height:32px;width:32px}.phone .krApp .krBar{gap:4px}.phone .krApp{gap:6px}.phone .krBar .link{font-size:13px;padding:5px 10px}}
+.phone .krImport{display:flex;justify-content:center;min-height:38px;margin-top:5px}.phone .profileLine .circle{width:34px;height:34px;flex:none}.phone .profileLine .circle svg{width:21px;height:21px}
+
+/* A thin liquid surface. The photo supplies the colour. */
+.phone[data-paper]{
+ --edge:#f7ffff63;--milk:#f4fbff23;--fg:#041b31;--sub:#15334a;--blue:#003caa;
+ --inkLift:0 .5px 1px #ffffff85,0 0 5px #f4ffff5e;
+ --rimLight:#fbffffb0;--rimShade:#06274445;--waterShadow:#0b2b493e;
+}
+.phone[data-paper].dark{
+ --fg:#f5fbff;--sub:#e0f4ff;--blue:#a2ddff;--milk:#a1d5ff1f;
+ --inkLift:0 1px 2px #00142dce,0 0 6px #00102a77;
+ --rimLight:#faffff8c;--rimShade:#00102678;--waterShadow:#0009175c
+}
+.phone[data-paper]:not(.dark) .veil{background:linear-gradient(#dcf8ff12,transparent 25%,#01294518 43%,transparent 62%)!important}
+.phone[data-paper].subpage:not(.dark) .veil{background:linear-gradient(#e0f7ff18,transparent 55%,#e0faff0e)!important}
+.phone[data-paper].dark .veil{background:linear-gradient(#00152ca6,#00152e70 45%,#00153499)}
+.phone[data-paper] :is(.glass,nav,.circle):not(.console):not(.paperSheet){
+ --fog:1.05px!important;--glass:transparent!important;
+ background:
+  radial-gradient(ellipse 52% 20% at var(--shine-x) var(--shine-y),#ffffff22,transparent 94%),
+  linear-gradient(148deg,#dcffff09,#caeaff03 46%,#abdefb08);
+ border:1px solid #eaffff3d;
+ box-shadow:0 6px 11px -5px var(--waterShadow),0 1px 2px #021b3e42,
+  inset 0 1.2px 1px var(--rimLight),inset .5px -1px .8px #ebffffbc,
+  inset 0 4px 8px -4px var(--rimShade),inset -2px -6px 10px -6px #d4faff79,
+  inset 4px 0 6px -5px #09294163,inset -3px 0 6px -4px #052b4e55;
+ text-shadow:var(--inkLift);
+ -webkit-backdrop-filter:blur(var(--fog)) saturate(116%);
+ backdrop-filter:blur(var(--fog)) saturate(116%);
+}
+.phone[data-paper] :is(.glass,nav,.circle)::after{
+ padding:1.25px;opacity:1;animation:none;
+ background:linear-gradient(135deg,#ffffff 1%,#f2ffffb5 9%,#e9fdff14 25%,#ffffff2b 45%,#06264128 57%,#ffffff04 70%,#ffffffe0 92%,#fff);
+}
+.phone[data-paper] :is(.list,.formBox,.authBox,.padForm,.logs,.traffic,.logbox,.toolGrid .glass):not(.paperSheet){
+ --fog:2.15px!important;background-color:#e1f6ff17
+}
+.phone[data-paper].dark :is(.glass,nav,.circle):not(.console):not(.paperSheet){background-color:#031a322e}
+.phone[data-paper] .circle:not(.frost){--fog:.6px!important}
+.phone[data-paper] .startBox:not(.frost){--fog:.7px!important}
+.phone[data-paper] nav{
+ --fog:.75px!important;
+ --navAccent:#003fb2;
+}
+.phone[data-paper] nav button{color:color-mix(in srgb,var(--navAccent) var(--focus,0%),var(--fg))!important;text-shadow:var(--inkLift)}
+.phone[data-paper].dark nav{--navAccent:#91eaff}
+.phone[data-paper] nav .drop{opacity:1;filter:drop-shadow(0 2px 2px #091e4138)}
+.phone[data-paper] .segment .lens{
+ background:linear-gradient(160deg,#ffffff35,transparent 41%,#b4e3ff09 62%,#eaffff32);
+ border:1px solid var(--edge);box-shadow:0 2px 6px #002b522b,inset 0 1px 2px #ffffffbb,inset 0 -2px 3px #bce9ffaa;
+}
+.phone[data-paper] .segment{background:#18356813}
+.phone[data-paper] .primary{
+ background:linear-gradient(163deg,#298cffdb,#0366f8cf 45%,#0056e7d4 84%,#097cffde);
+ border:1px solid #e8f8ff66;box-shadow:0 4px 10px -3px #044aa866,inset 0 1px 1.5px #f2ffffb0,inset 1px 3px 5px #59befc75,inset 0 -2px 3px #4ba7ff65;
+ text-shadow:0 1px 3px #073882a3
+}
+.phone[data-paper] :is(.hgroup,.block h3,.setupTitle,.foot .note,.asideText,header){text-shadow:var(--inkLift)}
+.phone[data-paper] .tray:not(.iconsPanel *){--glass:#c9e3f48f;--fog:16px;--wash:linear-gradient(125deg,#ffffff0e,transparent)}
+.phone[data-paper].dark .tray:not(.iconsPanel *){--glass:#04213f9c}
+.phone[data-paper] .mask{background:#0a244351}
+.phone[data-paper] .orb i{background-color:transparent;box-shadow:inset 0 1.5px 2px #fff9,inset -2px -5px 6px #bdeaff8a,inset 3px 5px 12px #001c4938;background-image:radial-gradient(ellipse 33% 8% at 64% 96%,#ddffffab,transparent),radial-gradient(ellipse 27% 10% at 32% 7%,#ffffff9a,transparent),linear-gradient(165deg,#fff1,transparent 43%,#247db529)}
+.phone[data-paper] .hero.off .orb{filter:none;opacity:1}
+.phone[data-paper] .orb canvas{clip-path:circle(49.65%);filter:saturate(109%)}
+.phone[data-paper] .orb .rim circle{opacity:.32}
+.phone[data-paper] .orb .rim circle:last-of-type{opacity:0}
+.phone[data-paper] .orb:after{opacity:.6}
+.phone[data-paper] :is(.startBox,.mini,.route,.padForm,.list,.summary) .link{background:transparent;border-color:transparent}
+.phone[data-paper] :is(.help,.simple,.authHero .authBadge){background-color:var(--milk);text-shadow:var(--inkLift)}
+.phone[data-paper] .simple:not(.danger){color:var(--blue)}
+.phone[data-paper] .startBox .rule{background:linear-gradient(90deg,transparent,#103c573f 12%,#12335126 85%,transparent)}
+.phone[data-paper] [data-ink=light]{
+ --fg:#f6fcff;--sub:#e0f2ff;--blue:#b4e6ff;--green:#83ffe3;--cyan:#91fbff;--line:#ffffff40;
+ --navAccent:#a6e9ff;--inkLift:0 1px 2px #00142dd9,0 0 6px #00102a8a;
+ color:var(--fg);text-shadow:var(--inkLift)
+}
+.phone[data-paper] [data-ink=light] .delay.slow{color:#ffdb98}
+.phone[data-paper] [data-ink=light] :is(.authBadge.wait,.authBadge.demo){color:#ffe2a9}
+.phone[data-paper] [data-optics][data-ink]{
+ --surface:#ecffff04;--soften:.55px;--dim:1;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ background:var(--surface);
+}
+.phone[data-paper] [data-optics][data-ink=light]{--dim:.82;--surface:#06263412}
+.phone[data-paper] [data-optics][data-ink=light][data-mixed]{--dim:.67}
+.phone[data-paper].dark [data-optics][data-ink=light]{--dim:.59}
+.phone[data-paper] [data-optics]:is(.list,.hub .glass,.detail .glass,.traffic,.logs,.authBox,.formBox,.padForm){--soften:1.85px}
+.phone[data-paper] [data-optics]:is(.mini,.route,.portraitControls){--soften:1.2px}
+.phone[data-paper] [data-optics][data-ink=dark][data-mixed]{--surface:#dbf4ff36}
+.phone[data-paper] [data-optics][data-ink]::before{
+ content:"";display:block;position:absolute;pointer-events:none;z-index:-1;inset:0;border-radius:inherit;
+ background:var(--photo) var(--origin) / var(--photo-size) no-repeat;
+
+ clip-path:inset(0 round var(--curve));
+}
+.phone[data-paper] [data-optics][data-ink]::after{
+ content:"";display:block;position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
+ mask:none;padding:0;animation:none;
+ background:
+  radial-gradient(ellipse 43% 6px at 20% 0%,#ffffffe6,transparent 87%),
+  radial-gradient(ellipse 44% 9px at 77% 100%,#e5ffffbc,transparent 85%),
+  radial-gradient(ellipse 7px 40% at 0% 21%,#faffff69,transparent),
+  radial-gradient(ellipse 6px 40% at 100% 78%,#f7ffff66,transparent),
+  radial-gradient(ellipse 39% 18% at var(--shine-x) var(--shine-y),#ffffff1f,transparent),
+  var(--surface);
+ box-shadow:inset 0 1.5px .8px #f8ffffc9,inset 0 -1px 1px #e9ffffaf,inset 1px 0 1px #f8ffff68,
+  inset -1px 0 1px #f4ffff75,inset 0 5px 7px -3px #0c365746,inset 0 -5px 9px -5px #caefff69,
+  inset 6px 0 10px -8px #0c30556e,inset -6px 0 8px -6px #112e485c;
+}
+.phone[data-paper] [data-optics].circle[data-ink]::after{background:radial-gradient(ellipse 41% 10% at 38% 4%,#ffffffe0,transparent),radial-gradient(ellipse 49% 12% at 68% 95%,#e7ffffc4,transparent)}
+.phone[data-paper] [data-optics].circle[data-ink]{--soften:.4px}
+.phone[data-paper] [data-optics][data-ink=light]:is(.circle,nav) svg:not(.drop){filter:drop-shadow(0 1px 1px #00173259)}
+.phone[data-paper] [data-optics] :is(.item,.link,.krBar,small,span){text-shadow:inherit}
+.phone[data-paper] [data-optics] .primary{position:relative;text-shadow:0 1px 3px #073882a3}
+.phone[data-paper] .glass[data-optics].console{background:#06182dcc}
+.phone[data-paper] .glass[data-optics] .iconbox{color:white}
+.phone[data-paper] [data-optics] .iconbox.brandmark{background:none}
+.phone[data-paper] .glass[data-optics][data-ink=light] .danger{color:#ffbbb5}
+.phone[data-paper] [data-ink=light] select option{background:#f4f9ff;color:#06264a}
+.phone[data-paper] [data-ink=light] :is(input,textarea)::placeholder{color:#e3f3ffc9}
+.phone[data-paper] [data-ink=light] .rule{background:#effaff40}
+.phone[data-paper] nav .bead{
+ display:block;position:absolute;left:0;top:0;
+ width:calc((100% - 12px)*.237);height:calc((100% - 12px)*.945);
+ pointer-events:none;border-radius:999px;will-change:transform;
+ transform:translate3d(var(--dx),var(--dy),0) scale(var(--sx),var(--sy));
+ clip-path:inset(0 round 100px);
+ background:var(--photo) calc(var(--baseX) - var(--dx)) calc(var(--baseY) - var(--dy)) / var(--photo-size) no-repeat;
+ filter:var(--bend) blur(calc(.72px + var(--photo-blur))) saturate(125%) brightness(var(--dim));
+}
+@media(min-width:600px) and (orientation:landscape){
+ .phone[data-paper] nav .bead{width:calc((100% - 12px)*.945);height:calc((100% - 12px)*.237)}
+}
+.phone[data-paper] .glass[data-optics][data-ink]::after,.phone[data-paper] nav[data-optics][data-ink]::after{
+ box-shadow:
+  inset 0 1.6px .9px #faffffcf,inset 0 -1.2px 1px #d9ffffae,
+  inset 1px 0 .65px #f9ffff70,inset -1.2px 0 .8px #fcffff68,
+  inset 0 8px 10px -6px #01264156,inset 0 -9px 13px -6px #cdecff85,
+  inset 8px 0 13px -9px #002e4b75,inset -7px 0 9px -6px #08325645;
+}
+.phone[data-paper] [data-optics][data-ink]::before{
+ filter:var(--bend) blur(calc(var(--soften) + var(--photo-blur,0px))) saturate(110%) brightness(var(--dim))
+}
+.phone[data-paper] [data-optics][data-ink]{--soften:.98px}
+.phone[data-paper] [data-optics]:is(.list,.hub .glass,.detail .glass,.traffic,.logs,.authBox,.formBox,.padForm){--soften:2.45px}
+.phone[data-paper] [data-optics]:is(.mini,.route,.portraitControls){--soften:1.6px}
+.phone[data-paper] nav[data-optics][data-ink]{--soften:.85px}
+.phone[data-paper] .glass[data-optics][data-ink=dark][data-mixed]{--surface:#d2eeff12;--inkLift:0 0 2px #ffffffcd,0 0 7px #ffffff9a}
+.phone[data-paper] .glass[data-ink=dark] .link,.phone[data-paper] .glass[data-ink=dark] .sub{color:#042547;text-shadow:var(--inkLift)}
+.phone[data-paper] .glass[data-ink=dark] .link{color:#003eab}
+.phone[data-paper] [data-ink=light] .link,.phone[data-paper] [data-ink=light] .simple{color:#b8edff}
+.phone[data-paper] [data-optics].glass[data-ink] .primary{color:white;text-shadow:0 1px 3px #073882a3}
+.phone[data-paper] .primary{background:linear-gradient(162deg,#3290fdeb,#0667f2dd 46%,#0054e2de 84%,#1085feda)}
+.phone[data-paper] nav[data-ink=light]{--navAccent:#acffff}
+.phone[data-paper] .glass[data-ink] .krBar .link{background:var(--milk)}
+.phone[data-paper] [data-optics].circle:not([data-ink])::before{background:transparent}
+.phone[data-paper] .circle[data-optics]::after{background:linear-gradient(135deg,#ffffffef,transparent 36%,#e4fdff23 70%,#fff)}
+.phone[data-paper] .circle[data-optics]{background-color:#deffff10;box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #dbffffb3,0 2px 4px #1230472e}
+.phone[data-paper] .glass[data-ink=light] .formLine select{color:var(--fg)}
+.phone[data-paper] .glass[data-ink=light] .toggle:not(.on){background:#7896ab88}
+.phone[data-paper] .glass[data-ink=dark] .authBadge:not(.ok):not(.demo):not(.wait){color:#06243e}
+.phone[data-paper] .glass[data-optics][data-ink].startBox{--soften:.78px}
+.phone[data-paper] .glass[data-optics][data-ink].startBox::after,
+.phone[data-paper] nav[data-optics][data-ink]::after,
+.phone[data-paper] .glass[data-optics][data-ink]:is(.mini,.route,.padForm,.portraitControls)::after{
+ background:
+  radial-gradient(ellipse 28px 2px at 12% 2px,#ffffffef,transparent),
+  radial-gradient(ellipse 32px 2px at 86% calc(100% - 2px),#ffffffdd,transparent),
+  radial-gradient(ellipse 42% 8px at 16% 0%,#ffffffc1 0%,#ffffff38 34%,transparent 85%),
+  radial-gradient(ellipse 40% 10px at 81% 100%,#f0ffffc7 0%,#ecffff47 35%,transparent 87%),
+  radial-gradient(ellipse 7px 37% at 0% 27%,#ffffff77,transparent),
+  radial-gradient(ellipse 6px 29% at 100% 75%,#fbffff77,transparent),
+  radial-gradient(ellipse 37% 21% at var(--shine-x) var(--shine-y),#ffffff21,transparent);
+}
+.phone[data-paper] :is(.startBox,.padForm,.mini,.route,nav)[data-optics][data-ink]{
+ box-shadow:0 10px 16px -9px #031f3f66,0 2px 3px -1px #031f3f44,0 0 0 .45px #ffffff76
+}
+.phone[data-paper] .glass[data-ink=dark][data-mixed] .link{
+ background:radial-gradient(ellipse,#e3ffff45,transparent 75%);border-radius:21px;
+ color:#002459;text-shadow:0 0 2px #ffffffbb,0 0 7px #ffffffdd
+}
+.phone[data-paper] .glass .primary{box-shadow:inset 0 1.2px 2px #ddfaffb0,inset 0 -2px 5px #69bdff9e,0 5px 10px -5px #00388d80}
+.phone[data-paper] .glass .primary svg{filter:drop-shadow(0 1px 2px #00308277)}
+.phone[data-paper] .circle[data-optics]:not([data-ink]){color:inherit}
+.phone[data-paper] nav .activeTab svg{filter:drop-shadow(0 .5px 1px #ffffff65)}
+.phone[data-paper] .paperSheet:not(.console){--glass:#c5dfed70;--wash:linear-gradient(145deg,#ffffff2d,transparent);--fog:14px}
+.phone[data-paper].dark .paperSheet:not(.console){--glass:#0017389e}
+.phone[data-paper] .paperSheet .ownPic{background:var(--milk)}
+.phone[data-paper] header[data-ink=light] .circle svg{filter:drop-shadow(0 1px 2px #00102f77)}
+.phone[data-paper] .glass[data-ink=dark] .item>.sub{color:#07243c}
+.phone[data-paper] nav[data-ink=light] .activeTab{--navAccent:#a5eeff}
+.phone[data-paper] .glass[data-ink=light] .delay{color:var(--green)}
+.phone[data-paper] .glass[data-ink=light] .tsRow .authBadge{color:var(--sub)}
+.phone[data-paper] .glass[data-ink=light] .tsRow .authBadge.ok{color:var(--green)}
+.phone[data-paper] .glass[data-ink=light] .errorText{color:#ffd8cf}
+.phone[data-paper] .paperUI .paperSheet{background-color:var(--glass)}
+.phone[data-paper] .glass[data-optics][data-ink].list .iconbox{flex-shrink:0}
+
 </style></head>
 <body><div id="stage"><div id="phones"></div></div>
 <script>
@@ -863,12 +1205,16 @@ function stylePaper(el){
   if(layer._image!==wall){
     layer.style.backgroundImage='url("'+wall.src+'")'
     layer._image=wall
+    el.style.setProperty('--photo',layer.style.backgroundImage)
   }
   layer.style.setProperty('--wall-blur',look.blur+'px')
   if(wall.naturalWidth&&layer.offsetWidth){
     const p=projection(layer.offsetWidth,layer.offsetHeight)
     layer.style.backgroundSize=p.width+'px '+p.height+'px'
     layer.style.backgroundPosition=p.left+'px '+p.top+'px'
+    el.style.setProperty('--photo-size',layer.style.backgroundSize)
+    el.style.setProperty('--photo-blur',look.blur+'px')
+    requestWater(el)
   }
   const current=el.querySelector('[data-a=paper] .sub')
   if(current)current.textContent=names[look.id]
@@ -880,6 +1226,7 @@ function refreshWalls(){
   }
 }
 function backgroundTools(v){
+  armBack(v,true)
   v.finishSlide?.()
   if(editor)return
   v.el.querySelector('.mask')?.remove()
@@ -1055,10 +1402,14 @@ let pixels=sc.getImageData(0,0,d*2,d*2).data,out=c.createImageData(d,d)
 for(let y=0;y<d;y++)for(let x=0;x<d;x++){
 let u=(x-r)/r,v=(y-r)/r,f=Math.sqrt(u*u+v*v)
 if(f>1)continue
-let bend=1.04+.32*f*f-2.35*Math.pow(f,12)
-let a=Math.max(0,Math.min(799,Math.floor(d+u*bend*r))),g=Math.max(0,Math.min(799,Math.floor(d+(v*bend+.78*(1-Math.pow(f,7)))*r)))
-let i=(y*d+x)*4,j=(g*d*2+a)*4
-for(let k=0;k<3;k++)out.data[i+k]=pixels[j+k]
+let bend=.84-.10*f*f-1.28*Math.pow(f,14)
+const px=Math.max(0,Math.min(798,d-.5+u*bend*r)),py=Math.max(0,Math.min(798,d-.5+(v*bend+.38*(1-Math.pow(f,5)))*r))
+const ax=px|0,ay=py|0,fx=px-ax,fy=py-ay
+const i=(y*d+x)*4,j=(ay*d*2+ax)*4,stride=d*8
+for(let k=0;k<3;k++){
+ const n=j+k
+ out.data[i+k]=(pixels[n]*(1-fx)+pixels[n+4]*fx)*(1-fy)+(pixels[n+stride]*(1-fx)+pixels[n+stride+4]*fx)*fy
+}
 out.data[i+3]=255
 }
 c.putImageData(out,0,0)
@@ -1090,54 +1441,1025 @@ return (!v.q?'<div class="glass list">'+nodeRow(nodes[8],8)+'</div>':'')+'<div c
 }
 function servers(v){if(!profiles.length)return vacant(1);return '<div class="scroll"><label class="search glass">'+icon('search',20)+'<input type="search" placeholder="搜索节点或地区" aria-label="搜索节点或地区"></label><div class="results">'+results(v)+'</div></div>'}
 const apps=[['YouTube','youtube.com','1.26 GB','<rect x="3" y="8" width="30" height="20" rx="6" fill="#f00"/><path d="M15 13v10l9-5Z" fill="white"/>'],['Telegram','telegram.org','426 MB','<circle cx="18" cy="18" r="18" fill="#29a7e3"/><path d="M7 17 28 9l-4 19-8-6 8-9-11 8Z" fill="#fff"/>'],['Chrome','google.com','153 MB','<circle cx="18" cy="18" r="16" fill="#ef443b"/><path d="M18 18h16A16 16 0 0 1 11 32Z" fill="#f9be16"/><path d="M18 18 11 32A16 16 0 0 1 4 10L13 24Z" fill="#1ba865"/><circle cx="18" cy="18" r="7" stroke="#fff" stroke-width="2" fill="#388af5"/>']]
-function appRows(detail=false){return '<div class="glass list apps">'+apps.map(([app,host,amount,s],i)=>'<button class="item" data-a="app'+i+'"><span class="appIcon" style="'+(i===1?'border-radius:50%':'')+'"><svg width="36" height="36" viewBox="0 0 36 36">'+s+'</svg></span><span class="grow"><b>'+app+'</b>'+(detail?'<small>'+host+':443</small>':'')+'</span><span class="totals">'+amount+'</span>'+icon('next',16,2,'sub')+'</button>').join('')+'</div>'}
-function activity(v){if(!profiles.length)return vacant(2)
+function appRows(detail=false){if(detail&&!apps.some(([name,host],i)=>(D.filter==='全部'||(D.filter==='已关闭')===demo.closed.has(i))&&[name,host,':443'].join(' ').toLowerCase().includes((D.connQuery||'').toLowerCase())))return listBox(emptyRow('没有匹配的连接'));if(detail&&((demo.values.filter==='已关闭'&&!demo.closed.size)||(demo.values.filter==='活动中'&&demo.closed.size===apps.length)))return listBox('<div class="empty">没有匹配的连接</div>');return '<div class="glass list apps">'+(detail?({'日期':[0,1,2],'流量':[2,0,1],'总流量':[0,1,2]}[D.connectionOrder]||[0,1,2]):[0,1,2]).filter(i=>!detail||[apps[i][0],apps[i][1],':443'].join(' ').toLowerCase().includes((D.connQuery||'').toLowerCase())).map(i=>{const [app,host,amount,s]=apps[i];return detail&&demo.values.filter!=='全部'&&(demo.values.filter==='已关闭')!==demo.closed.has(i)?'':'<button class="item" data-a="app'+i+'"><span class="appIcon" style="'+(i===1?'border-radius:50%':'')+'"><svg width="36" height="36" viewBox="0 0 36 36">'+s+'</svg></span><span class="grow"><b>'+app+'</b>'+(detail?'<small>'+host+':443 · '+(demo.closed.has(i)?'已关闭':'活动中')+'</small>':'')+'</span><span class="totals">'+amount+'</span>'+icon('next',16,2,'sub')+'</button>'}).join('')+'</div>'}
+function activity(v){if(!profiles.length&&v.act!==2)return vacant(2)
 let inner=''
-if(!state.online)inner='<div class="glass empty" style="margin-top:16px">服务未运行，连接后查看网络活动</div>'
-else if(v.act===0)inner='<section class="glass traffic"><div class="spread"><h2>实时流量</h2><button class="link" data-a="range">'+['1 分钟','5 分钟','1 小时'][v.range]+icon('chev',16)+'</button></div>'+stats()+chart(v.i,true,v.range)+'<div class="axis"><span>'+['60 秒前','5 分钟前','1 小时前'][v.range]+'</span><span>'+['30 秒前','2.5 分钟前','30 分钟前'][v.range]+'</span><span>现在</span></div><div class="usage"><div><small>总下载</small><b>1.84 <span>GB</span></b></div><div><small>总上传</small><b>126 <span>MB</span></b></div><div><small>活动连接</small><b>32</b></div></div></section><div class="hgroup" style="padding-top:13px"><h2 style="color:var(--fg)">应用流量</h2><button data-a="act1" class="link">查看连接'+icon('next',15)+'</button></div>'+appRows()
-else if(v.act===1)inner='<div class="hgroup">活动连接 · 按应用分组</div>'+appRows(true)
-else inner='<div class="glass logs">'+['outbound: connected to youtube.com:443','dns: exchanged google.com A 192.0.2.10','router: matched domain_suffix telegram.org','inbound/tun: accepted connection','dns: cache hit youtube.com','network: updated default interface wlan0','KinRoute started'].map((x,i)=>'<div class="log"><small>09:40:'+(59-i*7)+'　<span class="up">INFO</span></small>'+x+'</div>').join('')+'</div>'
+if(v.act===2)inner=logsUI()
+else if(!state.online)inner='<div class="glass empty" style="margin-top:16px">服务未运行，连接后查看网络活动</div>'
+else if(v.act===0)inner='<section class="glass traffic"><div class="spread"><h2>实时流量</h2><button class="link" data-a="range">'+['1 分钟','5 分钟','1 小时'][v.range]+icon('chev',16)+'</button></div>'+stats()+chart(v.i,true,v.range)+'<div class="axis"><span>'+['60 秒前','5 分钟前','1 小时前'][v.range]+'</span><span>'+['30 秒前','2.5 分钟前','30 分钟前'][v.range]+'</span><span>现在</span></div><div class="usage"><div><small>总下载</small><b>1.84 <span>GB</span></b></div><div><small>总上传</small><b>126 <span>MB</span></b></div><div><small>活动连接</small><b>'+Math.max(0,apps.length-demo.closed.size)+'</b></div></div></section><div class="hgroup" style="padding-top:13px"><h2 style="color:var(--fg)">应用流量</h2><button data-a="act1" class="link">查看连接'+icon('next',15)+'</button></div>'+appRows()
+else if(v.act===1)inner=connView()
 return '<div class="scroll">'+segment(['流量','连接','日志'],v.act,'act')+inner+'</div>'
 }
 
 function iconOption(){return '<button class="item" data-a="iconshow"><span class="iconbox brandmark">'+logo+'</span><b class="grow">图标与快捷开关</b>'+icon('next',16,2,'sub')+'</button>'}
 function setting(a,label,glyph,value){return '<button class="item" data-a="'+a+'"><span class="iconbox">'+icon(glyph)+'</span><b class="grow">'+label+'</b>'+(typeof value==='boolean'?'<span class="toggle '+(value?'on':'')+'"></span>':'<span class="sub">'+(value||'')+'</span>'+icon('next',16,2,'sub'))+'</button>'}
-function settings(v){return '<div class="scroll preferences"><section class="glass list">'+setting('profiles','配置文件','file',(profiles[state.profile]||'未添加'))+tsLine()+setting('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+setting('auto','开机自动启动','power',state.auto)+'</section><div class="hgroup">显示与工具</div><section class="glass list">'+setting('paper','背景图片','picture',names[look.id])+iconOption()+setting('theme','深色模式','moon',v.dark)+setting('tools','网络工具','tools')+setting('logs','运行日志','activity')+'</section><div class="hgroup">关于</div><section class="glass list">'+setting('about','KinRoute','grid','界面原型')+'</section></div>'}
+// All destinations live under the four KinRoute tabs. User values are held only for this preview.
+const demo={
+  flags:{notification:true,dynamic:true,check:true,background:true,activeOnly:true},
+  values:{language:'跟随系统',track:'稳定版',updateSource:'GitHub',mirror:'默认镜像',terminalFont:'等宽字体',terminalTheme:'跟随系统',terminalSize:'14',qualityURL:'https://example.com/test',outbound:'自动选择',exit:'不使用',proxyMode:'绕过所选应用',filter:'全部',group:'手动选择',logLevel:'全部',sort:'名称',host:'https://router.example.com',server:'家中路由器'},
+  remote:false,remoteSaved:false,unavailable:false,closed:new Set(),logQuery:'',cleared:false,
+  profile:null,editIndex:-1,job:null,outcome:{},report:'崩溃报告',entry:0,apps:new Set(),privApps:new Set(),icon:'file'
+}
+const S=setting
+const destination=(id,name,glyph,value)=>S('open:'+id,name,glyph,value)
+const toggleRow=(id,name,glyph)=>S('flip:'+id,name,glyph,!!demo.flags[id])
+const option=(id,name,values,opts=demo.values)=>'<label class="formLine"><span>'+name+'</span><select data-field="'+id+'">'+values.map(x=>'<option'+(x===opts[id.split('.').pop()]?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'
+const field=(id,label,value,placeholder='选填',type='text')=>'<label class="formLine"><span>'+label+'</span><input type="'+type+'" autocomplete="off" data-field="'+id+'" placeholder="'+esc(placeholder)+'" value="'+esc(String(value||''))+'"></label>'
+const codeField=(id,value)=>'<label class="formLine"><textarea autocomplete="off" spellcheck="false" aria-label="内容" data-field="'+id+'">'+esc(value)+'</textarea></label>'
+const action=(id,name,style='primary')=>'<button class="'+style+'" data-a="'+id+'">'+name+'</button>'
+const kv=(label,value)=>'<div class="kv"><span>'+label+'</span><b>'+esc(String(value))+'</b></div>'
+const listBox=body=>'<section class="glass list">'+body+'</section>'
+const block=(title,body)=>'<div class="block">'+(title?'<h3>'+title+'</h3>':'')+listBox(body)+'</div>'
+const cluster=body=>'<div class="cluster">'+body+'</div>'
+const caption=body=>'<p class="asideText">'+body+'</p>'
+const summary=(symbol,title,subtitle,tail='')=>'<section class="glass summary"><span class="emblem">'+(symbol==='ts'?tsMark:icon(symbol,29))+'</span><div class="grow"><h2>'+esc(title)+'</h2><small>'+esc(subtitle)+'</small></div>'+tail+'</section>'
+const tile=(key,title,glyph,description)=>'<button class="glass" data-a="'+key+'">'+icon(glyph,27)+'<b>'+title+'</b><small>'+description+'</small></button>'
+const grid=body=>'<div class="toolGrid">'+body+'</div>'
+const actDemo=(label,glyph='check')=>S('demo:'+label,label,glyph)
+const localExample=JSON.stringify({log:{level:'info'},outbounds:[{type:'direct',tag:'direct'}]},null,2)
+function preferences(v){
+  const account=demo.remote?demo.values.server:'本机'
+  const left=block('网络与配置',
+      S('profiles','配置文件','file',profiles[state.profile]||'未添加')+tsLine()+
+      S('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+
+      destination('overrides','配置覆写','tools','分应用代理')+
+      destination('remote','远程控制','nodes',esc(account)))+
+    block('服务与系统',S('auto','开机恢复连接','power',state.auto)+destination('service','服务设置','shield')+destination('permissions','系统权限','shield')+
+      destination('core','内核与数据','grid')+destination('privilege','特权设置','smart'))
+  const right=block('外观与应用',S('paper','背景图片','picture',names[look.id])+iconOption()+
+      S('theme','深色模式','moon',v.dark)+destination('dashboard','首页卡片','home')+destination('appPrefs','应用设置','settings'))+
+    block('工具与诊断',S('tools','网络工具','tools')+S('logs','运行日志','activity')+destination('reports','诊断报告','file'))+
+    block('关于',S('about','KinRoute','info','交互原型'))
+  return '<div class="scroll hub">'+cluster(left)+cluster(right)+'</div>'
+}
+const networkModes=['VPN','仅代理']
+function profileRows(){
+  if(!saved.length)return summary('file','还没有配置','添加订阅，或导入本地配置文件。')
+  return block('全部配置 · '+saved.length,saved.map((p,i)=>
+    '<div class="profileLine" draggable="true" data-profile="'+i+'"><button data-a="select:'+i+'" class="item">'+
+    '<span class="flagIcon">'+icon(p.icon||'file')+'</span><span class="grow"><b>'+esc(p.name)+'</b><small>'+
+    (p.local?'本地文件':(p.updated||'远程订阅')+' · '+(p.auto?'自动更新':'手动更新'))+'</small></span>'+
+    (state.profile===i?icon('check',19,2,'down'):'')+'</button>'+
+    (p.local?'':'<button class="link" data-a="refresh:'+i+'" aria-label="刷新订阅">'+icon('refresh')+'</button>')+
+    action('edit:'+i,'编辑','link')+btn('profileMenu:'+i,'more','配置操作')+'</div>').join(''))
+}
+function configPage(){
+  const p=demo.profile
+  return block('基本信息',field('p.name','配置名称',p.name,'必填')+S('open:icons','配置图标',p.icon||'file')+
+      option('p.mode','服务模式',networkModes,p))+
+    (p.local?'':block('远程订阅',kv('最后更新',p.updated||'尚未更新')+field('p.url','订阅地址',p.url,'https://…','url')+
+      S('profileAuto','自动更新','refresh',!!p.auto)+(p.auto?field('p.minutes','更新间隔（分钟）',p.minutes,'至少 15','number'):'')+
+      option('p.previewResult','模拟更新结果',['正常','仅返回状态','更新失败'],p)+field('p.agent','User-Agent',p.agent,'默认')+option('p.kind','订阅类型',['普通节点订阅','远程配置','附加到策略组'],p)+
+      (p.kind==='附加到策略组'?option('p.target','目标策略组',['自动选择','手动选择'],p)+kv('更新方式','替换组内旧节点'):'')))+
+    block('配置内容',destination('json',p.local?'编辑 JSON':'查看 JSON','file')+(p.local?'':destination('quota','订阅信息','activity')))+
+    action('commitProfile','保存配置')+action('shareProfile','分享与导出','simple')+(demo.editIndex<0?'':action('askDelete','删除配置','simple danger'))
+}
+function logContent(hooks=false){
+  const data=hooks?['INFO  模块状态已读取','WARN  此设备未授权']:['INFO  outbound · youtube.com:443','DEBUG  dns · google.com A 192.0.2.10','INFO  router · telegram.org','INFO  inbound · tun','DEBUG  dns · cache hit','INFO  network · wlan0','INFO  KinRoute started']
+  const logGroup=hooks?'hooks':'regular',selection=X.logs[logGroup]
+  const rows=data.map((x,i)=>({x,i})).filter(({x})=>(demo.values.logLevel==='全部'||x.startsWith(demo.values.logLevel))&&x.toLowerCase().includes(demo.logQuery.trim().toLowerCase()))
+  if(X.cleared[logGroup])return '<div class="empty">日志已清空</div>'
+  return rows.map(({x,i})=>'<button class="log" data-a="logRow:'+i+'" aria-pressed="'+selection.has(i)+'"><small>'+(F.selecting?(selection.has(i)?'✓ ':'○ '):'')+'09:40:'+String(59-i*7).padStart(2,'0')+'</small><span class="logText">'+esc(x)+'</span></button>').join('')||'<div class="empty">没有匹配的日志</div>'
+}
+function logsUI(hooks=false){
+  return '<section class="glass logbox"><input data-field="logQuery" aria-label="搜索日志" placeholder="搜索日志" value="'+esc(demo.logQuery)+'"><div class="row">'+
+    action('logFilter',demo.values.logLevel,'')+action('flip:paused',demo.flags.paused?'继续':'暂停','')+action('logActions','更多','')+(F.selecting?action('startSelect','退出选择','')+action('copyLog','复制选中',''):'')+'</div></section>'+
+    '<section class="glass logs">'+logContent(hooks)+'</section>'
+}
+const reports=['崩溃报告','内存溢出报告','耗电报告']
+const testTypes={quality:['网络质量','speed','延迟 26 ms · 下载 86 Mbps · 上传 28 Mbps'],stun:['STUN 测试','nodes','映射地址 192.0.2.10 · UDP 可用'],ping:['Tailscale Ping','activity','直连 · 18 ms']}
+function diagnostics(key){
+  const [name,glyph,stats]=testTypes[key],busy=demo.job===key
+  return summary(glyph,busy?'检测中':demo.outcome[key]?'检测完成':'准备检测',demo.outcome[key]?stats:'仅演示检测过程，不发起真实网络请求。')+
+    (busy?'<div class="spinner"></div>':'')+
+    block('检测参数',(key==='quality'?field('qualityURL','测试地址',demo.values.qualityURL)+option('duration','时长',['10 秒','30 秒','60 秒'])+toggleRow('http3','HTTP/3','smart')+toggleRow('serial','串行测试','activity')+toggleRow('metered','模拟按流量计费','nodes'):
+      key==='stun'?field('stun','STUN 服务器',demo.values.stun,'默认服务器')+toggleRow('stunLimited','模拟服务器不支持 NAT 检测','info'):kv('目标设备','Studio Mac')+option('pingRoute','连接方式',['直接连接','对等中继','DERP 中继']))+
+      (key==='ping'?'':destination('outbound','出站选择','nodes',esc(demo.values.outbound))))+
+    testDetails(key)+action('run:'+key,busy?'取消检测':demo.outcome[key]?'重新检测':'开始检测')
+}
+const extraApps=['相册','文件管理','地图','邮件','浏览器']
+const chinaExamples=['微信','支付宝','高德地图','淘宝']
+const pickerNames=apps.map(x=>x[0]).concat(extraApps,chinaExamples)
+function overridePage(){
+ const F=demo.flags
+ const routing=block('路由',toggleRow('redirect','自动重定向','chain'))
+ const managed='<button class="item managedRow" data-a="managed" role="switch" aria-checked="'+!!F.managed+'"><span class="iconbox">'+icon('shield')+'</span><span class="grow"><b>托管模式</b><small>自动排除中国应用</small></span><span class="toggle '+(F.managed?'on':'')+'"></span></button>'
+ const manual=option('proxyMode','代理模式',['仅代理所选应用','绕过所选应用'])+destination('apps','管理应用','grid',demo.apps.size+' 个应用')
+ const rows=toggleRow('perApp','分应用代理','grid')+(F.perApp?managed+(F.managed?'':manual):'')+option('query','应用查询方式',['系统','Shizuku','Root'])
+ const results=!F.perApp||!F.managed?'':demo.scanning?listBox('<div class="kv" role="status"><span>正在扫描示例应用…</span></div>'):block('已自动绕过 · '+chinaExamples.length+' 个示例应用',chinaExamples.map(x=>kv(x,'直连')).join(''))
+ return routing+block('应用',rows)+results+caption('覆写只作用于运行时。原型中的选择不会修改系统设置。')
+}
+function startManagedScan(v){
+ clearTimeout(demo.scanTimer)
+ demo.scanning=true
+ demo.scanTimer=setTimeout(()=>{
+   demo.scanning=false
+   if(v.screen==='overrides'&&demo.flags.perApp&&demo.flags.managed)render(v,true)
+ },800)
+}
+function toolSections(){
+  return cluster(grid(tile('open:quality','网络质量','speed','延迟与上下行带宽')+tile('open:stun','STUN 测试','nodes','查看 NAT 映射'))+
+    block('连接与流量',S('test','节点测速','speed')+destination('outbound','出站选择','nodes',esc(demo.values.outbound))+
+      S('traffic','实时流量','activity')+S('logs','运行日志','file')+destination('reports','诊断报告','info')))+
+    cluster(block('设备与隧道',destination('tailscale','Tailscale','chain',auth==='ok'?'已认证':'设备与网络')+
+      destination('taildrop','Taildrop','file','收件箱')+destination('openvpn','OpenVPN','shield')+
+      destination('openconnect','OpenConnect','smart')+destination('usb','USB/IP','grid'))+
+    block('管理',destination('remote','远程控制','nodes',demo.remote?'已连接':'本机')+destination('terminalPrefs','终端设置','tools')))
+}
+// Local-only state for the interactive design. No privileged operations or API calls.
+const X={
+ servers:[],serverIndex:-1,editServer:-1,mirrors:['官方镜像','社区镜像'],sessions:[],fonts:[],tone:'light',
+ logs:{regular:new Set(),hooks:new Set()},cleared:{},reports:[1,1,1],file:'',qr:'订阅链接',files:['示例图片.webp','笔记.txt'],inbox:0,
+ cardKeys:['route','chart','debug','connection','upload','download','system','profile'],cards:[],hidden:new Set(),permissions:{},groupOpen:[true,false],undo:[],redo:[]
+}
+X.cards=X.cardKeys.slice();X.hidden=new Set(X.cards.slice(2))
+const F=demo.flags,D=demo.values
+Object.assign(D,{minutes:'1440',kind:'普通节点订阅',connectionOrder:'日期',query:'系统',termType:'xterm-256color',lightTheme:'浅色',darkTheme:'深海',prefix:'tun',memory:'256 MB',chunk:'512',fps:'6',level:'全部',duration:'30 秒'})
+const linkBtn=(a,t)=>action(a,t,'link')
+const bar=(...buttons)=>'<div class="krBar">'+buttons.join('')+'</div>'
+const stack=(...children)=>'<div class="krStack">'+children.join('')+'</div>'
+const readout=(obj)=>Object.entries(obj).map(([k,val])=>kv(k,val)).join('')
+const emptyRow=t=>'<p class="krEmpty">'+esc(t)+'</p>'
+const keyRows=(items,op,active)=>items.map((name,i)=>S(op+':'+i,esc(name),'grid',active===name?'已选':'')).join('')
+const moreRow=(id,name,g='more',value)=>S(id,name,g,value)
+const page=(v,sel)=>v.el.querySelector('main:not(.leaving) '+sel)
+const promptResult=(v,title,body,ok,what='确定')=>sheet(v,title,caption(body)+action(ok,what)+action('close','取消','simple'))
+const saveText=(name,value)=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'}));link.download=name;link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+async function copyValue(v,text){
+ if(!text){toast(v,'没有可复制的内容');return}
+ try{await navigator.clipboard.writeText(text);toast(v,'已复制到剪贴板')}
+ catch{sheet(v,'长按复制','<textarea readonly class="krCopy">'+esc(text)+'</textarea>'+action('close','完成','simple'))}
+}
+function mockShare(v,text){
+ sheet(v,'分享预览',caption('仅演示分享内容，不会发送到其他应用。')+'<pre class="krSample">'+esc(text)+'</pre>'+action('close','完成','simple'))
+}
+const qrSamples=["<svg viewBox=\"-4 -4 33 33\"><path fill=\"#102643\" d=\"M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1z\"/></svg>","<svg viewBox=\"-4 -4 33 33\"><path fill=\"#102643\" d=\"M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1z\"/></svg>","<svg viewBox=\"-4 -4 33 33\"><path fill=\"#102643\" d=\"M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM1 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1z\"/></svg>","<svg viewBox=\"-4 -4 33 33\"><path fill=\"#102643\" d=\"M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1z\"/></svg>"]
+function qrBlock(){
+ const multi=X.qr==='QRS'
+ return block('', '<div class="krQR" style="--dur:'+(3/Number(D.fps))+'s" >'+(multi?qrSamples.slice(0,3).map((svg,i)=>'<span style="--i:'+i+'">'+svg+'</span>').join(''):qrSamples[X.qr==='订阅链接'?0:3])+'</div>')+
+ caption(X.qr+' · 仅展示示例码，不包含个人配置或认证凭据。')+(multi?block('动态二维码',option('fps','帧率',['2','4','6','10'])+option('chunk','分块大小',['256','512','1024'])+S('qrsHelp','什么是 QRS','info')):'')
+}
+const iconSets={'常用':{file:'文件',home:'家',grid:'应用',smart:'闪电',shield:'安全'},'网络':{nodes:'网络',chain:'连接',speed:'速度',activity:'活动',external:'访问'},'外观':{sun:'日光',moon:'月亮',picture:'风景'}}
+function iconList(){
+ const items=Object.entries(iconSets).filter(([group])=>!D.iconCategory||D.iconCategory==='所有图标'||group===D.iconCategory).flatMap(([,icons])=>Object.entries(icons))
+ return block('',field('iconQuery','搜索图标',D.iconQuery,'名称')+option('iconCategory','分类',['所有图标',...Object.keys(iconSets)]))+
+ block('选择图标',S('icon:file','恢复默认','file')+items.map(([glyph,name])=>S('icon:'+glyph,name,glyph,demo.profile?.icon===glyph?'已选':'')).join('')+emptyRow('没有匹配的图标'))
+}
+function filterRows(v){
+ const sel={icons:['iconQuery','icon:'],terminalTheme:['themeQuery','pickTheme:'],outbound:['outQuery','out:'],exit:['exitQuery','exit:']}[v.screen]
+ if(!sel)return
+ const rows=[...v.el.querySelectorAll('main:not(.leaving) [data-a^="'+sel[1]+'"]')]
+ let count=0
+ for(const row of rows){const ok=row.textContent.toLowerCase().includes((D[sel[0]]||'').trim().toLowerCase());row.style.display=ok?'':'none';if(ok)count++}
+ const no=page(v,'.krEmpty');if(no)no.style.display=count?'none':''
+}
+function subFields(){
+ return block('节点来源',option('kind','配置类型',['普通节点订阅','远程配置'])+field('agent','User-Agent',D.agent,'使用默认值')+field('minutes','更新间隔（分钟）',D.minutes,'至少 15','number'))+
+ caption('普通节点订阅支持 SS / VLESS。需要保留原配置时，在配置文件中编辑目标配置并关联策略组。')+action('subDone','完成')
+}
+function jsonPanel(){
+ const p=demo.profile
+ return block('',field('find','查找',D.find,'输入关键词')+bar(linkBtn('findPrev','上一个'),linkBtn('findNext','下一个'),linkBtn('findClear','清除')))+
+ block(p.local?'编辑 JSON':'远程配置预览',(p.local?bar(linkBtn('undo','撤销'),linkBtn('redo','重做'),linkBtn('pretty','格式化')):'')+'<textarea class="krCode" aria-label="配置内容" spellcheck="false" data-field="p.json" '+(p.local?'':'readonly')+'>'+esc(p.json)+'</textarea>')+
+ (p.local?action('checkJson','检查并返回'):caption('只读的示例配置。'))
+}
+function rememberText(){
+ X.undo.push(demo.profile.json);X.redo=[];if(X.undo.length>40)X.undo.shift()
+}
+function findText(v,reverse){
+ const el=page(v,'.krCode'),needle=(D.find||'').toLowerCase(),s=el.value.toLowerCase()
+ if(!needle){page(v,'[data-field=find]').focus();return}
+ let pos=reverse?(el.selectionStart?s.lastIndexOf(needle,el.selectionStart-1):-1):s.indexOf(needle,el.selectionEnd)
+ if(pos<0)pos=reverse?s.lastIndexOf(needle):s.indexOf(needle)
+ if(pos<0){toast(v,'没有匹配的内容');return}
+ el.focus();el.setSelectionRange(pos,pos+needle.length);el.scrollTop=Math.max(0,(s.slice(0,pos).split('\n').length-3)*22)
+}
+const validMinutes=x=>/^\d+$/.test(x)&&+x>=15
+function shareProfile(v){
+ const p=demo.profile
+ sheet(v,'分享配置',S('jsonDownload','保存为 JSON 文件','down')+S('jsonShare','分享为文件','up')+(p.local?'':S('qr:订阅链接','通过二维码分享 URL','grid'))+S('qr:QRS','分享为 QRS','grid'))
+}
+function scanPage(){
+ return summary('grid','扫描二维码',F.front?'前置摄像头 · 演示':'后置摄像头 · 演示')+'<div class="krLens">'+icon('grid',67)+'</div>'+
+ block('扫码选项',toggleRow('front','前置摄像头','picture')+toggleRow('flash','手电筒','smart')+toggleRow('mlkit','ML Kit 分析器','tools'))+
+ action('scanResult','识别示例二维码')+action('invalidScan','模拟无效二维码','simple')
+}
+const pkg=['com.google.android.youtube','org.telegram.messenger','com.android.chrome','com.android.gallery','com.android.files','com.android.maps','com.android.mail','com.android.browser','com.tencent.mm','com.eg.android.AlipayGphone','com.autonavi.minimap','com.taobao.taobao','com.example.vpn','com.example.manager']
+pickerNames.push('示例 VPN','网络管理器')
+function appPickerFull(key){
+ const set=demo[key],priv=key==='privApps'
+ const entries=pickerNames.map((name,i)=>({i,name,uid:10128+(i*7)%17})).filter(({i})=>!(F.hideSystem&&i>=3&&i<8||F.hideOffline&&[3,4].includes(i)||F.hideDisabled&&i===7))
+ const property=({name,i,uid})=>({'包名':pkg[i],UID:uid,'安装时间':i,'更新时间':-i}[D.sort]??name)
+ entries.sort((a,b)=>String(property(a)).localeCompare(String(property(b)),'zh',{numeric:true}));if(F.reverse)entries.reverse()
+ return (priv?caption('已选应用使用 VPN 检测防护。示例 VPN 和网络管理器可体验兼容性警告。'):listBox(S('scanChina','扫描中国应用','shield','示例')+option('proxyMode','代理模式',['仅代理所选应用','绕过所选应用'])))+
+ block('筛选',field('appQuery','搜索',D.appQuery,'名称、包名或 UID')+option('sort','排序',['名称','包名','UID','安装时间','更新时间'])+toggleRow('reverse','反转顺序','sort')+toggleRow('hideSystem','隐藏系统应用','grid')+toggleRow('hideOffline','隐藏离线应用','nodes')+toggleRow('hideDisabled','隐藏禁用应用','power'))+
+ bar(linkBtn('selectAll','全选'),linkBtn('clearAll','取消全选'),linkBtn('appBackup','导入与导出'))+
+ block('已选 '+set.size+' 个应用',entries.map(({i,name,uid})=>'<div class="krApp"><button class="item" data-a="markApp:'+i+'"><span class="grow"><b>'+name+'</b><small>'+pkg[i]+' · '+uid+'</small></span><span class="toggle '+(set.has(i)?'on':'')+'"></span></button>'+btn('appInfo:'+i,'more','复制应用信息')+'</div>').join('')+emptyRow('没有匹配的应用'))
+}
+function filterAppsFull(v){
+ let visible=0
+ for(const el of v.el.querySelectorAll('main:not(.leaving) [data-a^="markApp:"]')){
+ const ok=el.textContent.toLowerCase().includes((D.appQuery||'').trim().toLowerCase())
+ el.style.display=el.parentElement.style.display=ok?'':'none';if(ok)visible++
+ }
+ const e=page(v,'.krEmpty');if(e)e.style.display=visible?'none':''
+}
+function backup(v){
+ sheet(v,'应用名单',caption('导出时复制所选包名。导入时请粘贴包名列表。')+codeField('appNames',D.appNames||'')+action('pasteApps','导入名单')+action('copyApps','导出到剪贴板','simple'))
+}
+function permissionPage(){
+ return summary('shield','系统授权','仅演示授权、拒绝和重试，不请求设备权限。')+block('服务权限',['VPN','通知','位置','后台位置','局域网','忽略电池优化'].map(k=>S('grant:'+k,k,'shield',X.permissions[k]||'未授权')).join(''))+
+ block('应用管理',['安装应用','Shizuku','Root'].map(k=>S('grant:'+k,k,'tools',X.permissions[k]||'未授权')).join(''))+block('配置变更',S('startFail','启动失败','info')+S('reload','重载服务','refresh')+S('restart','重启服务','power')+S('deprecated','弃用警告','info'))
+}
+const cardNames={route:'节点与 Clash 模式',chart:'实时流量',debug:'调试',connection:'连接',upload:'上传',download:'下载',system:'系统 HTTP 代理',profile:'配置文件'}
+function cardsPanel(){
+ return block('首页卡片',X.cards.map((key,i)=>'<div class="krApp" draggable="true" data-card="'+i+'"><button class="item" data-a="cardToggle:'+key+'"><b class="grow">'+cardNames[key]+'</b><span class="toggle '+(!X.hidden.has(key)?'on':'')+'"></span></button>'+bar(i?btn('cardUp:'+i,'up','上移'):'',i<X.cards.length-1?btn('cardDown:'+i,'down','下移'):'')+'</div>').join(''))+
+ caption('按住拖动卡片，或使用箭头调整顺序。')+action('resetCards','恢复默认','simple')
+}
+function extraHome(el){
+ const items={route:el.querySelector('.portraitControls'),chart:el.querySelector('.mini')}
+ const online=state.online
+ const html={debug:destination('status','调试','tools',online?'43 MB · 86 协程':'未运行'),connection:S('seeConnections','连接','chain',online?'入站 3 · 出站 4':'未运行'),upload:S('traffic','上传','up',online?'126 MB':'0 MB'),download:S('traffic','下载','down',online?'1.84 GB':'0 MB'),system:toggleRow('systemProxy','系统 HTTP 代理','nodes'),profile:S('profiles','配置文件','file',profiles[state.profile]||'')}
+ for(const k of X.cards){
+   if(X.hidden.has(k)){items[k]?.remove();continue}
+   if(items[k])el.append(items[k]);else el.insertAdjacentHTML('beforeend','<div class="glass statusBox">'+html[k]+'</div>')
+ }
+ if(X.hidden.size===X.cards.length)el.innerHTML='<div class="glass statusBox">'+destination('dashboard','添加首页卡片','plus')+'</div>'
+}
+function groupPanel(){
+ return bar(linkBtn('expandAll','全部展开'),linkBtn('collapseAll','全部收起'))+['自动选择','手动选择'].map((name,i)=>block('',S('fold:'+i,name,'nodes',X.groupOpen[i]?'收起':'展开')+(X.groupOpen[i]?bar(linkBtn('group:'+name,D.group===name?'已选中':'使用此组'),linkBtn('groupTest:'+i,'测试延迟'))+nodes.slice(0,8).map((n,j)=>i?S('chooseNode:'+j,n[0],'nodes',state.sel===j?'当前节点':n[2]+' ms'):kv(n[0],n[2]+' ms')).join(''):''))).join('')+action('askCloseAll','关闭所有连接','simple danger')
+}
+function connView(){
+ return '<section class="glass logbox"><input aria-label="搜索连接" placeholder="搜索应用、域名或端口" data-field="connQuery" value="'+esc(D.connQuery||'')+'">'+bar(linkBtn('filterConnections',D.filter+' ▾'),linkBtn('connOrder',D.connectionOrder+' ▾'),linkBtn('askCloseAll','全部关闭'))+'</section><div class="krConn">'+appRows(true)+'</div>'
+}
+function connectionDetails(){
+ const i=demo.entry,[name,host,total]=apps[i],out=state.mode===2?'直连':nodes[state.sel][0],done=demo.closed.has(i)
+ return summary('activity',name,done?'已关闭':'TCP · '+host)+block('基本信息',readout({'状态':done?'已关闭':'活动中','创建时间':'09:40:01','关闭时间':done?'09:41:07':'—','时长':done?'1 分 06 秒':'1 分 21 秒','上行':['18 MB','12 MB','9 MB'][i],'下行':['1.24 GB','414 MB','144 MB'][i],'总流量':total}))+
+ block('元数据',readout({'入站':'tun-in','入站类型':'tun','IP 版本':'IPv4','网络':'TCP','来源':'192.0.2.8:51204','目标':'198.51.100.7:443','域名':host,'协议':'TLS','用户':'—','来自出站':'—','匹配规则':'默认路由','出站':out,'出站类型':state.mode===2?'direct':'selector','链':D.group+' → '+out}))+
+ block('进程信息',readout({'进程 ID':2115+i,'用户 ID':10128+(i*7)%17,'用户名':'u0_a'+(128+(i*7)%17),'进程路径':'/data/app/'+pkg[i],'包名':pkg[i]}))+
+ (done?'':action('endConnection','关闭连接','simple danger'))
+}
+function logActions(v){
+ const set=X.logs[v.screen==='hooks'?'hooks':'regular']
+ sheet(v,'日志操作',S('startSelect',F.selecting?'退出选择':'选择日志','check')+S('copyLog',set.size?'复制选中 · '+set.size:'复制到剪贴板','file')+S('exportLog','保存到文件','down')+S('shareLog','分享日志','up')+S('logBottom','滚动到底部','down')+S('clearLog','清除日志','trash'))
+}
+function reportList(){
+ const i=reports.indexOf(demo.report)
+ return (i===0?block('仅调试版',S('demoCrash','模拟生成崩溃报告','info')):i===1?block('内存管理',S('capture','获取内存报告','activity',state.online?'':'服务未启动')+toggleRow('memoryLimit','启用内存限制','shield')+(F.memoryLimit?option('memory','内存限制',['64 MB','128 MB','256 MB','512 MB'])+toggleRow('kill','超限时终止连接','close'):'')):i===2?block('电源设置',toggleRow('powerReports','启用电源报告','power')):'')+
+ block('报告 · '+X.reports[i],Array.from({length:X.reports[i]},(_,j)=>S('viewReport:'+j,demo.report+' · '+(j+1),'file',j?'昨天':'今天 09:40')).join('')||emptyRow('暂无报告'))+
+ (X.reports[i]?action('askClearReports','全部删除','simple danger'):'')
+}
+function reportDetail(){
+ const files=demo.report===reports[0]?['Go 崩溃日志','JVM 崩溃日志','配置文件']:['报告文件']
+ return summary('file',demo.report,'第 '+((X.reportIndex||0)+1)+' 份 · 示例')+block('文件',destination('meta','元数据','info')+files.map(x=>S('attachment:'+x,x,'file')).join(''))+action('open:reportShare','分享与保存')
+}
+function shareReport(){
+ return block('分享内容',toggleRow('withLogs','附带日志','file')+toggleRow('withConfig','附带配置','grid')+toggleRow('withAge','使用 age 加密','shield'))+
+ caption('真实配置和日志可能包含隐私信息。原型只展示分享流程，不执行加密或传输。')+action('shareReport','预览分享')+action('saveReport','模拟保存','simple')
+}
+function testDetails(key){
+ if(!demo.outcome[key])return ''
+ const items=key==='quality'?{'空闲延迟':'26 ms','下载':'86 Mbps','下载 RPM':'925','上传':'28 Mbps','上传 RPM':'701','置信度':'高'}:key==='stun'?{'外部地址':'192.0.2.10:3842','延迟':'38 ms','NAT 类型检测':F.stunLimited?'服务器不支持':'支持',...F.stunLimited?{}:{'NAT 映射':'端点无关','NAT 过滤':'地址相关'}}:{'连接方式':D.pingRoute||'直接连接','端点':'192.0.2.1:41641','对等中继':D.pingRoute==='对等中继'?'Studio Mac':'—','DERP 区域':D.pingRoute==='DERP 中继'?'Tokyo':'—'}
+ return block('测试结果',readout(items))
+}
+function remotePage(){
+ return summary('nodes',demo.remote?(demo.dropped?'连接中断 · ':'已连接 · ')+D.server:'本机模式',demo.remote?'远程预览 · 本机配置保留':'选择服务器或添加新地址')+
+ block('服务器',X.servers.map((s,i)=>'<div class="krApp">'+S('useServer:'+i,esc(s.name),'nodes',i===X.serverIndex?(demo.unavailable?'不可用':'当前选择'):'')+linkBtn('editServer:'+i,'编辑')+'</div>').join('')+S('newServer','添加服务器','plus'))+
+ (demo.remote?(demo.dropped?caption('暂时无法连接。重试会保留当前远程配置。')+action('resumeRemote','重试连接'):action('dropRemote','模拟连接中断','simple'))+action('disconnect','断开并返回本机','simple'):X.servers.length?action('connectRemote',demo.unavailable?'重新连接':'连接服务器')+block('',toggleRow('offline','模拟服务器不可用','info')):action('exampleServer','使用示例服务器','simple'))+
+ (demo.unavailable?caption('服务器无法访问。检查地址或留在本机模式。'):'')
+}
+function useServer(i){
+ X.serverIndex=i
+ const s=X.servers[i]
+ D.server=s?.name||'';D.host=s?.url||'';demo.remoteSaved=!!s;demo.unavailable=false
+}
+function serverUrl(){
+ const raw=(D.serverHost||'').trim()
+ const url=raw.includes('://')?raw:'http://'+raw
+ return raw&&validUrl(url)?url:''
+}
+function editServer(){
+ return block('基本信息',field('serverName','名称',D.serverName,'选填')+field('serverHost','地址',D.serverHost,'主机名或 URL')+toggleRow('secret','使用示例密钥','shield')+S('probe','检查可用性','activity',X.probe||'未检查'))+caption('不收集真实密钥。可用性检测使用模拟结果。')+
+ action('saveServer','保存服务器')+(X.editServer<0?'':action('askServer','删除服务器','simple danger'))
+}
+function appPrefs(){
+ return block('常规',S('version:app','应用版本','info','KinRoute · kin.5')+option('language','语言',['跟随系统','简体中文','繁體中文','English','Русский','فارسی'])+toggleRow('notification','服务通知','info')+toggleRow('dynamic','通知显示实时网速','activity')+destination('terminalPrefs','Tailscale 终端','tools'))+
+ block('应用更新',toggleRow('check','自动检查更新','refresh')+option('updateSource','更新来源',['GitHub','F-Droid'])+(D.updateSource==='GitHub'?S('token','GitHub Token','shield',F.token?'已设置 · 示例':'未设置'):destination('mirror','F-Droid 镜像','nodes',esc(D.mirror)))+option('track','更新通道',['稳定版','Beta 版'])+destination('updates','检查更新','refresh'))+
+ block('安装',toggleRow('silent','静默安装','down')+option('installer','安装方式',['PackageInstaller','Shizuku','Root'])+destination('permissions','授予安装权限','shield',X.permissions['安装应用']||'未授权')+toggleRow('autoUpdate','后台自动更新','refresh'))+
+ block('存储',S('cache','清理缓存','trash',F.cache?'0 B':'12.6 MB'))
+}
+function mirrors(){
+ return block('镜像源',toggleRow('autoMirror','按延迟自动选择','speed')+X.mirrors.map((x,i)=>'<div class="krApp">'+S('mirror:'+i,esc(x),'nodes',(x===D.mirror?'✓ ':'')+(F.mirrorTest?(i===0?'62 ms':i===1?'95 ms':'失败'):'未测试'))+(i>=2?btn('removeMirror:'+i,'trash','删除镜像'):'')+'</div>').join(''))+
+ bar(linkBtn('mirrorTest','测试延迟'),linkBtn('addMirror','添加镜像'))
+}
+function privilegePage(){
+ return summary('shield','LSPosed 模块',F.module?'已激活 · 演示':'未激活 · 仅展示交互')+block('模块',toggleRow('module','启用模块','power')+option('moduleVersion','版本状态',['正常','待更新','待降级'])+destination('hooks','模块日志','file')+S('debugShare','导出调试信息','up')+S('reboot','重新启动','refresh'))+
+ block('隐藏设置',toggleRow('resist','抵抗 VPN 检测','shield')+destination('privApps','应用管理','grid',demo.privApps.size+' 个应用')+toggleRow('rename','接口重命名','chain')+(F.rename?field('prefix','接口前缀',D.prefix,'tun')+S('savePrefix','保存前缀','check'):'')+S('detection','运行检测测试','activity',X.detection||''))+
+ block('授权',destination('permissions','Root 与 Shizuku','tools')+S('web:shizuku','获取 Shizuku','external'))
+}
+function terminalPrefs(){
+ return ['light','dark'].map((tone,i)=>block(i?'深色配置':'浅色配置',S('themePicker:'+tone,'主题',i?'moon':'sun',D[tone+'Theme'])+toggleRow(tone+'Custom','自定义配置','tools')+(F[tone+'Custom']?S('editConfig:'+tone,'编辑自定义配置','file'):'') )).join('')+
+ block('Ghostty 终端',destination('font','字体','file',esc(D.terminalFont))+option('terminalSize','字号',['10','12','14','16','18','20','24']))
+}
+const themes=['跟随系统','浅色','深色','深海','Nord','Solarized Light','Solarized Dark','Dracula','Tokyo Night']
+const fonts=()=>['跟随主题','等宽字体','系统字体','Monospace',...X.fonts]
+const fileInput=(kind,accept)=>'<input hidden type="file" data-import="'+kind+'" accept="'+accept+'">'
+function terminalView(){
+ const id=X.sessions[X.active]
+ return '<section class="glass console"><pre>'+(!id?'无活动会话':'KinRoute · SSH #'+id+'\n'+esc(D.sshUser||'demo')+'@studio-mac\nConnected · 100.64.0.2\n'+esc(D.termType)+'\n\n$ ▍')+'</pre></section>'+
+ bar(linkBtn('newSession','新建会话'),id?linkBtn('closeSession','关闭会话'):'')+block('会话',X.sessions.map((n,i)=>S('session:'+i,'Studio Mac · '+n,'tools',i===X.active?'当前':'')).join('')+destination('terminalPrefs','终端设置','tools'))+action('endSession','断开并返回','simple')
+}
+function inbox(){
+ return summary('file','Taildrop 收件箱','本地演示 · 仅展示文件名',linkBtn('askInbox','全部删除'))+
+ (X.sending?block('发送至 '+(D.receiver||'Studio Mac'),kv(X.sendName,X.sending)+bar(X.sending==='发送中…'?linkBtn('stopSend','取消传输'):linkBtn('dismissSend','关闭'),X.sending==='发送失败'?linkBtn('sendDemo','重试'):'')):'')+
+ block('收到的文件',X.files.map((x,i)=>S('transfer:'+i,x,'file',X['received'+x]?'已接收':'来自 Studio Mac')).join('')||emptyRow('收件箱为空'))+
+ action('open:sendFile','发送文件')+action('sendDemo','发送示例文件','simple')
+}
+function sendFilePanel(){
+ const state=D.shareState||'正常'
+ const ok=state==='正常'
+ return summary('up','发送文件','选择或拖入文件，仅在本地展示文件名。')+
+ block('系统分享预览',option('shareState','来源状态',['正常','未选择文件','服务未启动','没有可接收的设备'])+
+ (ok?option('sendEndpoint','发送端点',['KinRoute Pad','KinRoute Phone'])+option('receiver','接收设备',['Studio Mac','Home PC']):emptyRow(state)))+
+ (ok?block('文件',S('pick:send','选择文件','file',esc(X.sendName||'示例图片.webp'))+fileInput('send','*/*')+toggleRow('sendFail','模拟发送失败','info'))+action('sendDemo','模拟发送'):action('resetShare','重新选择'))
+}
+function tunnel(key){
+ const vpn=key==='openvpn'
+ return summary('shield',titles[key],F[key]?'已连接 · 演示':'示例端点 · 未连接')+
+ block('端点信息',readout({'服务器':'vpn.example.org',...vpn?{'网络':'UDP','加密算法':'AES-256-GCM'}:{'协议类型':'AnyConnect','传输':'DTLS'},IPv4:'192.0.2.2',IPv6:'2001:db8::2',DNS:'192.0.2.1',MTU:'1400'})+S('logs','运行日志','activity'))+
+ (F[key]?action('flip:'+key,'断开连接'):block('认证',S('browserVPN','打开认证链接','external','演示')+(vpn?S('qr:OpenVPN','显示认证二维码','grid')+S('vpnForm','用户名与密码','shield','示例')+S('challenge','提交挑战响应','file'):option('connectFailure','浏览器认证结果',['成功','用户取消','未取得凭据','不支持的协议']))))
+}
+const links={docs:'https://sing-box.sagernet.org/',sponsor:'https://sekai.icu/sponsors/',upstream:'https://github.com/SagerNet/sing-box-for-android',releases:'https://github.com/jeason-kin/sing-box-for-android/releases',battery:'https://developer.android.com/training/monitoring-device-state/doze-standby',bypass:'https://developer.android.com/reference/android/net/VpnService.Builder#allowBypass()',shizuku:'https://shizuku.rikka.app/'}
+function pickDemoFile(v,file,kind){
+ if(!file)return
+ if(kind==='send'){X.sendName=file.name;render(v,true);return}
+ if(kind==='font'){
+  if(!/\.(otf|ttf|woff2?)$/i.test(file.name)){toast(v,'请选择字体文件');return}
+  if(!fonts().includes(file.name))X.fonts.push(file.name)
+  D.terminalFont=file.name;render(v,true);return
+ }
+ if(file.size>131072){toast(v,'示例配置限 128 KB');return}
+ const key=X.tone+'Config'
+ file.text().then(value=>{if(v.screen==='terminalConfig'&&key===X.tone+'Config'){D[key]=value;render(v,true)}}).catch(()=>toast(v,'无法读取文件'))
+}
+function connectDemo(v){
+ F[v.screen]=true;render(v,true);toast(v,'已完成模拟认证')
+}
+function bindExtras(v){
+ const el=v.el
+ el.addEventListener('change',e=>{if(e.target.dataset.import)pickDemoFile(v,e.target.files?.[0],e.target.dataset.import)})
+ el.addEventListener('dragstart',e=>{const row=e.target.closest('[data-card],[data-profile]');if(row)e.dataTransfer.setData('text/plain',row.dataset.card??row.dataset.profile)})
+ el.addEventListener('dragover',e=>{if(['dashboard','sendFile','peer','profiles'].includes(v.screen))e.preventDefault()})
+ el.addEventListener('drop',e=>{
+ if(!['dashboard','sendFile','peer','profiles'].includes(v.screen))return
+ e.preventDefault()
+ if(v.screen==='profiles'){
+  const idx=e.dataTransfer.getData('text/plain'),row=e.target.closest('[data-profile]')
+  if(row&&/^\d+$/.test(idx))handle(v,'moveProfile:'+idx+','+row.dataset.profile)
+ }else if(v.screen==='dashboard'){
+  const k=e.dataTransfer.getData('text/plain'),t=e.target.closest('[data-card]')
+  if(t&&/^\d$/.test(k)&&+k<X.cards.length){X.cards.splice(+t.dataset.card,0,X.cards.splice(+k,1)[0]);render(v,true)}
+ }else if(e.dataTransfer.files?.[0]){X.sendName=e.dataTransfer.files[0].name;if(v.screen==='peer')openPage(v,'sendFile');else render(v,true)}
+ })
+ el.addEventListener('contextmenu',e=>{
+ const a=e.target.closest('[data-a]')?.dataset.a||''
+ if(/^app\d+$/.test(a)&&!demo.closed.has(+a.slice(3))){e.preventDefault();sheet(v,'连接操作',S('closeOne:'+a.slice(3),'关闭连接','close'))}
+ if(a.startsWith('useServer:')){e.preventDefault();let i=a.split(':')[1];sheet(v,'服务器操作',S('editServer:'+i,'编辑','tools')+S('removeServer:'+i,'删除','trash'))}
+ if(a.startsWith('markApp:')){e.preventDefault();handle(v,a.replace('markApp:','appInfo:'))}
+ if(a.startsWith('logRow:')){e.preventDefault();F.selecting=true;handle(v,a)}
+ if(a.startsWith('select:')){e.preventDefault();handle(v,a.replace('select:','profileMenu:'))}
+ if(/^node\d+$/.test(a)){e.preventDefault();sheet(v,nodes[+a.slice(4)][0],S('nodeCopy:'+a.slice(4),'复制节点名称','file')+S('test','测试延迟','speed'))}
+ })
+}
+function grantPrompt(v,name,pending=''){
+ X.request=name;X.pending=pending
+ sheet(v,'授权演示 · '+name,caption('仅切换演示状态，不会修改系统权限。')+action('allow','允许')+action('deny','拒绝','simple')+(name==='Shizuku'?linkBtn('web:shizuku','获取 Shizuku'):''))
+}
+function retryRun(v,key){
+ F.meterApproved=true;v.el.querySelector('.mask')?.remove();handle(v,'run:'+key);F.meterApproved=false
+}
+function showLogMenu(v){
+ const key=v.screen==='hooks'?'hooks':'regular',set=X.logs[key]
+ const text=[...v.el.querySelectorAll('main:not(.leaving) .logs [data-a]')].filter(row=>!set.size||set.has(+row.dataset.a.split(':')[1])).map(row=>row.innerText).join('\n')
+ return text
+}
+function startSession(){X.sessions.push(X.seq=(X.seq||0)+1);X.active=X.sessions.length-1}
+function quickScan(v){
+ clearTimeout(X.probeJob);X.probe='检查中…'
+ X.probeJob=setTimeout(()=>{if(v.screen==='server'){X.probe=serverUrl()&&!F.offline?'可用':'不可用';const span=page(v,'[data-a=probe] span.sub');if(span)span.textContent=X.probe}},550)
+}
+function updatePanel(){
+ return summary('down','KinRoute · '+D.track,D.updateSource+' · '+(X.update||'上次检查：尚未检查'))+block('更新操作',option('updateCase','模拟结果',['有新版本','已是最新','通道不可用'])+S('web:releases','查看发布','external'))+
+ (X.update==='下载中…'?action('cancelUpdate','取消下载'):X.update==='发现新版本'?action('startDownload','下载更新'):X.update==='下载完成'?action('install','模拟安装'):action('checkUpdate','检查更新'))+caption('预览不会下载或安装应用。')
+}
+
+const levels=['全部','TRACE','DEBUG','INFO','WARN','ERROR','FATAL']
+const titles={
+ subOptions:'订阅选项',scan:'扫描二维码',qr:'二维码',permissions:'系统权限',updates:'检查更新',reportList:'报告列表',reportShare:'分享与保存',sendFile:'发送文件',
+ profiles:'配置文件',edit:'编辑配置',imports:'导入配置',json:'配置内容',icons:'配置图标',quota:'订阅信息',
+ tools:'网络工具',outbound:'出站选择',logs:'运行日志',connections:'连接详情',dashboard:'首页卡片',
+ quality:'网络质量',stun:'STUN 测试',ping:'Tailscale Ping',reports:'诊断报告',report:'报告详情',meta:'元数据',attachment:'报告文件',
+ tailscale:'Tailscale',peer:'设备详情',exit:'出口节点',ssh:'SSH 连接',terminal:'终端',taildrop:'Taildrop',transfer:'传输详情',
+ openvpn:'OpenVPN',openconnect:'OpenConnect',usb:'USB/IP',device:'USB 设备',
+ appPrefs:'应用设置',mirror:'F-Droid 镜像',core:'内核与数据',service:'服务设置',overrides:'配置覆写',apps:'分应用代理',
+ privilege:'特权设置',privApps:'应用管理',hooks:'模块日志',terminalPrefs:'终端设置',font:'终端字体',terminalTheme:'终端主题',terminalConfig:'终端配置',
+ remote:'远程控制',server:'编辑服务器',about:'关于 KinRoute',groups:'策略组',status:'服务状态'
+}
+function panelBody(v,key){
+ const F=demo.flags,D=demo.values
+ if(testTypes[key])return diagnostics(key)
+ switch(key){
+ case 'subOptions':return subFields()
+ case 'scan':return scanPage()
+ case 'qr':return qrBlock()
+ case 'json':return jsonPanel()
+ case 'icons':return iconList()
+ case 'permissions':return permissionPage()
+ case 'outbound':return block('用于网络检测',field('outQuery','搜索',D.outQuery,'出站名称')+['自动选择','直连',...nodes.slice(0,8).map(x=>x[0])].map(x=>S('out:'+x,x,'nodes',D.outbound===x?'已选':'')).join('')+emptyRow('没有匹配的出站'))
+ case 'groups':return groupPanel()
+ case 'connections':return connectionDetails()
+ case 'reports':return summary('info','设备诊断','示例报告与采集设置')+block('报告类型',reports.map((x,i)=>S('report:'+i,x,['info','grid','power'][i],X.reports[i]+' 份')).join(''))
+ case 'reportList':return reportList()
+ case 'report':return reportDetail()
+ case 'reportShare':return shareReport()
+ case 'attachment':return block(X.file||'报告文件','<pre class="krSample">'+(X.file==='配置文件'?localExample:demo.report+' · '+X.file+'\n09:40:12  Sample only\n'+['UI thread · example stack','Memory pressure · 83%','Background usage · 4%'][reports.indexOf(demo.report)])+'</pre>')+action('open:reportShare','分享文件','simple')
+ case 'peer':return summary('grid','Studio Mac','macOS · 在线 · 演示')+block('网络',readout({IPv4:'100.64.0.2',IPv6:'fd7a:115c:a1e0::2','MagicDNS':'studio.example.net','主机名':'Studio Mac'}))+block('设备操作',destination('ping','Ping','activity')+destination('ssh','SSH','tools')+destination('sendFile','发送文件','file','支持拖放'))+block('详情',readout({'密钥过期':'90 天后','OS':'macOS','最后在线':'刚刚','出口节点':D.exit==='Studio Mac'?'活跃':'可用','共享至此':'是'}))
+ case 'exit':return block('使用出口节点',field('exitQuery','搜索',D.exitQuery,'设备名称')+['不使用','Studio Mac'].map(x=>S('exit:'+x,x,'nodes',x===D.exit?'已选':'')).join('')+emptyRow('没有匹配的设备'))
+ case 'ssh':return summary('tools','Studio Mac','仅演示连接流程，不建立远程会话。')+block('SSH 选项',field('sshUser','用户名',D.sshUser,'demo')+field('termType','终端类型',D.termType,'xterm-256color')+kv('主机','100.64.0.2')+toggleRow('rememberSSH','记住 SSH 选项','tools'))+action('open:terminal','打开演示终端')
+ case 'terminal':return terminalView()
+ case 'taildrop':return inbox()
+ case 'transfer':return block('传输详情',kv('来源','Studio Mac')+kv('文件',X.files[X.inbox]||'示例文件')+kv('大小','1.8 MB'))+action('receive',X['received'+X.files[X.inbox]]?'已接收':'接收文件')+block('文件',S('saveTransfer','保存','down')+S('shareTransfer','分享','up')+S('askTransfer','删除','trash'))
+ case 'sendFile':return sendFilePanel()
+ case 'openvpn':case 'openconnect':return tunnel(key)
+ case 'usb':return summary('grid','USB/IP','示例服务器 · '+(F.noUSB?'未连接 USB 设备':'1 台设备'))+block('设备',toggleRow('noUSB','模拟设备拔出','grid')+(F.noUSB?emptyRow('请连接 USB 设备'):destination('device','USB 存储设备','file',F.usb?'已挂载':X.mount||'空闲')))
+ case 'device':return block('标识',readout({'产品':'USB 存储设备','序列号':'DEMO-0001','版本':'3.2'}))+block('连接',readout({'总线 ID':'1-1','后端':'Android USB','速度':'480 Mbps','总线 / 设备':'001 / 004','状态':F.usb?'就绪':X.mount||'空闲'}))+block('类别与接口',readout({'设备类别':'Mass Storage','配置':'1','接口 1':'USB SCSI'})+option('mountResult','模拟结果',['就绪','已占用','不可用','错误']))+action('mount',F.usb?'分离设备':'演示挂载')
+ case 'dashboard':return cardsPanel()
+ case 'appPrefs':return appPrefs()
+ case 'updates':return updatePanel()
+ case 'mirror':return mirrors()
+ case 'core':return block('内核',S('version:core','内核版本','info','sing-box · 示例')+S('workDir','浏览工作目录','file')+toggleRow('warnings','关闭弃用警告','info'))+block('数据',kv('数据占用',F.erase?'0 B':'18.2 MB')+S('askErase','清除内核数据','trash'))
+ case 'service':return block('连接',S('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+toggleRow('bypass','允许绕过 VPN','nodes')+S('web:bypass','Android 文档','external')+toggleRow('systemProxy','系统 HTTP 代理','grid')+S('auto','开机恢复连接','power',state.auto))+block('后台运行',destination('permissions','后台与系统权限','shield')+S('grant:忽略电池优化','忽略电池优化','power',X.permissions['忽略电池优化']||'未授权')+S('web:battery','阅读更多','external')+destination('status','服务状态','activity'))
+ case 'privilege':return privilegePage()
+ case 'terminalPrefs':return terminalPrefs()
+ case 'terminalTheme':return block(X.tone==='light'?'浅色主题':'深色主题',field('themeQuery','搜索主题',D.themeQuery,'主题名称')+keyRows(themes,'pickTheme',D[X.tone+'Theme'])+emptyRow('没有匹配的主题'))
+ case 'font':return block('字体',keyRows(fonts(),'font',D.terminalFont))+block('导入与管理',S('pick:font','从文件导入','plus')+fileInput('font','.ttf,.otf,.woff,.woff2')+X.fonts.map((f,i)=>S('deleteFont:'+i,esc(f),'trash','移除')).join(''))+action('return','完成')
+ case 'terminalConfig':return block(X.tone==='light'?'浅色自定义配置':'深色自定义配置',S('pick:config','从文件导入','file')+fileInput('config','.conf,.txt,text/plain')+codeField(X.tone+'Config',D[X.tone+'Config']??'# KinRoute\nfont-size = '+D.terminalSize))+action('return','完成')
+ case 'remote':return remotePage()
+ case 'server':return editServer()
+ case 'about':return summary('info','KinRoute','Android 客户端 · 基于 sing-box')+block('应用信息',destination('appPrefs','应用与更新','refresh')+destination('reports','诊断报告','file')+S('source','KinRoute 源码','external'))+block('sing-box',S('web:docs','文档','file')+S('web:upstream','上游源码','external')+S('web:sponsor','赞助上游','external'))+caption('仅为交互原型。除背景偏好外，预览状态在刷新后重置。')
+ case 'profiles':return profileRows()+block('新增配置',S('add','添加订阅','plus')+destination('imports','导入或新建','file','文件 · 扫码')+tsLine())+
+   (profiles.length?block('当前配置',S('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+destination('overrides','配置覆写','tools')):'')
+ case 'imports':return summary('file','添加配置','仅使用示例数据。导入内容只保留在本次预览中。')+
+   block('来源',S('add','订阅链接','chain')+S('createLocal','新建本地配置','plus')+S('pickJson','选择 JSON 文件','file')+S('scanDemo','扫码导入','grid','演示')+S('linkDemo','链接导入','external','演示'))+
+   '<input type="file" accept=".json,application/json" data-local-file hidden>'
+ case 'edit':return configPage()
+ case 'quota':return summary('activity','本月已用 12.8 GB','示例额度 · 100 GB')+block('订阅信息',kv('更新周期',demo.profile.interval)+kv('最近更新',demo.profile.updated||'尚未更新')+kv('剩余流量','87.2 GB')+kv('有效期','30 天 · 示例')+kv('节点','8 个 · 跳过 1 个')+kv('只返回状态时','保留上次节点'))
+ case 'tools':return toolSections()
+ case 'logs':case 'hooks':return logsUI(key==='hooks')
+ case 'status':return summary('power',state.online?'已连接':'未连接',state.online?'已运行 '+timer():'等待启动')+block('运行状态',kv('服务模式',state.vpn?'VPN':'仅代理')+kv('活动连接',state.online?String(Math.max(0,apps.length-demo.closed.size)):'0')+kv('内存占用',state.online?'43 MB':'—')+kv('线程',state.online?'12':'—')+kv('协程',state.online?'86':'—')+kv('入站 / 出站',state.online?'3 / 4':'—')+toggleRow('systemProxy','系统代理','nodes'))+block('诊断',S('logs','运行日志','activity')+destination('reports','诊断报告','info'))
+ case 'meta':return block('报告信息',kv('类型',demo.report)+kv('平台','Android · arm64')+kv('设备','KinRoute Pad')+kv('采集时间','09:40'))
+ case 'tailscale':return summary('ts',auth==='ok'?'KinRoute Pad':'设备认证',auth==='ok'?'已认证 · 100.64.0.8 · 演示':auth==='wait'?'正在等待浏览器认证':'登录后可访问专用网络',action('authorize',auth==='ok'?'认证详情':'登录','link'))+
+   block('此设备',kv('主机名','KinRoute Pad')+kv('接收 / 发送','1.8 GB / 126 MB')+kv('密钥过期','已禁用')+S('qr:Tailscale','显示认证二维码','grid'))+
+   block('网络',destination('exit','出口节点','nodes',D.exit)+destination('taildrop','Taildrop','file')+destination('terminalPrefs','终端设置','tools'))+
+   block('设备预览',destination('peer','Studio Mac','grid','100.64.0.2')+kv('MagicDNS','示例网络')+S(F.rememberSSH?'open:terminal':'open:ssh',F.rememberSSH?'快速连接 SSH':'通过 SSH 连接','tools'))+
+   (auth==='ok'?action('cancelAuth','退出演示登录','simple'):'')
+ case 'overrides':return overridePage()
+ case 'apps':case 'privApps':return appPickerFull(key)
+ default:return summary('info','此页面暂时不可用','可以返回上一页继续操作。')+action('return','返回上一页')
+ }
+}
+function detailPage(v){
+ const key=v.screen
+ const title=key==='server'&&X.editServer<0?'添加服务器':key==='reportList'?demo.report:key==='edit'&&demo.editIndex<0?'新建配置':titles[key]||'KinRoute'
+ return '<main class="setup detailPage"><header>'+btn('return','back','返回')+'<h2>'+title+'</h2>'+btn('theme',v.dark?'sun':'moon','切换外观')+'</header><div class="setupBody detail '+(key==='tools'?'columns':'')+'">'+panelBody(v,key)+'<div class="errorText" role="alert"></div></div></main>'
+}
+
+
+function openPage(v,key){
+ if(key==='terminal'&&!X.sessions.length)startSession()
+ if(key==='ssh'&&!F.rememberSSH){D.sshUser='';D.termType='xterm-256color'}
+ if(key==='json'){D.find='';X.undo=[];X.redo=[]}
+ if(key==='icons'){D.iconQuery='';D.iconCategory='所有图标'}
+ if(key==='terminalTheme')D.themeQuery=''
+ if(key==='exit')D.exitQuery=''
+ if(key==='outbound')D.outQuery=''
+ if(key==='reportShare')F.withLogs=F.withAge=F.withConfig=false
+ if(v.screen===key){v.el.querySelector('.mask')?.remove();return}
+ v.el.querySelector('.mask')?.remove()
+ if(key==='server'){const srv=X.servers[X.editServer];D.serverName=srv?.name||'';D.serverHost=srv?.url||'';F.secret=!!srv?.secret;X.probe='';if(srv)quickScan(v)}
+ if(key==='apps'||key==='privApps')demo.values.appQuery=''
+ beginSetup(v,key)
+}
+function goBack(v){
+ v.finishSlide?.()
+ if(editor){editor.close(false);return}
+ const overlay=v.el.querySelector('.mask')
+ if(overlay){overlay.remove();return}
+ if(F.selecting&&(['logs','hooks'].includes(v.screen)||!v.screen&&v.tab===2&&v.act===2)){handle(v,'startSelect');return}
+ if(v.screen==='edit'&&demo.profile&&JSON.stringify(demo.profile)!==demo.original){
+  confirmAction(v,'放弃未保存的修改？','discardChanges','放弃修改');return
+ }
+ if(v.screen){onboarding(v,'return');return}
+ if(v.tab!==0){go(v,0);return}
+}
+function confirmAction(v,text,yes,label){
+ sheet(v,text,action(yes,label,'simple danger')+action('close','取消','simple'))
+}
+function errorInPage(v,text){
+ const e=v.el.querySelector('main:not(.leaving) .errorText')
+ if(!e){toast(v,text);return}
+ e.textContent=text;e.scrollIntoView({block:'nearest'})
+}
+function validUrl(s){
+ try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password&&!!u.hostname}catch{return false}
+}
+function editDraft(v,i,p){
+ demo.editIndex=i
+ demo.profile={icon:'file',agent:'',interval:'24 小时',minutes:'1440',kind:'普通节点订阅',target:'自动选择',mode:state.vpn?'VPN':'仅代理',json:localExample,...p}
+ demo.original=JSON.stringify(demo.profile)
+ openPage(v,'edit')
+}
+function toBase(v,tab){
+ v.stack=[];v.screen='';v.act=0;go(v,tab)
+}
+function setProfile(i){
+ demo.values.group='手动选择'
+ state.online=false;state.busy=false;state.sel=0;state.profile=i;state.mode=0;demo.closed.clear()
+ state.vpn=saved[i]?.mode!=='仅代理'
+}
+function swapSession(v,remote){
+ if(remote){
+   demo.local={saved:saved.slice(),state:{...state},group:demo.values.group,auth:auth==='demo'?'out':auth,closed:demo.closed,draft:{...draft}}
+   saved.splice(0,saved.length,{name:'远程配置',local:true,json:localExample,mode:'仅代理'})
+   Object.assign(draft,{name:'',url:'',auto:true,device:''})
+   demo.closed=new Set();setProfile(0);state.online=true;state.start=Date.now();auth='out'
+ }else{
+   const local=demo.local
+   saved.splice(0,saved.length,...local.saved);Object.assign(state,local.state);demo.values.group=local.group;auth=local.auth;demo.closed=local.closed
+   Object.assign(draft,local.draft);demo.local=null
+ }
+ clearTimeout(demoJob);demo.remote=remote;demo.dropped=false;demo.unavailable=false
+ profiles.splice(0,profiles.length,...saved.map(p=>esc(p.name)))
+ toBase(v,0)
+ toast(v,remote?'已连接演示服务器':'已返回本机')
+}
+function extraAction(v,a){
+ const [op,id]=a.split(':'),D=demo.values,F=demo.flags
+ const updateView=()=>render(v,true)
+ const back=()=>onboarding(v,'return')
+ const select=(k,val)=>{D[k]=val;back()}
+ const n=Number(id)
+ const logKey=v.screen==='hooks'?'hooks':'regular',logSet=X.logs[logKey]
+ const dismiss=()=>v.el.querySelector('.mask')?.remove()
+ const warnPriv=()=>sheet(v,'兼容性警告',caption('选择 VPN 或拥有网络管理权限的应用可能影响其运行。')+action('close','知道了'))
+ switch(op){
+ case 'subDone':
+  if(!validMinutes(D.minutes)){errorInPage(v,'更新间隔至少为 15 分钟');break}
+  back();break
+ case 'moveProfile':{
+ const [from,to]=id.split(',').map(Number),active=saved[state.profile]
+ if(saved[from]&&saved[to]){
+   saved.splice(to,0,saved.splice(from,1)[0]);profiles.splice(to,0,profiles.splice(from,1)[0])
+   state.profile=saved.indexOf(active);updateView()
+ }
+ break
+ }
+ case 'profileMenu':
+  sheet(v,'配置操作',S('edit:'+n,'编辑配置','file')+S('shareAt:'+n,'分享与导出','up')+(n?S('moveProfile:'+n+','+(n-1),'上移','up'):'')+(n<saved.length-1?S('moveProfile:'+n+','+(n+1),'下移','down'):'')+S('deleteAt:'+n,'删除配置','trash'));break
+ case 'shareAt':demo.profile={json:localExample,...saved[n]};shareProfile(v);break
+ case 'deleteAt':demo.editIndex=n;confirmAction(v,'删除这份配置？','deleteProfile','删除');break
+ case 'shareProfile':shareProfile(v);break
+ case 'jsonDownload':
+  saveText('KinRoute.json',demo.profile.json);dismiss();break
+ case 'jsonShare':mockShare(v,demo.profile.json);break
+ case 'qr':X.qr=id;openPage(v,'qr');break
+ case 'qrsHelp':sheet(v,'QRS 动态二维码',caption('将较长的配置分成多帧，接收端连续扫描并拼合。帧率控制播放速度，分块大小控制每帧容量。原型只播放示例。')+action('close','关闭'));break
+ case 'scanDemo':openPage(v,'scan');break
+ case 'invalidScan':errorInPage(v,'无法识别配置，请重新扫码。');break
+ case 'findNext':case 'findPrev':findText(v,op==='findPrev');break
+ case 'findClear':D.find='';updateView();break
+ case 'pretty':
+  if(!jsonObject(demo.profile.json)){errorInPage(v,'请先修正 JSON 内容。');break}
+  rememberText();demo.profile.json=JSON.stringify(JSON.parse(demo.profile.json),null,2);updateView();break
+ case 'undo':case 'redo':
+  if(!X[op].length){toast(v,'暂无可用记录');break}
+  X[op==='redo'?'undo':'redo'].push(demo.profile.json);demo.profile.json=X[op].pop();updateView();break
+ case 'appInfo':X.pkg=n;sheet(v,'复制应用信息',S('copyInfo:0','名称','file',pickerNames[n])+S('copyInfo:1','包名','file',pkg[n])+S('copyInfo:2','UID','file',String(10128+(n*7)%17)));break
+ case 'copyInfo':dismiss();copyValue(v,[pickerNames[X.pkg],pkg[X.pkg],String(10128+(X.pkg*7)%17)][n]);break
+ case 'appBackup':D.appNames='';backup(v);break
+ case 'copyApps':dismiss();copyValue(v,[...demo[v.screen]].map(i=>pkg[i]).join('\n'));break
+ case 'pasteApps':{
+  const items=D.appNames.trim().split(/[\s,，]+/).map(name=>pkg.indexOf(name)).filter(i=>i>=0)
+  if(!items.length){toast(v,'没有匹配的包名');break}
+  demo[v.screen]=new Set(items);updateView();if(v.screen==='privApps'&&items.some(i=>i>=12))warnPriv();break
+ }
+ case 'grant':grantPrompt(v,id);break
+ case 'allow':case 'deny':
+  X.permissions[X.request]=op==='allow'?'已授权':'已拒绝'
+  if(X.pending&&op==='allow'){F[X.pending]=true;if(X.pending==='perApp'&&F.managed)startManagedScan(v)}
+  if(op==='deny'&&X.request===D.query)F.perApp=false
+  X.pending='';updateView();if(op==='deny')toast(v,'权限被拒绝，可重新申请');break
+ case 'startFail':sheet(v,'启动失败',caption('示例配置为空，服务未启动。')+action('open:profiles','检查配置文件')+action('close','取消','simple'));break
+ case 'reload':case 'restart':promptResult(v,op==='reload'?'重载服务':'重启服务','应用当前配置更改。原型不会更改实际连接。','demo:服务已更新','继续');break
+ case 'deprecated':promptResult(v,'弃用警告','配置中包含已弃用的字段，请查阅迁移文档。','web:docs','查看文档');break
+ case 'web':dismiss();window.open(links[id],'_blank','noopener,noreferrer');break
+ case 'version':copyValue(v,id==='app'?'KinRoute kin.5':'sing-box · 示例');break
+ case 'workDir':sheet(v,'工作目录',kv('示例路径','/files/working')+action('demo:已打开示例目录','浏览')+action('demo:未找到文件管理器','模拟不可用','simple'));break
+ case 'token':promptResult(v,'GitHub Token','用于提高 API 速率限制。原型不收集凭据。','flip:token',F.token?'清除示例凭据':'使用示例凭据');break
+ case 'checkUpdate':X.update=D.updateCase==='通道不可用'?'当前通道不可用':D.updateCase==='已是最新'?'已是最新':'发现新版本';updateView();break
+ case 'startDownload':
+  X.update='下载中…';updateView()
+  X.download=setTimeout(()=>{X.update='下载完成';if(v.screen==='updates')updateView()},1700);break
+ case 'cancelUpdate':clearTimeout(X.download);X.update='发现新版本';updateView();break
+ case 'install':{
+  const name=D.installer==='Root'||D.installer==='Shizuku'?D.installer:'安装应用'
+  if(X.permissions[name]!=='已授权'){grantPrompt(v,name);break}
+  X.update='已完成模拟安装';updateView();break
+ }
+ case 'mirrorTest':F.mirrorTest=true;if(F.autoMirror)D.mirror=X.mirrors[0];updateView();break
+ case 'mirror':D.mirror=X.mirrors[n];F.autoMirror=false;updateView();break
+ case 'removeMirror':if(D.mirror===X.mirrors[n])D.mirror='默认镜像';X.mirrors.splice(n,1);updateView();break
+ case 'addMirror':D.mirrorName=D.mirrorURL='';sheet(v,'添加镜像',field('mirrorName','名称','','自定义镜像')+field('mirrorURL','URL','','https://…')+action('saveMirror','保存'));break
+ case 'saveMirror':
+  if(!validUrl(D.mirrorURL)){toast(v,'请输入有效的 HTTP 或 HTTPS 地址');break}
+  D.mirror=D.mirrorName.trim()||new URL(D.mirrorURL).host;F.autoMirror=false;X.mirrors.push(D.mirror);updateView();break
+ case 'debugShare':promptResult(v,'导出调试信息','调试文件可能包含隐私信息，请勿公开发布。','shareDebug','预览分享');break
+ case 'shareDebug':mockShare(v,'KinRoute · 模块状态与日志（示例）');break
+ case 'reboot':if(X.permissions.Root!=='已授权')grantPrompt(v,'Root');else promptResult(v,'重新启动','仅模拟重启，不会重启设备。','demo:模拟重启完成');break
+ case 'savePrefix':if(!/^[a-zA-Z][a-zA-Z0-9_-]{0,13}$/.test(D.prefix))errorInPage(v,'请输入有效的接口前缀');else{updateView();toast(v,'已保存示例前缀')}break
+ case 'detection':X.detection='正在测试…';updateView();setTimeout(()=>{X.detection=F.module&&F.resist?'未检测到 · 示例':'未启用防护';if(v.screen==='privilege')updateView()},800);break
+ case 'cardUp':case 'cardDown':X.cards.splice(n+(op==='cardUp'?-1:1),0,X.cards.splice(n,1)[0]);updateView();break
+ case 'cardToggle':if(X.hidden.has(id))X.hidden.delete(id);else X.hidden.add(id);updateView();break
+ case 'resetCards':X.cards=X.cardKeys.slice();X.hidden=new Set(X.cards.slice(2));updateView();break
+ case 'seeConnections':v.act=1;go(v,2);break
+ case 'expandAll':case 'collapseAll':X.groupOpen.fill(op==='expandAll');updateView();break
+ case 'fold':X.groupOpen[n]=!X.groupOpen[n];updateView();break
+ case 'chooseNode':state.sel=n;D.group='手动选择';updateView();if(state.online)confirmAction(v,'关闭已有连接以应用新节点？','closeAll','关闭连接');break
+ case 'groupTest':nodes.slice(0,8).forEach(x=>x[2]=Math.round(19+Math.random()*110));nodes[8][2]=Math.min(...nodes.slice(0,8).map(x=>x[2]));updateView();toast(v,'已完成组内测速');break
+ case 'nodeCopy':dismiss();copyValue(v,nodes[n][0]);break
+ case 'closeOne':demo.closed.add(n);updateView();toast(v,'已关闭连接');break
+ case 'removeServer':X.editServer=n;confirmAction(v,'删除服务器？','deleteServer','删除');break
+ case 'askCloseAll':confirmAction(v,'关闭所有连接？','closeAll','全部关闭');break
+ case 'closeAll':demo.closed=new Set(apps.map((_,i)=>i));updateView();toast(v,'已关闭全部示例连接');break
+ case 'connOrder':sheet(v,'连接排序',keyRows(['日期','流量','总流量'],'order',D.connectionOrder));break
+ case 'order':D.connectionOrder=['日期','流量','总流量'][n];updateView();break
+ case 'logActions':logActions(v);break
+ case 'startSelect':F.selecting=!F.selecting;logSet.clear();updateView();break
+ case 'logRow':if(!F.selecting)F.selecting=true;if(logSet.has(n))logSet.delete(n);else logSet.add(n);updateView();break
+ case 'logBottom':dismiss();page(v,'.logs')?.scrollIntoView({block:'end'});break
+ case 'copyLog':case 'shareLog':case 'exportLog':{
+  const value=showLogMenu(v);dismiss()
+  if(!value){toast(v,'没有可用的日志');break}
+  if(op==='copyLog')copyValue(v,value)
+  else if(op==='exportLog')saveText('KinRoute-demo.log',value)
+  else mockShare(v,value)
+  break
+ }
+ case 'level':D.logLevel=levels[n];logSet.clear();updateView();break
+ case 'logFilter':sheet(v,'日志级别',keyRows(levels,'level',D.logLevel));break
+ case 'eraseLogs':X.cleared[logKey]=true;logSet.clear();F.selecting=false;updateView();break
+ case 'meterRun':retryRun(v,'quality');break
+ case 'report':demo.report=reports[n];openPage(v,'reportList');break
+ case 'viewReport':X.reportIndex=n;openPage(v,'report');break
+ case 'attachment':X.file=id;openPage(v,'attachment');break
+ case 'demoCrash':sheet(v,'生成示例报告',caption('只添加一份示例记录，不会触发崩溃。')+S('addCrash:Go','Go Crash','file')+S('addCrash:Native','Native Crash','file'));break
+ case 'addCrash':X.reports[0]++;updateView();toast(v,id+' 示例报告已生成');break
+ case 'capture':if(!state.online){toast(v,'请先启动服务');break}X.reports[1]++;updateView();break
+ case 'askClearReports':confirmAction(v,'删除这类报告的全部记录？','clearReports','删除');break
+ case 'clearReports':X.reports[reports.indexOf(demo.report)]=0;updateView();break
+ case 'shareReport':case 'saveReport':{
+ const desc=[demo.report,F.withLogs?'附带日志':'',F.withConfig?'附带配置':'',F.withAge?'age 加密演示':''].filter(Boolean).join(' · ')
+ if(op==='saveReport')toast(v,'已模拟保存报告');else mockShare(v,desc)
+ break
+ }
+ case 'newServer':case 'editServer':
+  X.editServer=op==='editServer'?n:-1;openPage(v,'server');break
+ case 'useServer':
+  if(demo.remote&&n!==X.serverIndex){toast(v,'请先断开当前服务器');break}
+  useServer(n);updateView();break
+ case 'probe':quickScan(v);updateView();break
+ case 'exampleServer':X.servers.push({name:'家中路由器',url:'https://router.example.com'});useServer(X.servers.length-1);updateView();break
+ case 'saveServer':{
+  const url=serverUrl()
+  if(!url){errorInPage(v,'请输入有效的服务器地址。');break}
+  const index=X.editServer<0?X.servers.length:X.editServer
+  X.servers[index]={url,name:(D.serverName||'').trim()||new URL(url).host,secret:F.secret}
+  useServer(demo.remote?X.serverIndex:index);back();break
+ }
+ case 'askServer':confirmAction(v,'删除服务器？','deleteServer','删除');break
+ case 'deleteServer':{
+  const selected=X.editServer===X.serverIndex
+  X.servers.splice(X.editServer,1)
+  useServer(selected?X.servers.length-1:X.serverIndex-(X.editServer<X.serverIndex?1:0))
+  if(selected&&demo.remote)swapSession(v,false);else if(v.screen==='remote')updateView();else back();break
+ }
+ case 'themePicker':case 'editConfig':X.tone=id;openPage(v,op==='themePicker'?'terminalTheme':'terminalConfig');break
+ case 'pickTheme':D[X.tone+'Theme']=themes[n];back();break
+ case 'font':D.terminalFont=fonts()[n];updateView();break
+ case 'deleteFont':if(X.fonts[n]===D.terminalFont)D.terminalFont='跟随主题';X.fonts.splice(n,1);updateView();break
+ case 'pick':page(v,'[data-import="'+id+'"]').click();break
+ case 'newSession':startSession();updateView();break
+ case 'session':X.active=n;updateView();break
+ case 'closeSession':X.sessions.splice(X.active,1);X.active=Math.max(0,X.active-1);updateView();break
+ case 'endSession':X.sessions=[];back();break
+ case 'transfer':X.inbox=n;openPage(v,'transfer');break
+ case 'receive':case 'saveTransfer':X['received'+X.files[X.inbox]]=true;updateView();toast(v,'已模拟保存');break
+ case 'shareTransfer':mockShare(v,X.files[X.inbox]);break
+ case 'askTransfer':case 'askInbox':confirmAction(v,op==='askInbox'?'删除全部接收文件？':'删除此文件？','delTransfer','删除');break
+ case 'delTransfer':if(v.screen==='taildrop'){X.files=[];updateView()}else{X.files.splice(X.inbox,1);back()}break
+ case 'resetShare':D.shareState='正常';updateView();break
+ case 'sendDemo':
+  clearTimeout(X.transfer);X.sendName=X.sendName||'示例图片.webp';X.sending='发送中…'
+  if(v.screen==='sendFile'){if(v.stack.at(-1)?.screen==='taildrop')back();else openPage(v,'taildrop')}else updateView()
+  X.transfer=setTimeout(()=>{X.sending=F.sendFail?'发送失败':'已发送';F.sendFail=false;if(v.screen==='taildrop')updateView()},1700);break
+ case 'stopSend':case 'dismissSend':clearTimeout(X.transfer);X.sending=op==='stopSend'?'已取消':'';updateView();break
+ case 'browserVPN':promptResult(v,'浏览器认证','预览认证结果，不会打开真实 VPN 服务器。','finishVPN','继续');break
+ case 'vpnForm':case 'challenge':promptResult(v,op==='vpnForm'?'用户名与密码':'挑战响应',op==='vpnForm'?'示例用户 demo · 密码 ••••••':'示例响应 123456','finishVPN','提交示例');break
+ case 'finishVPN':
+  if(v.screen==='openconnect'&&D.connectFailure&&D.connectFailure!=='成功'){dismiss();errorInPage(v,D.connectFailure+'，请检查认证方式后重试。');break}
+  connectDemo(v);break
+ case 'mount':
+  if(F.usb){F.usb=false;X.mount='空闲';updateView();break}
+  X.mount='正在附加…';updateView();setTimeout(()=>{X.mount=D.mountResult||'就绪';F.usb=X.mount==='就绪'&&!F.noUSB;if(v.screen==='device')updateView()},650);break
+
+ case 'open':openPage(v,id);break
+ case 'power':if(demo.dropped){openPage(v,'remote');break}return false
+ case 'return':goBack(v);break
+ case 'profiles':case 'tools':case 'about':case 'logs':openPage(v,op);break
+ case 'traffic':if(v.screen){toBase(v,2);break}return false
+ case 'managed':
+  F.managed=!F.managed
+  if(F.managed)startManagedScan(v)
+  else{clearTimeout(demo.scanTimer);demo.scanning=false}
+  updateView();break
+ case 'scanChina':{
+  const hits=[...v.el.querySelectorAll('main:not(.leaving) [data-a^="markApp:"]')].filter(el=>el.style.display!=='none').map(el=>Number(el.dataset.a.split(':')[1])).filter(i=>chinaExamples.includes(pickerNames[i]))
+  demo.scanHits=hits
+  sheet(v,'扫描中国应用',caption(hits.length?'示例结果 · '+hits.map(i=>pickerNames[i]).join('、'):'当前列表未找到匹配的应用')+
+   (hits.length?caption('当前模式为「'+D.proxyMode+'」')+action('scanSelect','选中这些应用','primary')+action('scanDeselect','取消选中这些应用','simple'):'')+action('close',hits.length?'取消':'关闭','simple'))
+  break
+ }
+ case 'scanSelect':case 'scanDeselect':
+  for(const i of demo.scanHits)op==='scanSelect'?demo.apps.add(i):demo.apps.delete(i)
+  updateView();filterApps(v);break
+ case 'flip':
+  if(id==='perApp'&&!F.perApp&&F.managed&&D.query!=='系统'&&X.permissions[D.query]!=='已授权'){grantPrompt(v,D.query,id);break}
+  if(!F[id]&&id==='redirect'&&X.permissions.Root!=='已授权'){grantPrompt(v,'Root',id);break}
+  if(!F[id]&&id==='perApp'&&D.query!=='系统'&&X.permissions[D.query]!=='已授权'){grantPrompt(v,D.query,id);break}
+  if(!F[id]&&id==='notification'&&X.permissions['通知']!=='已授权'){grantPrompt(v,'通知',id);break}
+  F[id]=!F[id]
+  if(id==='noUSB'&&F.noUSB){F.usb=false;X.mount=''}
+  if(id==='secret')quickScan(v)
+  if(id==='autoMirror'&&F.autoMirror)D.mirror=X.mirrors[0]
+  if(id==='perApp'&&F.perApp&&F.managed)startManagedScan(v)
+  updateView()
+  if(id==='offline'&&!F.offline){demo.unavailable=false;updateView()}
+  if(id==='hideSystem')filterApps(v)
+  break
+ case 'demo':v.el.querySelector('.mask')?.remove();toast(v,'演示操作 · '+id);break
+ case 'source':window.open('https://github.com/jeason-kin/sing-box-for-android','_blank','noopener,noreferrer');break
+ case 'select':setProfile(n);updateView();toast(v,'已切换配置');break
+ case 'retryProfile':saved[n].previewResult='正常';dismiss();handle(v,'refresh:'+n);break
+ case 'refresh':{
+   const p=saved[n]
+   if(p.previewResult==='更新失败'){promptResult(v,'更新失败','已保留原有节点，请确认订阅地址。','retryProfile:'+n,'重试');break}
+   if(p.previewResult==='仅返回状态'){toast(v,'本次仅返回状态，保留上次节点');break}
+   p.updated='更新中…';updateView()
+   setTimeout(()=>{p.updated='刚刚更新';if(v.screen==='profiles'&&saved.includes(p)){updateView();toast(v,'订阅已刷新 · 演示')}},720)
+   break
+ }
+ case 'edit':editDraft(v,n,saved[n]);break
+ case 'icon':demo.profile.icon=id;back();break
+ case 'profileAuto':demo.profile.auto=!demo.profile.auto;updateView();break
+ case 'createLocal':editDraft(v,-1,{local:true,name:'本地配置',json:localExample});break
+ case 'pickJson':v.el.querySelector('main:not(.leaving) [data-local-file]').click();break
+ case 'scanResult':case 'linkDemo':
+   sheet(v,'确认导入订阅',caption('来源 · example.com（示例）')+action('importExample','继续填写','simple')+action('close','取消','simple'));break
+ case 'importExample':
+   draft.name='示例订阅';draft.url=sample
+   if(v.stack.some(x=>x.screen==='add')){while(v.stack.length&&v.stack.at(-1).screen!=='add')v.stack.pop();back()}else openPage(v,'add')
+   break
+ case 'checkJson':
+   if(!jsonObject(demo.profile.json)){errorInPage(v,'配置需要是有效的 JSON 对象。');break}
+   back();break
+ case 'commitProfile':{
+   const p=demo.profile
+   p.name=p.name.trim()
+   if(!p.local&&p.auto&&!validMinutes(p.minutes)){errorInPage(v,'更新间隔至少为 15 分钟');break}
+   if(!p.local)p.interval=p.minutes+' 分钟'
+   if(!p.name){errorInPage(v,'请输入配置名称。');break}
+   if(!p.local&&!validUrl(p.url)){errorInPage(v,'请检查订阅地址。');break}
+   if(p.local&&!jsonObject(p.json)){errorInPage(v,'请先修正 JSON 内容。');break}
+   const i=demo.editIndex<0?saved.length:demo.editIndex
+   saved[i]={...p};profiles[i]=esc(p.name)
+   if(demo.editIndex<0||i===state.profile)setProfile(i)
+   if(demo.editIndex<0)toBase(v,0);else back()
+   toast(v,'已保存配置');break
+ }
+ case 'discardChanges':back();break
+ case 'askDelete':confirmAction(v,'删除这份配置？','deleteProfile','确认删除');break
+ case 'deleteProfile':{
+   const i=demo.editIndex;saved.splice(i,1);profiles.splice(i,1)
+   if(state.profile===i)setProfile(0);else if(state.profile>i)state.profile--
+   if(v.screen==='edit')back();else updateView();toast(v,'已删除配置');break
+ }
+ case 'service0':case 'service1':{
+   const desired=a==='service0'
+   if(!saved.length){openPage(v,'profiles');break}
+   if(desired===state.vpn){dismiss();break}
+   editDraft(v,state.profile,saved[state.profile]);demo.profile.mode=desired?'VPN':'仅代理';updateView()
+   toast(v,'确认配置后保存服务模式');break
+ }
+ case 'out':select('outbound',id);break
+ case 'exit':select('exit',id);break
+ case 'group':
+   state.sel=id==='自动选择'?8:0;select('group',id);break
+ case 'run':
+   if(id==='quality'&&demo.job!==id&&F.metered&&!F.meterApproved){promptResult(v,'按流量计费的连接','此测试将消耗移动数据流量。','meterRun','继续');break}
+   if(demo.job===id){demo.job=null;clearTimeout(demo.timer);updateView();break}
+   clearTimeout(demo.timer);demo.job=id;demo.outcome[id]=false;updateView()
+   demo.timer=setTimeout(()=>{demo.job=null;demo.outcome[id]=true;if(v.screen===id)updateView()},1200);break
+ case 'markApp':{
+   const set=demo[v.screen]
+   if(set.has(n))set.delete(n);else set.add(n)
+   updateView();filterApps(v);if(v.screen==='privApps'&&n>=12&&set.has(n))warnPriv();break
+ }
+ case 'selectAll':case 'clearAll':
+   for(const button of v.el.querySelectorAll('main:not(.leaving) [data-a^="markApp:"]')){
+     if(button.style.display==='none')continue
+     const i=Number(button.dataset.a.split(':')[1])
+     if(op==='selectAll')demo[v.screen].add(i);else demo[v.screen].delete(i)
+   }
+   updateView();filterApps(v);if(v.screen==='privApps'&&op==='selectAll'&&[...demo.privApps].some(i=>i>=12))warnPriv();break
+ case 'cache':F.cache=true;updateView();toast(v,'示例缓存已清理');break
+ case 'askErase':confirmAction(v,'清除示例内核数据？','erase','清除');break
+ case 'erase':F.erase=true;updateView();break
+ case 'connectRemote':
+   if(F.offline){demo.unavailable=true;updateView();break}
+   if(state.busy){toast(v,'请等待连接状态更新');break}
+   swapSession(v,true);break
+ case 'dropRemote':demo.dropped=true;demo.lastOnline=state.online;state.online=false;updateView();break
+ case 'resumeRemote':demo.dropped=false;state.online=demo.lastOnline;updateView();toast(v,'远程连接已恢复 · 演示');break
+ case 'disconnect':swapSession(v,false);break
+ case 'endConnection':demo.closed.add(demo.entry);back();toast(v,'已关闭示例连接');break
+ case 'filterConnections':sheet(v,'连接筛选',choose(['全部','活动中','已关闭'],'kind', ['全部','活动中','已关闭'].indexOf(D.filter)));break
+ case 'kind0':case 'kind1':case 'kind2':D.filter=['全部','活动中','已关闭'][Number(a.slice(-1))];updateView();break
+ case 'clearLog':confirmAction(v,'清空演示日志？','eraseLogs','清空');break
+ default:
+   if(/^app[0-9]+$/.test(a)){demo.entry=Number(a.slice(3));openPage(v,'connections');break}
+   return false
+ }
+ return true
+}
+function jsonObject(value){
+ try{const data=JSON.parse(value);return !!data&&typeof data==='object'&&!Array.isArray(data)}catch{return false}
+}
+function filterApps(v){filterAppsFull(v)}
+function changeField(v,el){
+ const key=el.dataset.field
+ if(key==='p.json'&&demo.profile.json!==el.value)rememberText()
+ if(key.startsWith('p.'))demo.profile[key.slice(2)]=el.value
+ else if(key==='logQuery'){
+   demo.logQuery=el.value
+   v.el.querySelector('main:not(.leaving) .logs').innerHTML=logContent(v.screen==='hooks')
+ }else demo.values[key]=el.value
+ if(key==='appQuery')filterApps(v)
+ if(key==='connQuery')page(v,'.krConn').innerHTML=appRows(true)
+ if(key==='serverHost'){quickScan(v);const span=page(v,'[data-a=probe] span.sub');if(span)span.textContent=X.probe}
+ if(key==='query'&&F.perApp&&D.query!=='系统'&&X.permissions[D.query]!=='已授权')F.perApp=false
+ if(key==='updateSource'||key==='track'||key==='updateCase')X.update=''
+ if(key==='autoMirror'&&F.autoMirror)D.mirror=X.mirrors[0]
+ if(key.endsWith('Query'))filterRows(v)
+ if(el.tagName==='SELECT')render(v,true)
+}
+async function readLocalProfile(v,input){
+ const file=input.files[0]
+ if(!file)return
+ try{
+  if(file.size>2097152)throw Error('预览仅支持 2 MB 以内的示例文件。')
+  const json=await file.text()
+  if(!jsonObject(json))throw Error('文件不是有效的 JSON 配置。')
+  if(v.screen==='imports')editDraft(v,-1,{name:file.name.replace(/\.json$/i,''),local:true,json})
+ }catch(e){if(v.screen==='imports')errorInPage(v,e.message)}
+ input.value=''
+}
+
+
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const optics=new Map()
 const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
 defs.style.cssText='position:absolute;top:0;left:0;width:0;height:0;pointer-events:none'
 document.body.prepend(defs)
-// Normals of a rounded rectangle drive the thin, curved glass lip.
+// A shallow lens with a steep meniscus along a rounded-rectangle boundary.
+// All distances are CSS pixels. Deflect the wallpaper, never the text.
+let lensSerial=0
 function opticalFilter(box){
-  if(!box.offsetWidth||!window.chrome)return
-  box.style.removeProperty('backdrop-filter')
-  if(box.offsetWidth*box.offsetHeight>400000)return
-  const s=getComputedStyle(box),w=box.offsetWidth,h=box.offsetHeight,r=Math.min(parseFloat(s.borderRadius),w/2,h/2)
-  let key=[w,h,r].join('-'),id=optics.get(key)
+  const w=box.offsetWidth,h=box.offsetHeight
+  if(!w||!h||box.matches('.console,.paperSheet')||!CSS.supports('filter','url(#lens)'))return
+  const s=getComputedStyle(box)
+  const radius=parseFloat(s.borderTopLeftRadius)
+  const r=Math.min(s.borderTopLeftRadius.endsWith('%')?Math.min(w,h)*radius/100:radius,w/2,h/2)
+  const bead=box.classList.contains('bead')
+  const key=[w,h,r,bead].join('-')
+  let id=optics.get(key)
   if(!id){
-    if(optics.size>=64)return
-    id='edge'+optics.size
-    let map=document.createElement('canvas');map.width=w;map.height=h
-    let ctx=map.getContext('2d'),buf=ctx.createImageData(w,h),a=buf.data
-    const lip=Math.min(10,r*.41),scale=32
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const u=x+.5-w*.5,v=y+.5-h*.5
-      const dx=Math.max(0,Math.abs(u)-w*.5+r),dy=Math.max(0,Math.abs(v)-h*.5+r)
-      const d=Math.sqrt(dx*dx+dy*dy),t=(r-d)/lip
-      const refraction=t>0&&t<1?-Math.sin(Math.PI*Math.pow(t,.57))*(1-t)*.55/Math.max(1,d):0
-      const i=(y*w+x)*4
-      a[i]=Math.round(127.5+255*refraction*dx*Math.sign(u))
-      a[i+1]=Math.round(127.5+255*refraction*dy*Math.sign(v));a[i+3]=255
+    if(optics.size>=56){
+      const active=new Set([...document.querySelectorAll('[data-optics]')].map(e=>e.dataset.optics))
+      for(const [k,f] of optics)if(!active.has(f)){
+        document.getElementById(f)?.remove();optics.delete(k)
+        if(optics.size<40)break
+      }
+    }
+    id='kinLens'+(++lensSerial)
+    const map=document.createElement('canvas')
+    const res=Math.min(1,Math.sqrt(210000/(w*h)))
+    const width=map.width=Math.ceil(res*w),height=map.height=Math.ceil(res*h)
+    const ctx=map.getContext('2d'),buf=ctx.createImageData(width,height),a=buf.data
+    const lip=Math.min(21,r*.72,Math.min(w,h)*.22)
+    const gain=lip*(bead?1.05:1.35),zoom=bead?.16:Math.min(.099,22/Math.max(w,h)),scale=2*(gain+12)
+    for(let y=0;y<height;y++){
+      const v=(y+.5)*h/height-h/2,dy=Math.max(0,Math.abs(v)-h/2+r)
+      for(let x=0;x<width;x++){
+        const u=(x+.5)*w/width-w/2,dx=Math.max(0,Math.abs(u)-w/2+r)
+        const d=Math.sqrt(dx*dx+dy*dy),depth=r-d
+        const t=Math.max(0,Math.min(1,1-depth/lip))
+        const bend=gain*t*t*t/Math.max(d,.001),i=4*(y*width+x)
+        a[i]=Math.round(127.5-255*(zoom*u+Math.sign(u)*dx*bend)/scale)
+        a[i+1]=Math.round(127.5-255*(zoom*v+Math.sign(v)*dy*bend)/scale)
+        a[i+3]=255
+      }
     }
     ctx.putImageData(buf,0,0)
     defs.insertAdjacentHTML('beforeend','<filter id="'+id+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="'+map.toDataURL()+'" width="100%" height="100%" preserveAspectRatio="none" result="normal"/><feDisplacementMap in="SourceGraphic" in2="normal" scale="'+scale+'" xChannelSelector="R" yChannelSelector="G"/></filter>')
     optics.set(key,id)
   }
-  box.style.backdropFilter='blur(var(--fog)) saturate(115%) url(#'+id+')'
+  box.dataset.optics=id
+  box.style.setProperty('--bend','url(#'+id+')')
+  box.style.setProperty('--curve',r+'px')
+}
+let lightSamples=null
+function lightMap(){
+ if(lightSamples?.source===wall)return lightSamples
+ const c=document.createElement('canvas')
+ c.width=c.height=84
+ const pen=c.getContext('2d')
+ pen.drawImage(wall,0,0,84,84)
+ const src=pen.getImageData(0,0,84,84).data
+ const samples=new Uint8Array(84*84)
+ for(let i=0;i<samples.length;i++)samples[i]=.26*src[4*i]+.65*src[4*i+1]+.09*src[4*i+2]
+ return lightSamples={source:wall,samples}
+}
+function alignWater(el){
+ if(!wall.naturalWidth||!el.isConnected)return
+ const layer=el.querySelector('.wall')
+ if(!layer?.offsetWidth)return
+ const a=layer.getBoundingClientRect(),p=projection(layer.offsetWidth,layer.offsetHeight)
+ const originX=a.x+p.left,originY=a.y+p.top
+ const {samples}=lightMap()
+ const targets=[...el.querySelectorAll('[data-optics]:not(.bead),main:not(.leaving) header,.block h3,.hgroup,.note,.asideText,.setupTitle,.authHero,.setup .help')].filter(e=>!e.closest('.paperUI,.mask'))
+ const rects=targets.map(e=>e.getBoundingClientRect())
+ const dark=el.classList.contains('dark')
+ for(let i=0;i<targets.length;i++){
+   const item=targets[i],b=rects[i]
+   if(!b.width||b.top>innerHeight+40||b.bottom< -40)continue
+   if(item.dataset.optics){
+     const position=Math.round(originX-b.x-1)+'px '+Math.round(originY-b.y-1)+'px'
+     if(item._bg!==position){item.style.setProperty('--origin',position);item._bg=position
+       if(item.tagName==='NAV'){
+         item.style.setProperty('--baseX',Math.round(originX-b.x-1)+'px')
+         item.style.setProperty('--baseY',Math.round(originY-b.y-1)+'px')
+       }
+     }
+   }
+   if(item.classList.contains('circle'))continue
+   let lum=0,min=255,max=0
+   for(let j=0;j<5;j++)for(let k=0;k<8;k++){
+     const row=Math.max(0,Math.min(83,Math.floor((b.top+b.height*(j+.5)/5-originY)*84/p.height)))
+     const col=Math.max(0,Math.min(83,Math.floor((b.left+b.width*(k+.5)/8-originX)*84/p.width)))
+     const l=samples[row*84+col]
+     lum+=l;max=Math.max(max,l);min=Math.min(min,l)
+   }
+   const value=lum/40,shade=dark||value<(item.dataset.ink==='light'?152:133)
+   const ink=shade?'light':'dark'
+   if(item.dataset.ink!==ink)item.dataset.ink=ink
+   const busy=shade?max>161:min<103
+   if(item.hasAttribute('data-mixed')!==busy)item.toggleAttribute('data-mixed',busy)
+ }
 }
 function opticsFor(el){
-  if(el.offsetWidth)el.querySelectorAll('.glass,nav,.circle').forEach(opticalFilter)
+ if(!el.offsetWidth)return
+ el.querySelectorAll('.glass,nav,.circle').forEach(node=>{
+  if(!node.closest('.mask,.paperUI,.leaving')&&!node.parentElement.closest('.glass:not(.portraitControls)'))opticalFilter(node)
+ })
+ alignWater(el)
+}
+function requestWater(el){
+ if(el._waterFrame)return
+ el._waterFrame=requestAnimationFrame(()=>{el._waterFrame=0;alignWater(el)})
 }
 const spring='cubic-bezier(.19,1.2,.25,1)',smooth='cubic-bezier(.22,.72,.21,1)'
 function play(el,frames,duration=480,delay=0,easing=spring){
@@ -1155,9 +2477,16 @@ function mountDrop(v,bar,index){
     svg.setAttribute('preserveAspectRatio','none')
     svg.setAttribute('aria-hidden','true')
     svg.setAttribute('class','lens drop')
-    svg.innerHTML='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".44" stop-color="#f0fbff" stop-opacity=".46"/><stop offset=".81" stop-color="#ecfaff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".87"/></linearGradient></defs><path fill="url(#'+id+')" stroke="#fff" stroke-width="1.15" stroke-opacity=".79"/><path stroke-linecap="round" stroke="#fff" stroke-width="1.7" fill="none" opacity=".91"/><path stroke-linecap="round" stroke="#fff" stroke-width="1.4" fill="none" opacity=".52"/>'
-    bar.prepend(svg)
-    s=v.water={svg,x:index,target:index,v:0,deform:0,lift:0,raf:0,paths:svg.querySelectorAll('path'),items:bar.querySelectorAll('button')}
+    svg.innerHTML='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".56"/><stop offset=".14" stop-color="#b0eaff" stop-opacity=".18"/><stop offset=".42" stop-color="#0d87ff" stop-opacity=".12"/><stop offset=".74" stop-color="#048bff" stop-opacity=".16"/><stop offset="1" stop-color="#d9ffff" stop-opacity=".61"/></linearGradient></defs><path fill="url(#'+id+')" stroke="#fff" stroke-width="1.15" stroke-opacity=".79"/><path stroke-linecap="round" stroke="#fff" stroke-width="1.7" fill="none" opacity=".91"/><path stroke-linecap="round" stroke="#fff" stroke-width="1.4" fill="none" opacity=".52"/>'
+    const bead=document.createElement('i')
+    bead.className='bead';bead.setAttribute('aria-hidden','true')
+    bar.prepend(bead,svg)
+    s=v.water={svg,bead,x:index,target:index,v:0,deform:0,lift:0,raf:0,paths:svg.querySelectorAll('path'),items:bar.querySelectorAll('button')}
+  }
+  if(s.bw!==bar.clientWidth||s.bh!==bar.clientHeight){
+    s.bw=bar.clientWidth;s.bh=bar.clientHeight
+    opticalFilter(s.bead)
+    drawDrop(s)
   }
   setWater(v,index,false)
 }
@@ -1205,6 +2534,17 @@ function drawDrop(s){
   s.paths[1].setAttribute('d','M '+(a-18+shine*.35)+' '+(-left+8)+' Q '+(a-11+shine)+' '+(-left+1)+' '+(a+7+shine)+' '+(-left+.95))
   s.paths[2].setAttribute('d','M '+(b-9+shine)+' '+(right-.7)+' Q '+(b+9)+' '+(right-.5)+' '+(b+17)+' '+(right-7))
   const vertical=rail.matches
+  // The sliding drop samples a second, more strongly curved patch of the same photo.
+  const bar=s.svg.parentNode
+  if(bar&&(s.bw!==bar.clientWidth||s.bh!==bar.clientHeight)){
+    s.bw=bar.clientWidth;s.bh=bar.clientHeight;opticalFilter(s.bead)
+  }
+  const shift=(cx/400-.5)*((vertical?s.bh:s.bw)-12)
+  const bw=(s.bw-12)*(vertical?.945:.237),bh=(s.bh-12)*(vertical?.237:.945)
+  s.bead.style.setProperty('--dx',((s.bw-bw)/2+(vertical?0:shift)).toFixed(2)+'px')
+  s.bead.style.setProperty('--dy',((s.bh-bh)/2+(vertical?shift:0)).toFixed(2)+'px')
+  s.bead.style.setProperty('--sx',vertical?h/28.6:w/48)
+  s.bead.style.setProperty('--sy',vertical?w/48:h/28.6)
   const box=vertical?'0 0 60 400':'0 0 400 60'
   if(s.svg.getAttribute('viewBox')!==box){
     s.svg.setAttribute('viewBox',box)
@@ -1280,10 +2620,12 @@ function slidePages(v,before,after,previous,top){
     if(v.finishSlide!==clear)return
     v.finishSlide=null
     v.retarget=null
-    previous.remove()
+    previous.remove();requestWater(el)
     for(const animation of animations)animation.cancel()
   }
   v.finishSlide=clear
+  const track=()=>{if(v.finishSlide!==clear)return;alignWater(el);requestAnimationFrame(track)}
+  requestAnimationFrame(track)
   let queued
   if(tabs&&!depth&&!after.screen){
     v.retarget=index=>{
@@ -1397,7 +2739,7 @@ function authStatus(){
   return '<span class="authBadge '+auth+'" role="status"><i></i>'+({out:'未登录',wait:'等待认证',demo:'演示认证中',ok:'已认证 · 演示'})[auth]+'</span>'
 }
 function tsLine(){
-  return '<button class="item tsRow" data-a="authorize">'+tsMark+'<span class="grow"><b>Tailscale</b>'+authStatus()+'</span><span class="link">'+(auth==='out'?'去认证':auth==='ok'?'查看':'查看进度')+icon('next',16)+'</span></button>'
+  return '<button class="item tsRow" data-a="'+(auth==='ok'?'open:tailscale':'authorize')+'">'+tsMark+'<span class="grow"><b>Tailscale</b>'+authStatus()+'</span><span class="link">'+(auth==='out'?'去认证':auth==='ok'?'查看':'查看进度')+icon('next',16)+'</span></button>'
 }
 function welcome(v){
   return '<div class="home welcome"><div class="hero"><button class="orb" data-a="add" aria-label="新增配置">'+orb.replace(icon('power',68,2,'power'),icon('plus',66,1.85,'power'))+'</button><div class="state"><strong>尚未添加配置</strong><div class="noSub">添加订阅后即可选择节点</div></div></div><div class="homeDetails"><section class="glass startBox"><div class="spread"><h2>配置文件</h2><button class="link" data-a="example">试用示例'+icon('next',14)+'</button></div><button class="primary" data-a="add">'+icon('plus',21,2.2)+'添加订阅</button><div class="rule"></div>'+tsLine()+'</section>'+subscriptionForm(true)+'</div></div>'
@@ -1406,24 +2748,26 @@ function vacant(t){
   return '<div class="scroll"><div class="glass blank"><span class="disk">'+icon(t===1?'nodes':'activity',30)+'</span><h2>'+(t===1?'暂无节点':'暂无网络活动')+'</h2><p>'+(t===1?'添加订阅后，可以在这里选择节点。':'请先添加配置并启动连接。')+'</p><button class="primary" data-a="add">'+icon('plus')+'添加订阅</button></div></div>'
 }
 function setup(v){
+  if(v.screen!=='add'&&v.screen!=='auth')return detailPage(v)
   const add=v.screen==='add'
   let upper='<header>'+btn('return','back','返回')+'<h2>'+(add?'新增配置':'Tailscale')+'</h2>'+btn('theme',v.dark?'sun':'moon','切换外观')+'</header>'
-  return '<main class="setup">'+upper+(add?subscriptionForm(false):authPage())+'</main>'
+  return '<main class="setup">'+upper+(add?subscriptionForm(false):authPage(v))+'</main>'
 }
+function intervalLabel(){return +D.minutes%60===0?'每 '+(+D.minutes/60)+' 小时':'每 '+D.minutes+' 分钟'}
 function subscriptionForm(inline){
   const start=inline?'<section class="glass padForm tabletOnly">':'<div class="setupBody">'
-  const heading='<div class="spread setupTitle"><h1>添加订阅</h1><button class="link" data-a="fill">填入示例</button></div>'
+  const heading='<div class="spread setupTitle"><h1>添加订阅</h1>'+bar(linkBtn('open:subOptions','订阅选项'),linkBtn('fill','填入示例'))+'</div>'
   const glyph=name=>inline?icon(name,23,1.8,'portraitIcon'):''
   const fields='<section class="'+(inline?'':'glass ')+'formBox"><label>'+glyph('file')+'配置名称<input data-input="name" maxlength="40" type="text" placeholder="选填，例如日常订阅" autocomplete="off" value="'+esc(draft.name)+'"></label>'+
     '<label>'+glyph('nodes')+'订阅地址<input data-input="url" inputmode="url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" value="'+esc(draft.url)+'"></label>'+
-    '<div class="error" role="alert"></div><button class="item" data-a="sync" role="switch" aria-checked="'+draft.auto+'">'+glyph('refresh')+'<span class="grow">自动更新</span><small>'+(draft.auto?'每 24 小时':'手动')+'</small><span class="toggle '+(draft.auto?'on':'')+'"></span></button></section>'
+    '<div class="error" role="alert"></div><button class="item" data-a="sync" role="switch" aria-checked="'+draft.auto+'">'+glyph('refresh')+'<span class="grow">自动更新</span><small>'+(draft.auto?intervalLabel():'手动')+'</small><span class="toggle '+(draft.auto?'on':'')+'"></span></button></section>'
   const authPart=inline?tsLine():'<div class="hgroup">设备认证 · 可选</div><section class="glass formBox">'+tsLine()+'</section><p class="help">普通订阅可直接保存。使用 Tailscale 时，可在这里登录并认证设备。</p>'
-  return start+heading+fields+authPart+'<div class="foot"><button class="primary" data-a="save">保存配置</button><p class="note">原型仅模拟导入，地址不会上传或写入本地存储。</p></div>'+(inline?'</section>':'</div>')
+  return start+heading+fields+authPart+'<div class="foot"><button class="primary" data-a="save">保存配置</button><div class="krImport">'+linkBtn('open:imports','导入文件、扫码或手动创建')+'</div><p class="note">原型仅模拟导入，地址不会上传或写入本地存储。</p></div>'+(inline?'</section>':'</div>')
 }
-function authPage(){
+function authPage(v){
   let waiting=auth==='wait',demo=auth==='demo',done=auth==='ok'
   let body='<div class="setupBody authBody"><div class="authHero"><div class="glass tsLogo">'+tsMark+'</div><h1>设备认证</h1>'+authStatus()+'</div><div class="authDetails">'
-  if(done)return body+'<div class="glass authBox"><h2>已完成模拟认证</h2><p>这是演示状态，没有登录真实账号或将设备加入网络。</p><button class="primary" data-a="return">返回配置</button></div><button class="simple" data-a="cancelAuth">重置演示状态</button></div></div>'
+  if(done)return body+'<div class="glass authBox"><h2>已完成模拟认证</h2><p>这是演示状态，没有登录真实账号或将设备加入网络。</p>'+(v.stack.at(-1)?.screen==='tailscale'?'':'<button class="simple" data-a="open:tailscale">查看设备与网络</button>')+'<button class="primary" data-a="return">返回上一页</button></div><button class="simple" data-a="cancelAuth">重置演示状态</button></div></div>'
   body+='<section class="glass authBox"><h2>'+(waiting?'等待浏览器认证':demo?'正在模拟设备授权':'登录 Tailscale')+'</h2><p>'+(waiting?'请在浏览器中完成登录。此原型无法读取设备状态，返回后不会自动标记为已认证。':demo?'仅展示授权成功后的界面，不会访问账号。':'可直接打开官网登录。要授权具体设备，请先填入该设备生成的认证链接。')+'</p>'
   if(!demo)body+='<label>设备认证链接 <span>选填</span><input data-input="device" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(draft.device)+'" placeholder="https://login.tailscale.com/a/…"></label><div class="error" role="alert"></div>'+
     '<button class="primary" data-a="externalAuth">'+(waiting?'重新打开认证页':draft.device.trim()?'跳转设备认证':'前往官网登录')+icon('external',19)+'</button>'
@@ -1468,7 +2812,8 @@ function beginSetup(v,page){
 function onboarding(v,a){
   switch(a){
   case 'add':{
-    const input=v.el.querySelector('.padForm [data-input=url]')
+    if(v.screen==='imports'&&v.stack.at(-1)?.screen==='add'){onboarding(v,'return');break}
+    const input=v.el.querySelector('main:not(.leaving) .padForm [data-input=url]')
     if(input?.offsetWidth&&!v.el.querySelector('.mask'))input.focus()
     else beginSetup(v,'add')
     break
@@ -1490,7 +2835,7 @@ function onboarding(v,a){
     for(const view of views)if(view.el.querySelector('[data-a=sync]')){
       let b=view.el.querySelector('[data-a=sync]')
       b.setAttribute('aria-checked',draft.auto);b.querySelector('.toggle').classList.toggle('on',draft.auto)
-      b.querySelector('small').textContent=draft.auto?'每 24 小时':'手动'
+      b.querySelector('small').textContent=draft.auto?intervalLabel():'手动'
     }
     break
   case 'save':{
@@ -1500,8 +2845,9 @@ function onboarding(v,a){
     let name=draft.name.trim()||u.hostname
     const existing=saved.findIndex(p=>p.url===u.href)
     const i=existing<0?saved.length:existing
-    saved[i]={name,url:u.href,auto:draft.auto};profiles[i]=esc(name)
-    state.profile=i;state.online=false;state.sel=0;state.mode=0
+    if(draft.auto&&!validMinutes(D.minutes)){openPage(v,'subOptions');errorInPage(v,'更新间隔至少为 15 分钟');break}
+    saved[i]={...saved[i],name,url:u.href,auto:draft.auto,kind:D.kind,minutes:D.minutes,interval:D.minutes+' 分钟',agent:D.agent||''};D.minutes='1440';D.kind='普通节点订阅';D.agent='';profiles[i]=esc(name)
+    setProfile(i)
     draft.name='';draft.url='';draft.auto=true
     v.screen='';v.stack=[];v.tab=0;v.q='';v.act=0
     render(v);toast(v,'已保存 · 节点为模拟数据');break
@@ -1536,6 +2882,7 @@ function render(v,keep=false){
   drawPage(v,keep?top:0)
   v.page=after
   if(previous&&before)slidePages(v,before,after,previous,top)
+  armBack(v)
 }
 function drawPage(v,pos){
 const el=v.el
@@ -1545,11 +2892,13 @@ if(v.screen){
   stylePaper(el)
   if(pos)contentArea(el).scrollTop=pos
   opticsFor(el)
+  filterRows(v);if(v.screen==='apps'||v.screen==='privApps')filterApps(v)
   v.last=null;return
 }
 let title=v.tab?'<h1>'+['','节点','网络活动','设置'][v.tab]+'</h1>':'<div class="brand"><button data-a="iconshow" title="图标与快捷开关" aria-label="查看 KinRoute 图标与快捷开关">'+logo+'KinRoute</button></div>'
 let actions=(v.tab===0?btn('paper','picture','更换背景'):'')+btn('theme',v.dark?'sun':'moon',v.dark?'浅色模式':'深色模式')+(v.tab===1&&profiles.length?btn('test','speed','全部测速'):btn('more','more','更多'))
-let body=[home,servers,activity,settings][v.tab](v)
+if(demo.remote)title='<button class="remoteChip" data-a="open:remote"><span>'+(demo.dropped?'中断 · ':'远程 · ')+esc(demo.values.server)+'</span>'+icon('chev',16)+'</button>'
+let body=[home,servers,activity,preferences][v.tab](v)
 const nav=el.querySelector('nav')
 if(nav){
   el.querySelector('.mask')?.remove()
@@ -1565,20 +2914,31 @@ if(nav){
 el.innerHTML='<div class="wall"></div><div class="veil"></div>'+sys+'<main><header>'+title+'<div class="row">'+actions+'</div></header>'+body+'</main><nav>'+tabs.map((x,i)=>'<button data-a="tab'+i+'" class="'+(i===v.tab?'activeTab':'')+'" '+(i===v.tab?'aria-current="page"':'')+'>'+icon(navIcons[i],24,i===v.tab?2.1:1.75)+x+'</button>').join('')+'</nav><div class="gesture"></div>'
 stylePaper(el);
 }
-if(v.tab===1&&profiles.length)el.querySelector('input').value=v.q
+if(v.tab===1&&profiles.length){
+ el.querySelector('input').value=v.q
+ el.querySelector('.results').insertAdjacentHTML('beforebegin','<div class="hgroup">策略组'+action('open:groups',demo.values.group+icon('chev',15),'link')+'</div>')
+}
 if(pos)contentArea(el).scrollTop=pos
-if(v.tab===0)paint(el.querySelector('canvas'))
+if(v.tab===0){
+ const details=el.querySelector('.homeDetails')
+ if(profiles.length){
+   extraHome(details)
+ }
+ paint(el.querySelector('canvas'))
+}
 motion(v)
 }
 function update(){views.forEach(v=>render(v,true))}
 function toast(v,msg){v.el.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=msg;t.role='status';v.el.append(t);setTimeout(()=>t.remove(),1800)}
 function sheet(v,title,content){
+armBack(v,true)
 v.el.querySelector('.mask')?.remove()
 v.el.insertAdjacentHTML('beforeend','<div class="mask"><div class="tray" role="dialog" aria-label="'+title+'"><div class="spread"><h2>'+title+'</h2>'+btn('close','close','关闭')+'</div>'+content+'</div></div>')
 }
 function choose(items,action,sel){return items.map((x,i)=>'<button class="item" data-a="'+action+i+'"><span class="grow">'+x+'</span>'+(i===sel?icon('check',22,2,'down'):'')+'</button>').join('')}
 function go(v,t){v.q='';v.tab=t;render(v)}
 function handle(v,a){
+if(extraAction(v,a))return
 if(a==='iconshow'){openIcons(v);return}
 if(a==='demoTile'){
  const t=v.el.querySelector('.krToggle')
@@ -1591,40 +2951,38 @@ let i=Number(a.slice(-1))
 if(a.startsWith('tab')){if(v.retarget){v.retarget(i);return}if(i===v.tab){setWater(v,i,false);if(i===2&&v.act!==0){v.act=0;render(v)}return}go(v,i);return}
 if(a.startsWith('mode')){state.mode=i;update();return}
 if(a.startsWith('act')){v.act=i;render(v);return}
-if(a.startsWith('node')){state.sel=i;if(state.mode===2)state.mode=0;v.q='';go(v,0);toast(v,'已选择 '+nodes[i][0]);return}
-if(a.startsWith('app')){let [app,host,amount]=apps[i];sheet(v,app,[['目标地址',host+':443'],['传输协议','TCP'],['出站',state.mode===2?'直连':nodes[state.sel][0]],['累计流量',amount]].map(([x,y])=>'<div class="item"><span class="grow sub">'+x+'</span>'+y+'</div>').join(''));return}
-if(a.startsWith('pick')){state.profile=Number(a.slice(4));update();toast(v,'配置已切换');return}
+if(a.startsWith('node')){demo.values.group=i===8?'自动选择':'手动选择';state.sel=i;if(state.mode===2)state.mode=0;v.q='';go(v,0);toast(v,'已选择 '+nodes[i][0]);return}
 if(a.startsWith('span')){v.range=i;render(v);return}
-if(a.startsWith('service')){state.vpn=!i;update();return}
+
 v.el.querySelector('.mask')?.remove()
 switch(a){
 case 'theme':v.dark=!v.dark;render(v,true);break
 case 'power':
 if(state.busy||!profiles.length)return
 state.busy=true;update()
-setTimeout(()=>{state.online=!state.online;state.busy=false;state.start=Date.now();update()},750);break
-case 'traffic':case 'logs':v.act=a==='logs'?2:0;go(v,2);break
+setTimeout(()=>{if(!state.busy)return;state.online=!state.online;state.busy=false;state.start=Date.now();demo.closed.clear();update()},750);break
+case 'traffic':v.act=0;go(v,2);break
 case 'sort':v.sorted=!v.sorted;render(v);break
 case 'test':
 if(!profiles.length){beginSetup(v,'add');break}
+if(v.screen==='tools')toBase(v,1)
 if(state.testing)return
 state.testing=true;update()
 setTimeout(()=>{nodes.slice(0,8).forEach(n=>n[2]=Math.max(17,n[2]+Math.floor(Math.random()*13)-6));nodes[8][2]=Math.min(...nodes.slice(0,8).map(n=>n[2]));state.testing=false;update();toast(v,'已完成 8 个节点的模拟测速')},950);break
-case 'more':sheet(v,'快捷操作',setting('paper','背景图片','picture',names[look.id])+iconOption()+setting('profiles','配置文件','file',(profiles[state.profile]||'未添加'))+setting('tools','网络工具','tools')+setting('logs','运行日志','activity')+setting('about','关于原型','info'));break
-case 'profiles':sheet(v,'配置文件',choose(profiles,'pick',state.profile)+setting('add','添加订阅','plus')+tsLine());break
-case 'tools':sheet(v,'网络工具',setting('test','节点测速','speed')+setting('traffic','实时流量','activity')+setting('logs','运行日志','file'));break
-case 'vpn':sheet(v,'服务模式',choose(['VPN','仅代理'],'service',state.vpn?0:1));break
+case 'more':sheet(v,'快捷操作',S('profiles','配置文件','file',profiles[state.profile]||'未添加')+destination('imports','导入或新建','plus')+S('tools','网络工具','tools')+destination('remote','远程控制','nodes',demo.remote?'已连接':'本机')+S('logs','运行日志','activity')+destination('dashboard','首页卡片','home')+S('paper','背景图片','picture',names[look.id])+iconOption()+S('about','关于 KinRoute','info'));break
+case 'vpn':sheet(v,'服务模式',choose(['VPN','仅代理'],'service',state.vpn?0:1)+caption('服务模式由配置中的 TUN 入站决定。切换模式将打开配置编辑器。'));break
 case 'auto':state.auto=!state.auto;render(v,true);break
 case 'range':sheet(v,'时间范围',choose(['1 分钟','5 分钟','1 小时'],'span',v.range));break
-case 'about':sheet(v,'KinRoute · 液态玻璃','<p>Android 客户端交互原型，参考澎湃 OS 的视觉风格。所有数据、测速与连接状态均为模拟。操作仅在本次预览中生效。</p><p>调整窗口大小可体验手机、平板及分屏布局。横屏首页可直接添加订阅。</p>');break
+
 }
 }
 {
 let f=document.createElement('div');f.className='frame';let el=document.createElement('section');f.append(el);document.querySelector('#phones').append(f)
 let v={el,i:0,tab:0,screen:'',stack:[],dark:false,q:'',sorted:false,act:0,range:0};views.push(v)
-bindMotion(v)
+bindMotion(v);bindExtras(v)
 let paintFrame
 el.addEventListener('scroll',e=>{
+  requestWater(el)
   if(!e.target.matches('.home')||paintFrame)return
   paintFrame=requestAnimationFrame(()=>{
     paintFrame=0
@@ -1633,7 +2991,8 @@ el.addEventListener('scroll',e=>{
   })
 },true)
 el.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)handle(v,b.dataset.a);else if(e.target.classList.contains('mask'))e.target.remove()})
-el.addEventListener('input',e=>{if(e.target.dataset.input){syncDraft(e.target.dataset.input,e.target.value);return}v.q=e.target.value;el.querySelector('.results').innerHTML=results(v);opticsFor(el)})
+el.addEventListener('change',e=>{if(e.target.hasAttribute('data-local-file'))readLocalProfile(v,e.target)})
+el.addEventListener('input',e=>{if(e.target.hasAttribute('data-local-file')||e.target.dataset.import||e.target.classList.contains('krCopy'))return;if(e.target.dataset.field){changeField(v,e.target);return}if(e.target.dataset.input){syncDraft(e.target.dataset.input,e.target.value);return}v.q=e.target.value;el.querySelector('.results').innerHTML=results(v);opticsFor(el)})
 render(v)
 }
 let pendingFrame
@@ -1654,7 +3013,30 @@ function resizeLayout(){
   pendingFrame=requestAnimationFrame(layout)
 }
 window.addEventListener('resize',resizeLayout);layout();wall.decode().then(()=>layout()).catch(()=>{applied=look=defaults();wall=builtIns[0];wall.decode().then(layout)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor){editor.close(false);return}if(e.key==='Escape')document.querySelectorAll('.mask').forEach(m=>m.remove())})
+// A single same-document history entry lets the system Back button unwind the prototype.
+function armBack(v,modal=false){
+ if(!modal&&!v.tab&&!v.screen)return
+ try{if(!history.state?.kinRoute)history.pushState({kinRoute:true},'')}catch{}
+}
+window.addEventListener('popstate',()=>{
+ const v=views[0]
+ if(!v||history.state?.kinRoute)return
+ goBack(v)
+ armBack(v,!!v.el.querySelector('.mask,.paperUI'))
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'||e.key==='BrowserBack'){e.preventDefault();goBack(views[0])}
+})
+window.addEventListener('message',e=>{
+ if(e.source!==parent||parent===window)return
+ const v=views[0]
+ if(e.data==='kinroute-preview-back'){goBack(v);return}
+ if(e.data?.type==='preview-route'&&["profiles", "imports", "overrides", "dashboard", "groups", "logs", "remote", "permissions", "appPrefs", "privilege", "tools", "tailscale", "taildrop", "terminalPrefs", "sendFile", "reports"].includes(e.data.key)){
+   if(editor)editor.close(false)
+   if(v.stack.some(x=>x.screen==='edit')||v.screen==='edit'||v.screen==='json'){toast(v,'请先保存或退出当前编辑');return}
+   openPage(v,e.data.key)
+ }
+})
 const opened=Date.now();setInterval(()=>{
 document.querySelectorAll('.timer').forEach(t=>t.textContent=timer())
 if(!state.online||state.busy||document.hidden)return
