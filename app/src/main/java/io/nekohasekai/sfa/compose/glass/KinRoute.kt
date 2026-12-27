@@ -570,15 +570,15 @@ internal fun GlassFrame(
                 Scene(bitmap, viewport, anchor, paper, dark, sub, tablet, lightMap)
             }
         val window = remember(maxWidth, maxHeight) { RouteLayout(maxWidth, maxHeight) }
+        // Compose initializes its system scale observer on first read. Do this
+        // outside snapshotFlow, whose read-only snapshot forbids initialization.
         val reduced =
             if (parent != null) {
                 LocalReducedMotion.current
             } else {
-                val disabled by produceState(false) {
-                    val motion = coroutineContext[androidx.compose.ui.MotionDurationScale]
-                    snapshotFlow { motion?.scaleFactor == 0f }.collect { value = it }
-                }
-                disabled
+                val scope = rememberCoroutineScope()
+                val motion = scope.coroutineContext[androidx.compose.ui.MotionDurationScale]
+                motion?.scaleFactor == 0f
             }
         CompositionLocalProvider(
             LocalScene provides bg,
