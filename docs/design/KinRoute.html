@@ -436,7 +436,395 @@ nav{left:13px;right:13px}.usage b{font-size:16px}
 .krPair span{font-size:15px;font-weight:500}
 </style><style>
 @media(max-width:740px) and (max-height:707px){.home{min-height:566px}.home.welcome{min-height:548px;gap:8px}.welcome .hero{min-height:210px;padding-top:6px;gap:13px}.welcome .startBox{padding-top:12px}.welcome .primary{margin:9px 0;min-height:44px}.welcome .tsRow{min-height:60px}.welcome .noSub{margin-top:4px}}
-</style><style>.brand{font-size:26px}@media(max-width:370px){.brand{font-size:22px}.brand button{gap:5px}}@media(max-width:335px){.brand{font-size:20px}.brand img{width:27px;height:27px}}</style></head>
+</style><style>.brand{font-size:26px}@media(max-width:370px){.brand{font-size:22px}.brand button{gap:5px}}@media(max-width:335px){.brand{font-size:20px}.brand img{width:27px;height:27px}}</style><style>
+/* One app window. Reflow within the space Android gives the activity. */
+#phones,.frame,.phone{width:100%;height:100dvh;border-radius:0;padding:0;border:none;box-shadow:none}
+#phones{display:block;transform:none}
+.status,.gesture{display:none}
+.phone{--left:max(0px,env(safe-area-inset-left));--right:max(0px,env(safe-area-inset-right));--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);padding:var(--top) var(--right) var(--bottom) var(--left)}
+/* Each screen owns one vertical scroll area. Chrome and wallpaper stay outside it. */
+html,body,#stage,.phone{overflow:clip;overscroll-behavior:none}
+.phone main{position:relative;height:100%;display:flex;flex-direction:column;overflow:clip}
+.phone main>header{flex:none}
+.phone main>:is(.home,.scroll,.setupBody){
+  flex:1 1 0;min-height:0;height:auto;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior-y:contain;scrollbar-width:none}
+.phone .home{position:relative}
+.homeDetails,.authDetails{display:contents}
+.homeDetails>*,.authDetails>*{flex-shrink:0}
+.phone .tray,.phone .paperSheet{overscroll-behavior:contain}
+.phone main>.home .hero{flex:1 0 auto}
+
+.tabletOnly{display:none}
+.phone .tray{max-height:calc(100% - 32px - var(--top));padding-bottom:calc(28px + var(--bottom))}
+.phone .paperSheet,.phone.dark .paperSheet{margin-bottom:calc(12px + var(--bottom))}
+.phone nav,.phone .hero,.phone .segment{flex-shrink:0}
+.phone .item .grow{min-width:0}
+.phone .item .sub,.phone .route .grow small{display:block;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .route .grow small{max-width:100%}
+.phone .tray .grow{overflow-wrap:anywhere}
+.phone .setupBody{padding-bottom:max(22px,var(--bottom))}
+@media(min-width:600px){
+  .phone{--rail:100px;--gutter:clamp(20px,3.25vw,60px);--bar:92px;--reach:1120px}
+  .phone header{height:var(--bar);padding:0 var(--gutter)}
+  .phone header .circle{width:48px;height:48px}
+  .phone header .row{gap:13px}
+  .phone header h1{font-size:30px}
+  .phone .brand{font-size:29px}
+  .phone .brand img{width:40px;height:40px}
+  .phone .brand button{gap:12px}
+  .phone .wall{inset:-4% -4%;height:108%;width:108%}
+  .phone .scroll,.phone .scroll:has(.results),.phone .setupBody{
+    width:auto;padding:14px var(--gutter) 32px;
+    margin:0 auto;max-width:650px;scrollbar-width:thin;scrollbar-color:#8ba1bb80 transparent}
+  .phone .scroll,.phone .scroll:has(.results){margin-inline-start:var(--rail);max-width:none}
+  .phone .scroll>*{max-width:640px;margin-inline:auto}
+  .phone nav{left:calc(var(--left) + 18px);top:50%;transform:translateY(-50%);right:auto;bottom:auto;width:78px;height:clamp(308px,48dvh,374px);flex-direction:column;touch-action:pan-x;z-index:2}
+  .phone nav button{touch-action:pan-x;flex:1;width:100%;gap:4px;font-size:12px}
+  .phone .home,.phone .home.welcome{width:calc(100% - var(--rail));max-width:654px;margin:0 auto 0 var(--rail);gap:18px;padding:0 var(--gutter) clamp(34px,6dvh,90px)}
+  .phone .home .hero{align-items:center;justify-content:center;padding-top:0;gap:clamp(24px,4dvh,46px);min-height:266px}
+  .phone .hero .orb{width:clamp(158px,21dvh,236px);height:clamp(158px,21dvh,236px)}
+  .phone .power{width:43%;height:43%}
+  .phone .state strong{font-size:29px}
+  .phone .state .timer{font-size:20px}
+  .phone .welcome .noSub{font-size:16px;margin-top:10px}
+  .phone .startBox{padding:24px 25px 12px}
+  .phone .startBox .primary{margin:20px 0}
+  .phone .route{padding:5px 18px 18px}
+  .phone .mini{height:171px;padding:21px 24px 17px}
+  .phone .mini .chart{height:64px}
+  .phone .mask{align-items:center;justify-content:center;padding:24px}
+  .phone .mask .tray{width:min(460px,100%);border-radius:34px;padding:23px 26px;animation:padDialog .26s ease-out}
+  .phone .mask .tray:before{display:none}
+  .phone .mask .tray .circle{width:43px;height:43px}
+  .phone .paperUI .paperSheet{width:min(440px,calc(100% - 36px));margin:0 auto max(24px,var(--bottom));padding:22px;align-self:center}
+  .phone .setupBody{width:100%;padding-inline:25px;padding-bottom:22px}
+  .phone .setupTitle{margin-top:clamp(8px,5dvh,75px)}
+  .phone .setupBody .foot{margin-top:18px}
+  .phone .setup .simple{max-width:420px;margin-inline:auto}
+  .phone .authBody .authHero{margin:clamp(10px,6dvh,76px) 0 32px}
+  .phone .item .grow b{font-size:17px}
+  .phone .item small{font-size:13px}
+  .phone .item .delay{font-size:15px}
+  .phone .link{min-height:42px}
+  .phone .hgroup{padding-block:12px 8px}
+  .phone .hgroup [data-a=sort]{padding:8px 14px;margin:0}
+  .phone .segment{height:52px}
+  .phone .segment button{font-size:15px}
+  .phone .traffic .chart{height:clamp(130px,18dvh,220px)}
+  .phone .traffic{padding:24px}
+  .phone .list.apps .item{min-height:74px}
+  .phone .scroll .blank{max-width:430px;margin:clamp(20px,18dvh,200px) auto 0}
+  .phone .formBox input,.phone .authBox input{height:48px}
+  .phone .toast{bottom:calc(var(--bottom) + 32px)}
+  .phone .setup .help,.phone .setup .note{font-size:14px}
+  .phone .note{color:var(--fg)}
+  .phone .list,.phone .traffic,.phone .logs{--fog:6px}
+  .phone:not(.dark) .scroll .glass{--glass:#f6fbff7a}
+  .phone.dark .scroll .glass{--glass:#091f3e69}
+  .phone.subpage:not(.dark) .veil{background:linear-gradient(#ecf7ff94,#f2f8ff50 43%,#dfefff69)}
+  .phone:not(.dark) .veil{background:linear-gradient(#e7f6ff83,transparent 30%,#00245020 57%,#ceecff21)}
+  .phone:not(.dark) nav{--glass:#edf7ff78}
+  .phone .hero:before{inset:35% -15px -5%;background:radial-gradient(ellipse closest-side at 50% 55%,#02245270,transparent)}
+}
+@keyframes padDialog{from{opacity:0;transform:translateY(52px) scale(.975)}}
+@media(min-width:740px), (min-width:600px) and (orientation:portrait){
+  .phone .welcome .startBox{display:none}
+  .phone .welcome .padForm{display:block;grid-column:2;padding:clamp(20px,2.2vw,31px);--fog:8px}
+  .phone:not(.dark) .welcome .padForm{--glass:#f1faff8c}
+  .phone.dark .welcome .padForm{--glass:#081d3c7a}
+  .phone .padForm .setupTitle{margin:0 0 10px}
+  .padForm h1{font-size:24px}
+  .padForm .formBox{padding:0}
+  .padForm .formBox label{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px;align-items:center;padding:11px 0;font-size:14px}
+  .padForm input{min-width:0;width:100%;font-size:16px;font-weight:400;user-select:text;outline:none;border-radius:5px}
+  .padForm input:focus{box-shadow:0 2px 0 var(--blue)}
+  .padForm input::placeholder{color:var(--sub);opacity:.84}
+  .padForm [data-a=sync]{min-height:57px;border-top:1px solid var(--line);font-size:14px}
+  .padForm .tsRow{min-height:74px;border-top:1px solid var(--line);margin-bottom:10px}
+  .padForm .tsRow .link{display:flex;align-items:center}
+  .padForm .formBox input{height:41px}
+  .padForm .error{color:#a2101d;font-size:13px;padding-bottom:8px}
+  .dark .padForm .error{color:#ffc3cb}
+  .padForm .error:empty{display:none}
+  .padForm .note{font-size:12px;text-align:center;margin-top:12px}
+}
+
+@media(min-width:755px) and (max-width:1099px){
+  .phone .home,.phone .home.welcome{margin-left:max(var(--rail),calc((100% - 650px + var(--rail))/2))}
+}
+@media(min-width:840px) and (orientation:landscape){
+  .phone{--rail:clamp(100px,9vw,166px);--reach:1300px;--bar:clamp(78px,11.5dvh,116px)}
+  .phone nav{left:calc(var(--left) + var(--gutter) * .75)}
+  .phone .home,.phone .home.welcome{
+    display:grid;
+    width:calc(100% - var(--rail));max-width:var(--reach);
+    margin-inline-start:max(var(--rail),calc((100% - var(--reach) + var(--rail))/2));
+    grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) calc(clamp(350px,38vw,500px) + var(--gutter) + 16px);
+    gap:0 max(0px,calc(4vw - 16px));padding:0 0 0 12px}
+  .phone main>.home,.phone main>.authBody{overflow:clip}
+  .phone .home .hero:before{bottom:0}
+  .phone .home .hero{min-width:0;min-height:0;gap:clamp(12px,4dvh,35px);padding-bottom:clamp(0px,6dvh,68px)}
+  .phone .homeDetails,.phone .authDetails{
+    display:flex;flex-direction:column;min-height:0;min-width:0;gap:18px;
+    overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;
+    scrollbar-color:#8ba1bb80 transparent;padding:24px var(--gutter) max(24px,calc(var(--bar)*.83)) 16px}
+  .phone .homeDetails>:is(.padForm,.padProfile){margin-top:auto}
+  .phone .homeDetails>:is(.padForm,.mini){margin-bottom:auto}
+  .phone .hero .orb{width:clamp(165px,min(19vw,29dvh),260px);height:clamp(165px,min(19vw,29dvh),260px)}
+  .phone .home .state strong{font-size:clamp(26px,2.4vw,35px)}
+  .phone .home .route,.phone .home .mini,.phone .home .padProfile{grid-column:2;--fog:5px}
+  .phone:not(.dark) .home :is(.route,.mini,.padProfile){--glass:#effaff78}
+  .phone .home .padProfile{display:flex;padding:6px 21px;min-height:84px}
+  .phone .home .mini{height:clamp(175px,24dvh,234px)}
+  .phone .home .mini .chart{height:calc(100% - 73px)}
+  .phone .home .mini .value{font-size:31px}
+  .phone .home .mini .stat-label{font-size:15px}
+  .phone .scroll,.phone .scroll:has(.results){max-width:var(--reach);margin-left:max(var(--rail),calc((100% - var(--reach) + var(--rail))/2));padding-top:24px}
+  .phone .scroll>*{max-width:none}
+  .phone .scroll .results>.list:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;padding-inline:24px}
+  .phone .scroll .results>.list:last-child .item{min-height:82px}
+  .phone .scroll .results>.list:last-child .item:nth-child(2):before{display:none}
+  .phone .results .empty{grid-column:1/-1}
+  .phone .scroll .logs{padding:15px 26px}
+  .phone .scroll .log{font-size:15px}
+  .phone .scroll .segment{width:clamp(350px,38vw,490px);margin-left:0}
+  .phone .scroll:has(.traffic){display:grid;align-content:start;grid-template-columns:minmax(0,1.15fr) minmax(298px,1fr);grid-template-rows:auto auto auto;gap:0 22px}
+  .phone .scroll:has(.traffic) .segment{grid-column:1/-1;margin-bottom:24px}
+  .phone .scroll .traffic{align-self:start;grid-column:1;grid-row:2/4;width:100%;margin:0;padding:20px}
+  .phone .scroll .traffic+.hgroup{width:100%;padding:0 8px 10px!important}
+  .phone .scroll .traffic~.apps{width:100%;align-self:start}
+  .phone .traffic .chart{height:clamp(126px,20dvh,240px)}
+  .phone .traffic .value{font-size:clamp(25px,2.5vw,34px)}
+  .phone .traffic .usage b{font-size:clamp(18px,2vw,26px)}
+  .phone .traffic~.apps .item{min-height:clamp(88px,13dvh,124px)}
+  .phone .scroll.preferences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-content:start}
+  .phone .preferences>*{margin:0;width:100%}
+  .phone .preferences>.list:first-child{grid-area:2/1/3/2;align-self:start}
+  .phone .preferences>.hgroup:nth-child(2){grid-area:1/2/2/3}
+  .phone .preferences>.list:nth-child(3){grid-area:2/2/3/3}
+  .phone .preferences>.hgroup:nth-child(4){grid-area:3/1/4/2}
+  .phone .preferences>.list:last-child{grid-area:4/1/5/2}
+  .phone .preferences:before{content:'网络与配置';padding:12px 9px 8px;font-size:14px;grid-area:1/1/2/2;}
+  .phone .preferences .list .item{min-height:76px}
+  .phone .paperUI .paperSheet{margin:auto var(--gutter) auto auto}
+  .phone .paperUI{flex-direction:row}
+  .paperStage span{bottom:10%}
+  .phone .authBody{width:100%;max-width:932px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(350px,480px);grid-template-rows:minmax(0,1fr);gap:20px;padding:0 5px 0 25px}
+  .phone .authBody .authHero{margin:0;align-self:center}
+  .phone .authBody .authDetails{padding-inline:20px}
+  .phone .authBody .authBox{margin-top:auto}
+  .phone .authDetails>:is(.foot,.simple){margin:0 0 auto;padding-block:0;align-self:stretch}
+  .phone .authDetails>.simple{padding:8px 17px}
+}
+@media(min-width:600px) and (max-width:839px) and (max-height:780px){
+ .phone .home .hero{gap:14px}
+ .phone .home .mini{height:140px}
+ .phone .home .mini .chart{height:40px}
+ .phone .home,.phone .home.welcome{padding-bottom:25px;gap:12px}
+}
+@media(min-width:600px) and (max-height:620px){
+ .phone{--bar:70px}
+ .phone nav{height:clamp(232px,68dvh,310px);top:calc(50% + 18px)}
+ .phone .homeDetails,.phone .authDetails{padding-block:12px 24px;gap:12px}
+ .phone .welcome .padForm{padding:14px 19px}
+ .padForm .formBox label{padding-block:6px}
+ .padForm .formBox input{height:36px}
+ .padForm .note{margin-top:7px}
+ .phone .home .mini{height:145px}
+ .phone .scroll,.phone .scroll:has(.results){padding-top:6px}
+ .phone .home,.phone .home.welcome{gap:12px}
+ .phone .home .padProfile{min-height:66px;padding-block:2px}
+ .phone .home .route .item{height:62px}
+ .phone .home .route{padding-bottom:12px}
+ .phone .padForm .setupTitle{margin-bottom:2px}
+ .padForm .tsRow{min-height:62px}
+ .padForm [data-a=sync]{min-height:49px}
+}
+@media(max-height:480px) and (min-width:600px){
+ .phone nav{left:calc(var(--left) + 14px);top:calc(50% + 27px);height:min(calc(100dvh - 78px),290px);min-height:0}
+ .phone nav button{flex-direction:row;font-size:0;gap:0}
+ .phone .home .hero{padding-bottom:0;gap:10px;min-height:0}
+ .phone .hero .orb{height:clamp(76px,calc(100dvh - 190px),150px);width:clamp(76px,calc(100dvh - 190px),150px)}
+ .phone .home .state strong{font-size:22px}
+ .phone .authBody .authHero .tsLogo{max-width:76px;max-height:76px}
+ .phone .authBody .authHero .tsMark{max-width:52px;max-height:52px}
+ .phone .mask,.phone .paperUI{padding:6px}
+ .phone .paperUI .paperSheet{margin-block:auto;max-height:96%}
+ .phone .paperUI .paperSheet{max-height:95%}
+}
+@media(min-width:840px) and (max-height:280px){
+  .phone .home .hero,.phone .authBody .authHero{flex-direction:row;gap:14px}
+}
+@media(min-width:600px) and (max-width:839px) and (max-height:620px){
+  .phone .home,.phone .home.welcome{padding-block:8px 24px}
+}
+@media(max-width:599px){
+ .phone .home,.phone .scroll,.phone .setupBody{max-width:510px;margin-inline:auto}
+ .phone nav{max-width:440px;margin-inline:auto}
+ .phone main:not(.setup){padding-bottom:98px}
+ .phone main>.home,.phone main>.home.welcome{padding-bottom:18px;min-height:0}
+ .phone main>.home .hero{min-height:210px}
+ .phone main>.home,.phone main>.scroll,.phone main>.setupBody{width:100%}
+ .phone .scroll,.phone .scroll:has(.results){padding-bottom:26px}
+}
+@media(prefers-reduced-motion:reduce){.phone .mask .tray{animation:none!important}}
+
+@media(min-width:600px) and (max-width:839px){
+ .phone .home .route,.phone .home .mini,.phone .home .startBox{flex-shrink:0}
+}
+@media(min-width:840px) and (orientation:landscape){
+ .phone .authBody .authHero h1{color:var(--fg);text-shadow:none}
+ .phone .authBody .authHero .tsLogo{width:116px;height:116px}
+ .phone .authBody .authHero .tsMark{width:76px;height:76px}
+ .phone .scroll .traffic~.apps .item{min-height:clamp(92px,14dvh,127px)}
+}
+
+/* Tablet portrait. Keep the visual axis in the centre and put the dock within reach. */
+.portraitIcon,.portraitLabel{display:none}
+.phone .portraitControls{display:contents}
+.phone .portraitControls:after{display:none}
+@media(min-width:600px) and (orientation:portrait){
+  .phone{--bar:clamp(80px,8.5dvh,112px);--gutter:clamp(26px,5vw,74px);--reach:calc(754px + 2 * var(--gutter));
+    --dock:clamp(72px,6.8dvh,84px);--lift:clamp(16px,2.7dvh,40px);--cardGap:clamp(14px,1.7dvh,24px)}
+  .phone header{padding-inline:var(--gutter)}
+  .phone main:not(.setup){padding-bottom:calc(var(--dock) + var(--lift) + 6px)}
+  .phone nav{
+    inset:auto 0 calc(var(--lift) + var(--bottom));transform:none;margin-inline:auto;
+    width:min(71%,540px);height:var(--dock);flex-direction:row;touch-action:pan-y;
+    --fog:7px;box-shadow:0 9px 25px -8px #10386948,inset 0 1px 1px #fff9}
+  .phone:not(.dark) nav{--glass:#ecf7ff8a}
+  .phone.dark nav{--glass:#071f3c87}
+  .phone nav button{flex-direction:row;width:auto;gap:8px;touch-action:pan-y;font-size:15px}
+  .phone nav button svg{width:25px;height:25px}
+  .phone .toast{bottom:calc(var(--bottom) + var(--lift) + var(--dock) + 14px)}
+  .phone .home,.phone .home.welcome,.phone .scroll,.phone .scroll:has(.results){
+    width:100%;max-width:var(--reach);margin:0 auto;padding:12px var(--gutter) clamp(22px,3dvh,46px)}
+  .phone .home,.phone .home.welcome{gap:var(--cardGap);padding-top:0}
+  .phone main>.home .hero{gap:clamp(20px,3.1dvh,46px);padding-block:clamp(28px,4dvh,70px);min-height:0}
+  .phone .home .hero:before{inset:38% 0 -8%;background:radial-gradient(ellipse closest-side,#00204577,transparent)}
+  .phone .home .orb{width:clamp(152px,min(31vw,20dvh),284px);height:clamp(152px,min(31vw,20dvh),284px)}
+  .phone .home .state strong{font-size:clamp(27px,3.9vw,36px)}
+  .phone .home .noSub{font-size:17px}
+  .phone .home .timer{font-size:21px;margin-top:8px}
+  .phone .portraitIcon{display:block;color:var(--blue);flex:none}
+  .phone .home :is(.padForm,.mini,.portraitControls){--fog:7px;border-radius:34px}
+  .phone:not(.dark) .home :is(.padForm,.mini,.portraitControls){--glass:#f2fbff82}
+  .phone.dark .home :is(.padForm,.mini,.portraitControls){--glass:#091a3580}
+  .phone .welcome .startBox{display:none}
+  .phone .welcome .padForm{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+    padding:clamp(19px,2.3dvh,32px) clamp(22px,4vw,38px)}
+  .phone .padForm .setupTitle,.phone .padForm label,.phone .padForm .error,.phone .padForm .foot{grid-column:1/-1}
+  .phone .padForm .setupTitle{margin:0 0 8px}
+  .phone .padForm h1{font-size:25px;letter-spacing:0}
+  .phone .padForm [data-a=fill]{padding:0 16px;background:var(--milk);border:1px solid var(--edge);border-radius:32px}
+  .phone .padForm .formBox{display:contents}
+  .phone .padForm .formBox label{grid-template-columns:26px 88px minmax(0,1fr);gap:10px;font-size:16px;padding-block:clamp(7px,1.25dvh,18px)}
+  .phone .padForm .formBox input{height:44px;font-size:17px}
+  .phone .padForm .formBox label+label{border-block:1px solid var(--line)}
+  .phone .padForm .item{height:clamp(82px,8.6dvh,112px);margin:0;border:0;gap:12px}
+  .phone .padForm [data-a=sync]{padding-right:clamp(14px,3vw,32px);display:grid;
+    grid-template-columns:24px 1fr auto;grid-template-rows:1fr 1fr;gap:2px 12px;font-size:16px;font-weight:550}
+  .phone .padForm [data-a=sync] svg{grid-row:1/3}
+  .phone .padForm [data-a=sync] .grow{align-self:end}
+  .phone .padForm [data-a=sync] small{grid-column:2;align-self:start;margin:0}
+  .phone .padForm [data-a=sync] .toggle{grid-area:1/3/3/4}
+  .phone .padForm .tsRow{padding-left:clamp(14px,3vw,32px)}
+  .phone .padForm .tsRow:before{content:'';position:absolute;left:0;top:25%;height:50%;width:1px;background:var(--line)}
+  .phone .padForm .tsRow .tsMark{width:31px;height:31px;padding:2px}
+  .phone .padForm .primary{height:56px;font-size:17px}
+  .phone .padForm .note{font-size:13px;color:var(--sub)}
+  .phone .padForm .error{padding:8px 0 0}
+  /* Share the configuration and node selectors, leaving the graph its own row. */
+  .phone .home .portraitControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 23px 22px}
+  .phone .home .portraitControls:after{display:block}
+  .phone .portraitControls :is(.padProfile,.route){display:contents}
+  .phone .portraitControls :is(.padProfile,.route):after{display:none}
+  .phone .portraitControls .item{padding:0;gap:12px;height:clamp(82px,8.8dvh,112px)}
+  .phone .portraitControls .item:before{display:none}
+  .phone .portraitControls .padProfile .item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-rows:1fr 1fr;gap:3px 13px;padding-right:20px}
+  .phone .padProfile .item .iconbox{grid-row:1/3;height:40px;width:40px;border-radius:50%}
+  .phone .padProfile .item b{align-self:end;color:var(--sub);font-weight:400;font-size:14px}
+  .phone .padProfile .item span.sub{grid-column:2;align-self:start;max-width:100%;font-size:18px;font-weight:600;color:var(--fg)}
+  .phone .padProfile .item>svg{grid-area:1/3/3/4;max-width:none}
+  .phone .portraitControls .route .item{padding-left:20px}
+  .phone .portraitControls .route .item:before{display:block;content:'';position:absolute;left:0;top:25%;height:50%;width:1px;background:var(--line)}
+  .phone .route .item .grow{display:flex;flex-direction:column-reverse;gap:3px}
+  .phone .route .grow b{font-size:18px}
+  .phone .route .grow small{display:none}
+  .phone .route .grow .portraitLabel{display:block;font-size:14px;color:var(--sub)}
+  .phone .portraitControls .segment{grid-column:1/-1;border-radius:30px}
+  .phone .home .mini{height:auto;padding:24px 28px 20px}
+  .phone .home .mini .stat+.stat{padding-left:20px;border-left:1px solid var(--line)}
+  .phone .mini .stat-label{font-size:15px}
+  .phone .mini .value{font-size:clamp(28px,4vw,36px)}
+  .phone .mini .go{right:25px;top:25px}
+  .phone .home .mini .chart{height:clamp(68px,9.5dvh,150px);margin-top:14px}
+  .phone .scroll>*{max-width:none}
+  .phone .scroll .blank{max-width:480px;margin:clamp(24px,18dvh,250px) auto 0}
+  .phone .scroll .list{padding-inline:23px}
+  .phone .scroll .list .item{min-height:clamp(72px,6.8dvh,92px)}
+  .phone .scroll .search{height:56px;padding-inline:22px}
+  .phone .scroll .hgroup{padding:18px 12px 10px}
+  .phone .scroll .traffic{padding:28px}
+  .phone .scroll .traffic .chart{height:clamp(156px,21dvh,320px)}
+  .phone .traffic .value{font-size:35px}
+  .phone .scroll .segment{width:min(450px,100%);margin:0 auto 24px}
+  .phone .setupBody{max-width:706px;padding-inline:var(--gutter)}
+  .phone .setupBody .authBox{padding:28px}
+  .phone .setupBody .foot{margin-top:10px}
+  .phone .authBody .authHero{margin:clamp(26px,12dvh,194px) 0 42px}
+  .phone .authBody .tsLogo{width:116px;height:116px}
+  .phone .authBody .tsMark{width:74px;height:74px}
+}
+@media(min-width:600px) and (orientation:portrait) and (max-height:1024px){
+  .phone main>.home .hero{padding-block:26px;gap:20px}
+  .phone .home .orb{width:clamp(130px,17.5dvh,180px);height:clamp(130px,17.5dvh,180px)}
+  .phone .welcome .padForm{padding-block:17px}
+  .phone .padForm .formBox label{padding-block:6px}
+  .phone .padForm .item{height:80px}
+  .phone .home .mini{padding-block:17px}
+  .phone .home .mini .chart{height:64px}
+  .phone .authBody .authHero{margin:28px 0}
+}
+@media(min-width:600px) and (max-width:690px) and (orientation:portrait){
+  .phone nav{width:80%}
+  .phone .portraitControls .item{gap:8px}
+  .phone .portraitControls .route .delay svg{display:none}
+  .phone .padForm .tsRow{gap:7px}
+  .phone .padForm .tsRow .link{font-size:13px}
+}
+@media(min-width:600px) and (orientation:portrait) and (max-height:875px){
+  .phone main>.home .hero{flex-direction:row;gap:28px;padding-block:18px}
+  .phone .home .hero:before{inset:0 0 0 18%}
+  .phone .home .state{text-align:left}
+  .phone .home .state strong{justify-content:flex-start;font-size:25px}
+  .phone .home .orb{width:clamp(98px,15dvh,132px);height:clamp(98px,15dvh,132px)}
+  .phone .welcome .padForm{padding-block:14px}
+  .phone .padForm .setupTitle{margin-bottom:0}
+  .phone .padForm .item{height:72px;min-height:72px}
+  .phone .padForm .formBox input{height:38px}
+  .phone .padForm .primary{height:50px}
+  .phone .padForm .note{margin-top:8px}
+}
+
+.phone main.leaving{
+  position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left);
+  width:auto;height:auto;pointer-events:none;overflow:clip}
+.phone .switchingActivity>header,.phone .switchingActivity .scroll>.segment{visibility:hidden}
+.phone nav{z-index:2}
+@media(prefers-reduced-motion:no-preference){
+  .phone .mask .tray,.phone .paperUI .paperSheet{
+    animation-duration:.5s;animation-timing-function:cubic-bezier(.25,.12,.18,1)}
+  .phone .paperUI .paperSheet{animation-name:slide}
+}
+@media(min-width:840px) and (orientation:landscape) and (prefers-reduced-motion:no-preference){
+  .phone .paperUI .paperSheet{animation-name:wallIn}
+}
+@keyframes wallIn{from{transform:translateX(110%)}}
+</style></head>
 <body><div id="stage"><div id="phones"></div></div>
 <script>
 // Only wallpaper preferences and a local, resized copy of a chosen photo are retained.
@@ -463,7 +851,7 @@ function imageFor(p){
 let applied=savedPaper(),look={...applied},wall=imageFor(look),editor=null
 function projection(w,h){
   const custom=look.id===5
-  const x=custom?look.x:.5,y=custom?look.y:.5
+  const x=custom?look.x:.5,y=custom?look.y:look.id===0?Math.max(.33,.5-.21*(w/h-.46)):.5
   const ratio=Math.max(w/wall.naturalWidth,h/wall.naturalHeight)*(custom?look.zoom:1)
   const width=ratio*wall.naturalWidth,height=ratio*wall.naturalHeight
   return {width,height,left:(w-width)*x,top:(h-height)*y}
@@ -492,6 +880,7 @@ function refreshWalls(){
   }
 }
 function backgroundTools(v){
+  v.finishSlide?.()
   if(editor)return
   v.el.querySelector('.mask')?.remove()
   const root=document.createElement('section')
@@ -659,7 +1048,7 @@ function timer(){return !state.online||state.busy?'00:00:00':new Date(Date.now()
 
 function paint(el){
 if(!el||!el.offsetWidth||!el.isConnected||!wall.naturalWidth)return
-const r=200,d=r*2,c=el.getContext('2d'),phone=el.closest('.phone'),rect=x=>{let left=0,top=0,n=x;while(n&&n!==phone){left+=n.offsetLeft;top+=n.offsetTop;n=n.offsetParent}return {left,top,width:x.offsetWidth,height:x.offsetHeight}},b=rect(el),p=rect(phone.querySelector('.wall')),scale=d/b.width
+const r=200,d=r*2,c=el.getContext('2d'),phone=el.closest('.phone'),rect=x=>{let left=0,top=0,n=x;while(n&&n!==phone){left+=n.offsetLeft-n.scrollLeft;top+=n.offsetTop-n.scrollTop;n=n.offsetParent}return {left,top,width:x.offsetWidth,height:x.offsetHeight}},b=rect(el),p=rect(phone.querySelector('.wall')),scale=d/b.width
 let src=document.createElement('canvas');src.width=src.height=d*2
 let sc=src.getContext('2d'),view=projection(p.width,p.height);if(look.blur)sc.filter='blur('+(look.blur*scale)+'px)';sc.drawImage(wall,(p.left+view.left-b.left)*scale+r,(p.top+view.top-b.top)*scale+r,view.width*scale,view.height*scale)
 let pixels=sc.getImageData(0,0,d*2,d*2).data,out=c.createImageData(d,d)
@@ -691,7 +1080,7 @@ return svg+'</g></svg>'
 function stats(){return '<div class="stats">'+['下载','上传'].map((x,i)=>'<div class="stat"><div class="stat-label">'+icon(i?'up':'down',17,2.3,i?'up':'down')+x+'</div><div class="value"><span class="rate'+i+'">'+(state.online?(i?'328':'6.82'):'0')+'</span><span class="unit">'+(i?'KB/s':'MB/s')+'</span></div></div>').join('')+'</div>'}
 function home(v){if(!profiles.length)return welcome(v)
 let n=nodes[state.sel],direct=state.mode===2
-return '<div class="home"><div class="hero '+(state.busy?'busy':state.online?'':'off')+'"><button class="orb" data-a="power" aria-label="'+(state.online?'断开连接':'连接')+'">'+orb+'</button><div class="state"><strong>'+(state.busy?(state.online?'断开中':'连接中'):state.online?'已连接':'未连接')+'</strong><div class="timer">'+timer()+'</div></div></div><div class="glass route"><button class="item" data-a="tab1">'+(direct?'<span class="disk">'+icon('nodes')+'</span>':flag(n[1]))+'<span class="grow"><b>'+(direct?'直连':n[0])+'</b><small>'+(profiles[state.profile]||'未添加')+' · '+(direct?'不使用代理':state.sel===8?'自动选择':'手动选择')+'</small></span>'+(direct?'':delay(n[2]))+icon('next',17,2,'sub')+'</button>'+segment(modes,state.mode,'mode')+'</div><button class="glass mini" data-a="traffic">'+stats()+icon('next',17,2,'go')+chart(v.i)+'</button></div>'
+return '<div class="home"><div class="hero '+(state.busy?'busy':state.online?'':'off')+'"><button class="orb" data-a="power" aria-label="'+(state.online?'断开连接':'连接')+'">'+orb+'</button><div class="state"><strong>'+(state.busy?(state.online?'断开中':'连接中'):state.online?'已连接':'未连接')+'</strong><div class="timer">'+timer()+'</div></div></div><div class="homeDetails"><div class="glass portraitControls"><div class="glass padProfile tabletOnly">'+setting('profiles','配置文件','file',profiles[state.profile])+'</div><div class="glass route"><button class="item" data-a="tab1">'+(direct?'<span class="disk">'+icon('nodes')+'</span>':flag(n[1]))+'<span class="grow"><b>'+(direct?'直连':n[0])+'</b><span class=portraitLabel>当前节点</span><small>'+(profiles[state.profile]||'未添加')+' · '+(direct?'不使用代理':state.sel===8?'自动选择':'手动选择')+'</small></span>'+(direct?'':delay(n[2]))+icon('next',17,2,'sub')+'</button>'+segment(modes,state.mode,'mode')+'</div></div><button class="glass mini" data-a="traffic">'+stats()+icon('next',17,2,'go')+chart(v.i)+'</button></div></div>'
 }
 function nodeRow(n,i){return '<button data-a="node'+i+'" class="item '+(i===state.sel?'selected':'')+'">'+flag(n[1])+'<span class="grow"><b>'+n[0]+'</b><small>'+(i===8?'优先使用低延迟节点':n[3]+' · '+['VLESS','Trojan','Hysteria 2'][i%3])+'</small></span>'+delay(n[2])+icon('check',18,2.5,'tick')+'</button>'}
 function results(v){
@@ -713,7 +1102,7 @@ return '<div class="scroll">'+segment(['流量','连接','日志'],v.act,'act')+
 
 function iconOption(){return '<button class="item" data-a="iconshow"><span class="iconbox brandmark">'+logo+'</span><b class="grow">图标与快捷开关</b>'+icon('next',16,2,'sub')+'</button>'}
 function setting(a,label,glyph,value){return '<button class="item" data-a="'+a+'"><span class="iconbox">'+icon(glyph)+'</span><b class="grow">'+label+'</b>'+(typeof value==='boolean'?'<span class="toggle '+(value?'on':'')+'"></span>':'<span class="sub">'+(value||'')+'</span>'+icon('next',16,2,'sub'))+'</button>'}
-function settings(v){return '<div class="scroll"><section class="glass list">'+setting('profiles','配置文件','file',(profiles[state.profile]||'未添加'))+tsLine()+setting('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+setting('auto','开机自动启动','power',state.auto)+'</section><div class="hgroup">显示与工具</div><section class="glass list">'+setting('paper','背景图片','picture',names[look.id])+iconOption()+setting('theme','深色模式','moon',v.dark)+setting('tools','网络工具','tools')+setting('logs','运行日志','activity')+'</section><div class="hgroup">关于</div><section class="glass list">'+setting('about','KinRoute','grid','界面原型')+'</section></div>'}
+function settings(v){return '<div class="scroll preferences"><section class="glass list">'+setting('profiles','配置文件','file',(profiles[state.profile]||'未添加'))+tsLine()+setting('vpn','服务模式','shield',state.vpn?'VPN':'仅代理')+setting('auto','开机自动启动','power',state.auto)+'</section><div class="hgroup">显示与工具</div><section class="glass list">'+setting('paper','背景图片','picture',names[look.id])+iconOption()+setting('theme','深色模式','moon',v.dark)+setting('tools','网络工具','tools')+setting('logs','运行日志','activity')+'</section><div class="hgroup">关于</div><section class="glass list">'+setting('about','KinRoute','grid','界面原型')+'</section></div>'}
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const optics=new Map()
 const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -722,6 +1111,8 @@ document.body.prepend(defs)
 // Normals of a rounded rectangle drive the thin, curved glass lip.
 function opticalFilter(box){
   if(!box.offsetWidth||!window.chrome)return
+  box.style.removeProperty('backdrop-filter')
+  if(box.offsetWidth*box.offsetHeight>400000)return
   const s=getComputedStyle(box),w=box.offsetWidth,h=box.offsetHeight,r=Math.min(parseFloat(s.borderRadius),w/2,h/2)
   let key=[w,h,r].join('-'),id=optics.get(key)
   if(!id){
@@ -787,7 +1178,7 @@ function setWater(v,target,held){
     s.raf=0
     if(!s.svg.isConnected)return
     let dt=Math.min(.06,Math.max(0,(time-s.last)*.001));s.last=time
-    const omega=s.held?57:23-2*Math.min(2,Math.max(0,s.distance-1))
+    const omega=s.held?57:15-1.1*Math.min(2,Math.max(0,s.distance-1))
     // Critically damped position, with a shorter relaxation time for surface tension.
     const offset=s.x-s.target,acc=s.v+omega*offset,decay=Math.exp(-omega*dt)
     s.x=s.target+(offset+acc*dt)*decay
@@ -813,7 +1204,13 @@ function drawDrop(s){
   const shine=6*k
   s.paths[1].setAttribute('d','M '+(a-18+shine*.35)+' '+(-left+8)+' Q '+(a-11+shine)+' '+(-left+1)+' '+(a+7+shine)+' '+(-left+.95))
   s.paths[2].setAttribute('d','M '+(b-9+shine)+' '+(right-.7)+' Q '+(b+9)+' '+(right-.5)+' '+(b+17)+' '+(right-7))
-  s.svg.style.transform='translate3d('+(cx/4)+'%,50%,0)'
+  const vertical=rail.matches
+  const box=vertical?'0 0 60 400':'0 0 400 60'
+  if(s.svg.getAttribute('viewBox')!==box){
+    s.svg.setAttribute('viewBox',box)
+    for(const path of s.paths)vertical?path.setAttribute('transform','rotate(90)'):path.removeAttribute('transform')
+  }
+  s.svg.style.transform=vertical?'translate3d(50%,'+(cx/4)+'%,0)':'translate3d('+(cx/4)+'%,50%,0)'
   for(let i=0;i<s.items.length;i++){
     const proximity=Math.max(0,1-Math.abs(i-s.x))
     const strength=proximity*proximity*(3-2*proximity)
@@ -837,22 +1234,84 @@ function makeLenses(v,from,oldAct,oldMode){
   })
   v.drop=null
 }
+// Both sheets use the same timing and travel a full viewport together.
+// Keep the wallpaper, navigation lens and the active segment outside the slide.
+function slidePages(v,before,after,previous,top){
+  const el=v.el, current=el.querySelector('main')
+  const depth=after.depth-before.depth
+  const tabs=after.tab-before.tab
+  const segment=!depth&&!tabs&&!after.screen&&after.tab===2&&after.activity!==before.activity
+  const imported=before.empty&&!after.empty&&after.tab===0
+  const direction=Math.sign(depth||tabs||(segment?after.activity-before.activity:0)||(imported?1:0))
+  if(!direction||reduced.matches||!el.offsetWidth)return
+
+  const vertical=!segment&&rail.matches
+  const axis=vertical?'translateY':'translateX'
+  const distance=segment?current.querySelector('.scroll').clientWidth:0
+  const offset=step=>axis+'('+(segment?step*distance+'px':step*100+'%')+')'
+  const timing={duration:segment?510:depth?585:640,easing:'cubic-bezier(.31,.06,.21,1)',fill:'both'}
+  const animations=[]
+  previous.inert=true
+  previous.setAttribute('aria-hidden','true')
+  previous.classList.add('leaving')
+  el.append(previous)
+  if(top)contentArea(previous).scrollTop=top
+  // A departing chart must keep its own SVG gradient references.
+  previous.querySelectorAll('.chart linearGradient').forEach(g=>{
+    const id=g.id
+    g.id='leaving-'+id
+    previous.querySelectorAll('[fill="url(#'+id+')"]').forEach(p=>p.setAttribute('fill','url(#'+g.id+')'))
+  })
+  function move(page,start,end){
+    const parts=segment?page.querySelectorAll('.scroll > :not(.segment)'):[page]
+    for(const node of parts){
+      animations.push(node.animate([{transform:offset(start)},{transform:offset(end)}],timing))
+    }
+  }
+  if(segment)previous.classList.add('switchingActivity')
+  move(previous,0,-direction)
+  move(current,direction,0)
+  if(depth<0&&!after.screen){
+    play(el.querySelector('nav'),[{opacity:0},{opacity:1}],330,140,smooth)
+  }
+  // A second tap moves the lens immediately. Coalesce repeated taps so a
+  // half-visible page never snaps to its final position under the next one.
+  const clear=()=>{
+    if(v.finishSlide!==clear)return
+    v.finishSlide=null
+    v.retarget=null
+    previous.remove()
+    for(const animation of animations)animation.cancel()
+  }
+  v.finishSlide=clear
+  let queued
+  if(tabs&&!depth&&!after.screen){
+    v.retarget=index=>{
+      queued=index
+      setWater(v,index,false)
+      const remaining=timing.duration-animations[0].currentTime
+      const speed=Math.min(1.75,Math.max(1,remaining/180))
+      for(const a of animations)a.updatePlaybackRate(speed)
+    }
+  }
+  animations[0].onfinish=()=>{
+    if(v.finishSlide!==clear)return
+    clear()
+    if(queued!=null&&queued!==v.tab)go(v,queued)
+  }
+  animations[0].oncancel=clear
+}
 function motion(v){
-  const el=v.el,old=v.last||{},from=old.tab,first=from==null,enter=from!==v.tab
+  const el=v.el,old=v.last||{},from=old.tab,enter=from!==v.tab
   if(!el.offsetWidth){makeLenses(v,from,old.act,old.mode);return}
   makeLenses(v,from,old.act,old.mode)
   opticsFor(el)
-  if(enter){
-    const distance=first?0:Math.sign(v.tab-from)*13
-    play(el.querySelector('main'),[{opacity:.22,transform:'translate3d('+distance+'px,'+(first?7:0)+'px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],first?370:285,0,'cubic-bezier(.2,.68,.27,1)')
-  }else if(old.dark!==v.dark){
+  if(!enter&&old.dark!==v.dark){
     play(el.querySelector('.veil'),[{opacity:.18},{opacity:1}],500,0,smooth)
     play(el.querySelector('[data-a=theme]'),[{transform:'rotate(-85deg) scale(.52)'},{transform:'rotate(0) scale(1)'}],520)
-  }else if(old.act!==v.act){
-    el.querySelectorAll('.scroll>.glass,.hgroup').forEach((x,i)=>play(x,[{opacity:0,transform:'translateX('+Math.sign(v.act-old.act)*35+'px)'},{opacity:1,transform:'translateX(0)'}],440,i*45))
-  }else if(old.sel!==state.sel||old.mode!==state.mode){
+  }else if(!enter&&(old.sel!==state.sel||old.mode!==state.mode)){
     play(el.querySelector('.route .item,.selected'),[{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],380)
-  }else if(old.busy!==state.busy){
+  }else if(!enter&&old.busy!==state.busy){
     play(el.querySelector('.state'),[{opacity:.28,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],440)
     if(!state.busy)play(el.querySelector('.orb'),[{transform:'scale(.94,1.035)'},{transform:'scale(1)'}],430)
   }
@@ -872,18 +1331,23 @@ function bindMotion(v){
       const lens=bar.querySelector('.lens')
       if(!lens)return
       const rect=bar.getBoundingClientRect(),nav=bar.tagName==='NAV',items=[...bar.querySelectorAll('button')]
-      drag={lens,bar,items,nav,rect,org:e.clientX,id:e.pointerId};if(nav&&e.target.closest("button")?.classList.contains("activeTab"))setWater(v,v.tab,true)
+      const vertical=nav&&rail.matches
+      drag={lens,bar,items,nav,rect,vertical,org:vertical?e.clientY:e.clientX,id:e.pointerId};if(nav&&e.target.closest("button")?.classList.contains("activeTab"))setWater(v,v.tab,true)
     }
   })
   el.addEventListener('pointermove',e=>{
     if(!e.isPrimary)return
     if(drag&&drag.id===e.pointerId){
-      if(!drag.moved&&Math.abs(e.clientX-drag.org)<5)return
+      const axis=drag.vertical?e.clientY:e.clientX
+      if(!drag.moved&&Math.abs(axis-drag.org)<5)return
       if(!drag.moved){drag.bar.setPointerCapture(e.pointerId);drag.lens.getAnimations().forEach(a=>a.cancel())}
       drag.moved=true
       let {rect,items,lens}=drag
       const first=items[0].getBoundingClientRect(),last=items.at(-1).getBoundingClientRect()
-      drag.pos=clamp((e.clientX-first.left-first.width/2)*(items.length-1)/(last.left-first.left),0,items.length-1)
+      const begin=drag.vertical?first.top+first.height/2:first.left+first.width/2
+      const end=drag.vertical?last.top+last.height/2:last.left+last.width/2
+      if(begin===end)return
+      drag.pos=clamp((axis-begin)*(items.length-1)/(end-begin),0,items.length-1)
       if(drag.nav)setWater(v,drag.pos,true);else lens.style.transform='translateX('+100*drag.pos+'%) scale(1.035,1.02)'
       return
     }
@@ -936,7 +1400,7 @@ function tsLine(){
   return '<button class="item tsRow" data-a="authorize">'+tsMark+'<span class="grow"><b>Tailscale</b>'+authStatus()+'</span><span class="link">'+(auth==='out'?'去认证':auth==='ok'?'查看':'查看进度')+icon('next',16)+'</span></button>'
 }
 function welcome(v){
-  return '<div class="home welcome"><div class="hero"><button class="orb" data-a="add" aria-label="新增配置">'+orb.replace(icon('power',68,2,'power'),icon('plus',66,1.85,'power'))+'</button><div class="state"><strong>尚未添加配置</strong><div class="noSub">添加订阅后即可选择节点</div></div></div><section class="glass startBox"><div class="spread"><h2>配置文件</h2><button class="link" data-a="example">试用示例'+icon('next',14)+'</button></div><button class="primary" data-a="add">'+icon('plus',21,2.2)+'添加订阅</button><div class="rule"></div>'+tsLine()+'</section></div>'
+  return '<div class="home welcome"><div class="hero"><button class="orb" data-a="add" aria-label="新增配置">'+orb.replace(icon('power',68,2,'power'),icon('plus',66,1.85,'power'))+'</button><div class="state"><strong>尚未添加配置</strong><div class="noSub">添加订阅后即可选择节点</div></div></div><div class="homeDetails"><section class="glass startBox"><div class="spread"><h2>配置文件</h2><button class="link" data-a="example">试用示例'+icon('next',14)+'</button></div><button class="primary" data-a="add">'+icon('plus',21,2.2)+'添加订阅</button><div class="rule"></div>'+tsLine()+'</section>'+subscriptionForm(true)+'</div></div>'
 }
 function vacant(t){
   return '<div class="scroll"><div class="glass blank"><span class="disk">'+icon(t===1?'nodes':'activity',30)+'</span><h2>'+(t===1?'暂无节点':'暂无网络活动')+'</h2><p>'+(t===1?'添加订阅后，可以在这里选择节点。':'请先添加配置并启动连接。')+'</p><button class="primary" data-a="add">'+icon('plus')+'添加订阅</button></div></div>'
@@ -944,24 +1408,27 @@ function vacant(t){
 function setup(v){
   const add=v.screen==='add'
   let upper='<header>'+btn('return','back','返回')+'<h2>'+(add?'新增配置':'Tailscale')+'</h2>'+btn('theme',v.dark?'sun':'moon','切换外观')+'</header>'
-  const form='<div class="setupBody"><div class="spread setupTitle"><h1>添加订阅</h1><button class="link" data-a="fill">填入示例</button></div>'+
-    '<section class="glass formBox"><label>配置名称<input data-input="name" maxlength="40" type="text" placeholder="选填，例如日常订阅" autocomplete="off" value="'+esc(draft.name)+'"></label>'+
-    '<label>订阅地址<input data-input="url" inputmode="url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" value="'+esc(draft.url)+'"></label>'+
-    '<div class="error" role="alert"></div><button class="item" data-a="sync" role="switch" aria-checked="'+draft.auto+'"><span class="grow">自动更新</span><small>'+(draft.auto?'每 24 小时':'手动')+'</small><span class="toggle '+(draft.auto?'on':'')+'"></span></button></section>'+
-    '<div class="hgroup">设备认证 · 可选</div><section class="glass formBox">'+tsLine()+'</section>'+
-    '<p class="help">普通订阅可直接保存。使用 Tailscale 时，可在这里登录并认证设备。</p>'+
-    '<div class="foot"><button class="primary" data-a="save">保存配置</button><p class="note">原型仅模拟导入，地址不会上传或写入本地存储。</p></div></div>'
-  return '<main class="setup">'+upper+(add?form:authPage())+'</main>'
+  return '<main class="setup">'+upper+(add?subscriptionForm(false):authPage())+'</main>'
+}
+function subscriptionForm(inline){
+  const start=inline?'<section class="glass padForm tabletOnly">':'<div class="setupBody">'
+  const heading='<div class="spread setupTitle"><h1>添加订阅</h1><button class="link" data-a="fill">填入示例</button></div>'
+  const glyph=name=>inline?icon(name,23,1.8,'portraitIcon'):''
+  const fields='<section class="'+(inline?'':'glass ')+'formBox"><label>'+glyph('file')+'配置名称<input data-input="name" maxlength="40" type="text" placeholder="选填，例如日常订阅" autocomplete="off" value="'+esc(draft.name)+'"></label>'+
+    '<label>'+glyph('nodes')+'订阅地址<input data-input="url" inputmode="url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" value="'+esc(draft.url)+'"></label>'+
+    '<div class="error" role="alert"></div><button class="item" data-a="sync" role="switch" aria-checked="'+draft.auto+'">'+glyph('refresh')+'<span class="grow">自动更新</span><small>'+(draft.auto?'每 24 小时':'手动')+'</small><span class="toggle '+(draft.auto?'on':'')+'"></span></button></section>'
+  const authPart=inline?tsLine():'<div class="hgroup">设备认证 · 可选</div><section class="glass formBox">'+tsLine()+'</section><p class="help">普通订阅可直接保存。使用 Tailscale 时，可在这里登录并认证设备。</p>'
+  return start+heading+fields+authPart+'<div class="foot"><button class="primary" data-a="save">保存配置</button><p class="note">原型仅模拟导入，地址不会上传或写入本地存储。</p></div>'+(inline?'</section>':'</div>')
 }
 function authPage(){
   let waiting=auth==='wait',demo=auth==='demo',done=auth==='ok'
-  let body='<div class="setupBody authBody"><div class="authHero"><div class="glass tsLogo">'+tsMark+'</div><h1>设备认证</h1>'+authStatus()+'</div>'
-  if(done)return body+'<div class="glass authBox"><h2>已完成模拟认证</h2><p>这是演示状态，没有登录真实账号或将设备加入网络。</p><button class="primary" data-a="return">返回配置</button></div><button class="simple" data-a="cancelAuth">重置演示状态</button></div>'
+  let body='<div class="setupBody authBody"><div class="authHero"><div class="glass tsLogo">'+tsMark+'</div><h1>设备认证</h1>'+authStatus()+'</div><div class="authDetails">'
+  if(done)return body+'<div class="glass authBox"><h2>已完成模拟认证</h2><p>这是演示状态，没有登录真实账号或将设备加入网络。</p><button class="primary" data-a="return">返回配置</button></div><button class="simple" data-a="cancelAuth">重置演示状态</button></div></div>'
   body+='<section class="glass authBox"><h2>'+(waiting?'等待浏览器认证':demo?'正在模拟设备授权':'登录 Tailscale')+'</h2><p>'+(waiting?'请在浏览器中完成登录。此原型无法读取设备状态，返回后不会自动标记为已认证。':demo?'仅展示授权成功后的界面，不会访问账号。':'可直接打开官网登录。要授权具体设备，请先填入该设备生成的认证链接。')+'</p>'
   if(!demo)body+='<label>设备认证链接 <span>选填</span><input data-input="device" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(draft.device)+'" placeholder="https://login.tailscale.com/a/…"></label><div class="error" role="alert"></div>'+
     '<button class="primary" data-a="externalAuth">'+(waiting?'重新打开认证页':draft.device.trim()?'跳转设备认证':'前往官网登录')+icon('external',19)+'</button>'
   body+='</section><div class="foot">'+(demo?'':'<button class="simple" data-a="simulate">'+(waiting?'模拟认证完成':'演示认证流程')+'</button>')+
-    (waiting||demo?'<button class="simple" data-a="cancelAuth">取消等待</button>':'')+'</div></div>'
+    (waiting||demo?'<button class="simple" data-a="cancelAuth">取消等待</button>':'')+'</div></div></div>'
   return body
 }
 function syncDraft(key,value){
@@ -996,20 +1463,31 @@ function launchAuth(v){
   auth='wait';update()
 }
 function beginSetup(v,page){
-  v.stack.push(v.screen);v.screen=page;render(v)
+  v.stack.push({screen:v.screen,top:contentArea(v.el).scrollTop});v.screen=page;render(v)
 }
 function onboarding(v,a){
   switch(a){
-  case 'add':beginSetup(v,'add');break
+  case 'add':{
+    const input=v.el.querySelector('.padForm [data-input=url]')
+    if(input?.offsetWidth&&!v.el.querySelector('.mask'))input.focus()
+    else beginSetup(v,'add')
+    break
+  }
   case 'authorize':beginSetup(v,'auth');break
-  case 'return':v.screen=v.stack.pop()||'';render(v);break
+  case 'return':{
+    const previous=v.stack.pop()
+    v.screen=previous?.screen||'';render(v)
+    contentArea(v.el).scrollTop=previous?.top||0
+    break
+  }
   case 'example':beginSetup(v,'add')
   case 'fill':
     syncDraft('name','日常订阅');syncDraft('url',sample)
-    play(v.el.querySelector('.formBox'),[{transform:'scale(.97)'},{transform:'scale(1)'}],380);break
+    const box=v.el.querySelector('.formBox')
+    play(box.offsetWidth?box:box.closest('.padForm'),[{transform:'scale(.97)'},{transform:'scale(1)'}],380);break
   case 'sync':
     draft.auto=!draft.auto
-    for(const view of views)if(view.screen==='add'){
+    for(const view of views)if(view.el.querySelector('[data-a=sync]')){
       let b=view.el.querySelector('[data-a=sync]')
       b.setAttribute('aria-checked',draft.auto);b.querySelector('.toggle').classList.toggle('on',draft.auto)
       b.querySelector('small').textContent=draft.auto?'每 24 小时':'手动'
@@ -1025,9 +1503,8 @@ function onboarding(v,a){
     saved[i]={name,url:u.href,auto:draft.auto};profiles[i]=esc(name)
     state.profile=i;state.online=false;state.sel=0;state.mode=0
     draft.name='';draft.url='';draft.auto=true
-    for(let w of views){w.screen='';w.stack=[];w.tab=w===v?0:w.i;w.q='';w.act=0}
-    if(v.i!==0)views[0].tab=v.i
-    update();toast(v,'已保存 · 节点为模拟数据');break
+    v.screen='';v.stack=[];v.tab=0;v.q='';v.act=0
+    render(v);toast(v,'已保存 · 节点为模拟数据');break
   }
   case 'externalAuth':launchAuth(v);break
   case 'simulate':
@@ -1041,24 +1518,35 @@ function onboarding(v,a){
 
 
 const views=[]
+const rail=matchMedia('(min-width:600px) and (orientation:landscape)')
+reduced.addEventListener('change',()=>{if(reduced.matches)for(const v of views)v.finishSlide?.()})
+function contentArea(el){
+  if(!el.matches('main'))el=el.querySelector('main')
+  if(!el)return null
+  const pane=el.querySelector('.homeDetails,.authDetails')
+  return pane?.clientHeight ? pane : el.querySelector('.home,.scroll,.setupBody')
+}
 function render(v,keep=false){
-if(editor?.v===v){editor.rerender=true;return}
-let el=v.el,pos=keep?el.querySelector('.scroll')?.scrollTop||0:0
+  if(editor?.v===v){editor.rerender=true;return}
+  v.finishSlide?.()
+  const previous=v.el.querySelector('main')
+  const before=v.page
+  const after={tab:v.tab,screen:v.screen,depth:v.stack.length,activity:v.act,empty:!profiles.length}
+  const top=contentArea(v.el)?.scrollTop||0
+  drawPage(v,keep?top:0)
+  v.page=after
+  if(previous&&before)slidePages(v,before,after,previous,top)
+}
+function drawPage(v,pos){
+const el=v.el
 el.className='phone '+(v.dark?'dark ':'')+(v.tab||v.screen?'subpage':'')
 if(v.screen){
-  let before=v.el.querySelector('.setupBody')?.scrollTop||0
   el.innerHTML='<div class="wall"></div><div class="veil"></div>'+sys+setup(v)+'<div class="gesture"></div>'
   stylePaper(el)
-  const sc=el.querySelector('.setupBody')
-  if(keep)sc.scrollTop=before
+  if(pos)contentArea(el).scrollTop=pos
   opticsFor(el)
-  if(v.opened!==v.screen && el.offsetWidth){
-    play(el.querySelector('header'),[{transform:'translateX(18px)',opacity:.25},{transform:'translateX(0)',opacity:1}],390)
-    sc.querySelectorAll('.authHero,.setupTitle,.formBox,.authBox,.foot').forEach((item,i)=>play(item,[{transform:'translateY(24px)',opacity:0},{transform:'translateY(0)',opacity:1}],480,40*i))
-  }
-  v.opened=v.screen;v.last=null;return
+  v.last=null;return
 }
-v.opened=''
 let title=v.tab?'<h1>'+['','节点','网络活动','设置'][v.tab]+'</h1>':'<div class="brand"><button data-a="iconshow" title="图标与快捷开关" aria-label="查看 KinRoute 图标与快捷开关">'+logo+'KinRoute</button></div>'
 let actions=(v.tab===0?btn('paper','picture','更换背景'):'')+btn('theme',v.dark?'sun':'moon',v.dark?'浅色模式':'深色模式')+(v.tab===1&&profiles.length?btn('test','speed','全部测速'):btn('more','more','更多'))
 let body=[home,servers,activity,settings][v.tab](v)
@@ -1078,7 +1566,7 @@ el.innerHTML='<div class="wall"></div><div class="veil"></div>'+sys+'<main><head
 stylePaper(el);
 }
 if(v.tab===1&&profiles.length)el.querySelector('input').value=v.q
-if(pos)el.querySelector('.scroll').scrollTop=pos
+if(pos)contentArea(el).scrollTop=pos
 if(v.tab===0)paint(el.querySelector('canvas'))
 motion(v)
 }
@@ -1100,10 +1588,10 @@ if(a==='demoTile'){
 if(a==='paper'){backgroundTools(v);return}
 if(onboarding(v,a))return
 let i=Number(a.slice(-1))
-if(a.startsWith('tab')){if(i===v.tab){setWater(v,i,false);if(i===2&&v.act!==0){v.act=0;render(v)}return}go(v,i);return}
+if(a.startsWith('tab')){if(v.retarget){v.retarget(i);return}if(i===v.tab){setWater(v,i,false);if(i===2&&v.act!==0){v.act=0;render(v)}return}go(v,i);return}
 if(a.startsWith('mode')){state.mode=i;update();return}
 if(a.startsWith('act')){v.act=i;render(v);return}
-if(a.startsWith('node')){state.sel=i;if(state.mode===2)state.mode=0;v.q='';update();if(innerWidth<=740||v.i===0)go(v,0);toast(v,'已选择 '+nodes[i][0]);return}
+if(a.startsWith('node')){state.sel=i;if(state.mode===2)state.mode=0;v.q='';go(v,0);toast(v,'已选择 '+nodes[i][0]);return}
 if(a.startsWith('app')){let [app,host,amount]=apps[i];sheet(v,app,[['目标地址',host+':443'],['传输协议','TCP'],['出站',state.mode===2?'直连':nodes[state.sel][0]],['累计流量',amount]].map(([x,y])=>'<div class="item"><span class="grow sub">'+x+'</span>'+y+'</div>').join(''));return}
 if(a.startsWith('pick')){state.profile=Number(a.slice(4));update();toast(v,'配置已切换');return}
 if(a.startsWith('span')){v.range=i;render(v);return}
@@ -1128,23 +1616,44 @@ case 'tools':sheet(v,'网络工具',setting('test','节点测速','speed')+setti
 case 'vpn':sheet(v,'服务模式',choose(['VPN','仅代理'],'service',state.vpn?0:1));break
 case 'auto':state.auto=!state.auto;render(v,true);break
 case 'range':sheet(v,'时间范围',choose(['1 分钟','5 分钟','1 小时'],'span',v.range));break
-case 'about':sheet(v,'KinRoute · 液态玻璃','<p>Android 客户端交互原型，参考澎湃 OS 的视觉风格。所有数据、测速与连接状态均为模拟。操作仅在本次预览中生效。</p><p>桌面端三个屏幕共享连接状态，可单独切换深浅色。手机端通过底部导航切换页面。</p>');break
+case 'about':sheet(v,'KinRoute · 液态玻璃','<p>Android 客户端交互原型，参考澎湃 OS 的视觉风格。所有数据、测速与连接状态均为模拟。操作仅在本次预览中生效。</p><p>调整窗口大小可体验手机、平板及分屏布局。横屏首页可直接添加订阅。</p>');break
 }
 }
-for(let i=0;i<3;i++){
+{
 let f=document.createElement('div');f.className='frame';let el=document.createElement('section');f.append(el);document.querySelector('#phones').append(f)
-let v={el,i,tab:0,screen:['','add','auth'][i],stack:i===2?['','add']:i===1?['']:[],dark:i===2,q:'',sorted:false,act:0,range:0};views.push(v)
+let v={el,i:0,tab:0,screen:'',stack:[],dark:false,q:'',sorted:false,act:0,range:0};views.push(v)
 bindMotion(v)
+let paintFrame
+el.addEventListener('scroll',e=>{
+  if(!e.target.matches('.home')||paintFrame)return
+  paintFrame=requestAnimationFrame(()=>{
+    paintFrame=0
+    const canvas=el.querySelector('.orb canvas')
+    if(canvas&&canvas.getBoundingClientRect().bottom>0)paint(canvas)
+  })
+},true)
 el.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)handle(v,b.dataset.a);else if(e.target.classList.contains('mask'))e.target.remove()})
 el.addEventListener('input',e=>{if(e.target.dataset.input){syncDraft(e.target.dataset.input,e.target.value);return}v.q=e.target.value;el.querySelector('.results').innerHTML=results(v);opticsFor(el)})
 render(v)
 }
+let pendingFrame
 function layout(){
-let fit=Math.min((innerWidth-60)/1364,(innerHeight-64)/896)
-document.querySelector('#phones').style.transform='scale('+fit+')'
-refreshWalls();views.forEach(v=>{if(!v.screen&&!v.last&&v.el.offsetWidth){v.el.querySelectorAll('.lens').forEach(x=>x.remove());motion(v)}else opticsFor(v.el)})
+  refreshWalls()
+  for(const v of views){
+    if(v.water?.svg.isConnected)drawDrop(v.water)
+    opticsFor(v.el)
+  }
 }
-window.addEventListener('resize',layout);layout();wall.decode().then(()=>layout()).catch(()=>{applied=look=defaults();wall=builtIns[0];wall.decode().then(layout)})
+function resizeLayout(){
+  for(const v of views){
+    const target=v.retarget&&!v.water.held?Math.round(v.water.target):v.tab
+    v.finishSlide?.()
+    if(target!==v.tab){go(v,target);v.finishSlide?.()}
+  }
+  cancelAnimationFrame(pendingFrame)
+  pendingFrame=requestAnimationFrame(layout)
+}
+window.addEventListener('resize',resizeLayout);layout();wall.decode().then(()=>layout()).catch(()=>{applied=look=defaults();wall=builtIns[0];wall.decode().then(layout)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editor){editor.close(false);return}if(e.key==='Escape')document.querySelectorAll('.mask').forEach(m=>m.remove())})
 const opened=Date.now();setInterval(()=>{
 document.querySelectorAll('.timer').forEach(t=>t.textContent=timer())
