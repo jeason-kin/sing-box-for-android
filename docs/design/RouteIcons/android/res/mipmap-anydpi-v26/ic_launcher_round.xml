@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_kinroute_back"/>
+    <foreground android:drawable="@drawable/ic_kinroute_front"/>
+    <monochrome android:drawable="@drawable/ic_kinroute_mono"/>
+</adaptive-icon>
