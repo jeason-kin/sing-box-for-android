@@ -28,7 +28,14 @@ class TailscalePingViewModel : BaseViewModel<TailscalePingState, Nothing>() {
 
     override fun createInitialState() = TailscalePingState()
 
-    fun startPing(endpointTag: String, peerIP: String) {
+    private var generation = 0L
+
+    fun startPing(
+        endpointTag: String,
+        peerIP: String,
+    ) {
+        if (currentState.isRunning) return
+        val run = ++generation
         updateState {
             copy(
                 isRunning = true,
@@ -40,8 +47,9 @@ class TailscalePingViewModel : BaseViewModel<TailscalePingState, Nothing>() {
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                pingSession =
-                    CommandTarget.standaloneClient()
+                val session =
+                    CommandTarget
+                        .standaloneClient()
                         .startTailscalePing(
                             endpointTag,
                             peerIP,
@@ -49,7 +57,7 @@ class TailscalePingViewModel : BaseViewModel<TailscalePingState, Nothing>() {
                                 override fun onPingResult(result: TailscalePingResult?) {
                                     result ?: return
                                     viewModelScope.launch {
-                                        if (!currentState.isRunning) return@launch
+                                        if (generation != run || !currentState.isRunning) return@launch
                                         if (result.error.isNotEmpty()) {
                                             updateState { copy(error = result.error) }
                                             return@launch
@@ -76,17 +84,24 @@ class TailscalePingViewModel : BaseViewModel<TailscalePingState, Nothing>() {
 
                                 override fun onError(message: String?) {
                                     viewModelScope.launch {
-                                        if (!currentState.isRunning) return@launch
-                                        updateState { copy(isRunning = false) }
+                                        if (generation != run || !currentState.isRunning) return@launch
+                                        updateState { copy(isRunning = false, error = message ?: "检测失败") }
                                         pingSession = null
                                     }
                                 }
                             },
                         )
+                withContext(Dispatchers.Main + kotlinx.coroutines.NonCancellable) {
+                    if (run == generation && currentState.isRunning) {
+                        pingSession = session
+                    } else {
+                        runCatching { session.close() }
+                    }
+                }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    if (!currentState.isRunning) return@withContext
-                    updateState { copy(isRunning = false) }
+                    if (generation != run || !currentState.isRunning) return@withContext
+                    updateState { copy(isRunning = false, error = e.message ?: "检测失败") }
                     pingSession = null
                 }
             }
@@ -94,6 +109,7 @@ class TailscalePingViewModel : BaseViewModel<TailscalePingState, Nothing>() {
     }
 
     fun stopPing() {
+        generation++
         try {
             pingSession?.close()
         } catch (_: Exception) {

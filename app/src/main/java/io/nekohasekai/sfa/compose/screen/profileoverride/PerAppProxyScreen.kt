@@ -11,7 +11,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +57,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +79,7 @@ import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.base.UiEvent
 import io.nekohasekai.sfa.compose.base.rememberApplyServiceChangeNotifier
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.shared.AppSelectionCard
 import io.nekohasekai.sfa.compose.shared.PackageCache
 import io.nekohasekai.sfa.compose.shared.SortMode
@@ -103,13 +102,23 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipFile
 
-private data class LoadResult(val proxyMode: Int, val packages: List<PackageCache>, val selectedUids: Set<Int>)
+private data class LoadResult(
+    val proxyMode: Int,
+    val packages: List<PackageCache>,
+    val selectedUids: Set<Int>,
+)
 
-private data class ScanProgress(val current: Int, val max: Int)
+private data class ScanProgress(
+    val current: Int,
+    val max: Int,
+)
 
 private sealed class ScanResult {
     data object Empty : ScanResult()
-    data class Found(val apps: Map<String, PackageCache>) : ScanResult()
+
+    data class Found(
+        val apps: Map<String, PackageCache>,
+    ) : ScanResult()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,9 +151,11 @@ fun PerAppProxyScreen(
     var scanProgress by remember { mutableStateOf<ScanProgress?>(null) }
     var scanResult by remember { mutableStateOf<ScanResult?>(null) }
 
-    fun buildPackageList(newUids: Set<Int>): Set<String> = newUids.mapNotNull { uid ->
-        packages.find { it.uid == uid }?.packageName
-    }.toSet()
+    fun buildPackageList(newUids: Set<Int>): Set<String> =
+        newUids
+            .mapNotNull { uid ->
+                packages.find { it.uid == uid }?.packageName
+            }.toSet()
 
     fun updateCurrentPackages(filterQuery: String) {
         currentPackages =
@@ -188,7 +199,10 @@ fun PerAppProxyScreen(
         saveSelectedApplications(newUids)
     }
 
-    fun toggleSelection(packageCache: PackageCache, selected: Boolean) {
+    fun toggleSelection(
+        packageCache: PackageCache,
+        selected: Boolean,
+    ) {
         val newSelected =
             if (selected) {
                 selectedUids + packageCache.uid
@@ -211,19 +225,20 @@ fun PerAppProxyScreen(
                 withContext(Dispatchers.Default) {
                     mutableMapOf<String, PackageCache>().also { found ->
                         val progressInt = AtomicInteger()
-                        scanPackages.map { packageCache ->
-                            async {
-                                if (PerAppProxyScanner.scanChinaPackage(packageCache.info)) {
-                                    synchronized(found) {
-                                        found[packageCache.packageName] = packageCache
+                        scanPackages
+                            .map { packageCache ->
+                                async {
+                                    if (PerAppProxyScanner.scanChinaPackage(packageCache.info)) {
+                                        synchronized(found) {
+                                            found[packageCache.packageName] = packageCache
+                                        }
+                                    }
+                                    val nextValue = progressInt.incrementAndGet()
+                                    withContext(Dispatchers.Main) {
+                                        scanProgress = ScanProgress(nextValue, scanPackages.size)
                                     }
                                 }
-                                val nextValue = progressInt.incrementAndGet()
-                                withContext(Dispatchers.Main) {
-                                    scanProgress = ScanProgress(nextValue, scanPackages.size)
-                                }
-                            }
-                        }.awaitAll()
+                            }.awaitAll()
                     }
                 }
             Log.d(
@@ -255,18 +270,20 @@ fun PerAppProxyScreen(
                             Settings.PER_APP_PROXY_EXCLUDE
                         }
                     val installedPackages =
-                        PackageQueryManager.getInstalledPackages(packageManagerFlags)
+                        PackageQueryManager
+                            .getInstalledPackages(packageManagerFlags)
                             .filter { it.packageName != context.packageName }
                     val packageCaches = loadPackageCaches(context.packageManager, installedPackages)
                     val selectedPackageNames = Settings.perAppProxyList.toMutableSet()
                     val selectedUidSet =
-                        packageCaches.mapNotNull { packageCache ->
-                            if (selectedPackageNames.contains(packageCache.packageName)) {
-                                packageCache.uid
-                            } else {
-                                null
-                            }
-                        }.toSet()
+                        packageCaches
+                            .mapNotNull { packageCache ->
+                                if (selectedPackageNames.contains(packageCache.packageName)) {
+                                    packageCache.uid
+                                } else {
+                                    null
+                                }
+                            }.toSet()
                     LoadResult(mode, packageCaches, selectedUidSet)
                 } catch (_: PrivilegedAccessRequiredException) {
                     loadError = context.getString(R.string.privileged_access_required)
@@ -277,11 +294,12 @@ fun PerAppProxyScreen(
                 }
             }
         if (loadResult == null) {
-            Toast.makeText(
-                context,
-                loadError,
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast
+                .makeText(
+                    context,
+                    loadError,
+                    Toast.LENGTH_LONG,
+                ).show()
             onBack()
             return@LaunchedEffect
         }
@@ -293,7 +311,7 @@ fun PerAppProxyScreen(
     }
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = { Text(stringResource(R.string.per_app_proxy)) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
@@ -364,29 +382,34 @@ fun PerAppProxyScreen(
                     },
                     onImport = {
                         val packageNames =
-                            clipboardText?.split("\n")?.distinct()
+                            clipboardText
+                                ?.split("\n")
+                                ?.distinct()
                                 ?.takeIf { it.isNotEmpty() && it[0].isNotEmpty() }
                         if (packageNames.isNullOrEmpty()) {
-                            Toast.makeText(
-                                context,
-                                R.string.toast_clipboard_empty,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    R.string.toast_clipboard_empty,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         } else {
                             val newSelected =
-                                packages.mapNotNull { packageCache ->
-                                    if (packageNames.contains(packageCache.packageName)) {
-                                        packageCache.uid
-                                    } else {
-                                        null
-                                    }
-                                }.toSet()
+                                packages
+                                    .mapNotNull { packageCache ->
+                                        if (packageNames.contains(packageCache.packageName)) {
+                                            packageCache.uid
+                                        } else {
+                                            null
+                                        }
+                                    }.toSet()
                             postSaveSelectedApplications(newSelected)
-                            Toast.makeText(
-                                context,
-                                R.string.toast_imported_from_clipboard,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    R.string.toast_imported_from_clipboard,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         }
                     },
                     onExport = {
@@ -399,20 +422,21 @@ fun PerAppProxyScreen(
                                 }
                             }
                         clipboardText = packageList.joinToString("\n")
-                        Toast.makeText(
-                            context,
-                            R.string.toast_copied_to_clipboard,
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        Toast
+                            .makeText(
+                                context,
+                                R.string.toast_copied_to_clipboard,
+                                Toast.LENGTH_SHORT,
+                            ).show()
                     },
                     onScanChinaApps = { startScan() },
                 )
             },
             colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
         )
     }
 
@@ -420,10 +444,10 @@ fun PerAppProxyScreen(
     val iconCache = rememberAppIconCache()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(scaffoldPadding),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(scaffoldPadding),
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -431,11 +455,11 @@ fun PerAppProxyScreen(
         ) {
             Text(
                 text =
-                if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
-                    stringResource(R.string.per_app_proxy_mode_include_description)
-                } else {
-                    stringResource(R.string.per_app_proxy_mode_exclude_description)
-                },
+                    if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
+                        stringResource(R.string.per_app_proxy_mode_include_description)
+                    } else {
+                        stringResource(R.string.per_app_proxy_mode_exclude_description)
+                    },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -461,10 +485,10 @@ fun PerAppProxyScreen(
                     updateCurrentPackages(it)
                 },
                 modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .focusRequester(focusRequester),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .focusRequester(focusRequester),
                 placeholder = { Text(stringResource(R.string.search)) },
                 leadingIcon = {
                     Icon(
@@ -494,10 +518,10 @@ fun PerAppProxyScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding =
-                androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 12.dp,
-                ),
+                    androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = 16.dp,
+                        vertical = 12.dp,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(currentPackages, key = { it.packageName }) { packageCache ->
@@ -615,10 +639,10 @@ fun PerAppProxyScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Box(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 360.dp)
-                                .verticalScroll(rememberScrollState()),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 360.dp)
+                                    .verticalScroll(rememberScrollState()),
                         ) {
                             Text(
                                 text = dialogContent,
@@ -665,7 +689,9 @@ fun PerAppProxyScreen(
             }
         }
 
-        null -> Unit
+        null -> {
+            Unit
+        }
     }
 }
 
@@ -728,11 +754,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showModeMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showModeMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -748,18 +774,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (proxyMode == Settings.PER_APP_PROXY_INCLUDE) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -774,18 +800,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (proxyMode == Settings.PER_APP_PROXY_EXCLUDE) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (proxyMode == Settings.PER_APP_PROXY_EXCLUDE) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (proxyMode == Settings.PER_APP_PROXY_EXCLUDE) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (proxyMode == Settings.PER_APP_PROXY_EXCLUDE) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -805,11 +831,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showSortMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showSortMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -825,18 +851,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortMode == SortMode.NAME) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortMode == SortMode.NAME) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortMode == SortMode.NAME) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortMode == SortMode.NAME) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -851,18 +877,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortMode == SortMode.PACKAGE_NAME) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortMode == SortMode.PACKAGE_NAME) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortMode == SortMode.PACKAGE_NAME) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortMode == SortMode.PACKAGE_NAME) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -877,18 +903,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortMode == SortMode.UID) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortMode == SortMode.UID) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortMode == SortMode.UID) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortMode == SortMode.UID) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -903,18 +929,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortMode == SortMode.INSTALL_TIME) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortMode == SortMode.INSTALL_TIME) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortMode == SortMode.INSTALL_TIME) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortMode == SortMode.INSTALL_TIME) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -929,18 +955,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortMode == SortMode.UPDATE_TIME) {
-                                Icons.Default.RadioButtonChecked
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortMode == SortMode.UPDATE_TIME) {
+                                    Icons.Default.RadioButtonChecked
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortMode == SortMode.UPDATE_TIME) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortMode == SortMode.UPDATE_TIME) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -955,18 +981,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (sortReverse) {
-                                Icons.Default.Check
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (sortReverse) {
+                                    Icons.Default.Check
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (sortReverse) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (sortReverse) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -986,11 +1012,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showFilterMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showFilterMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -1006,18 +1032,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (hideSystemApps) {
-                                Icons.Default.Check
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (hideSystemApps) {
+                                    Icons.Default.Check
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (hideSystemApps) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (hideSystemApps) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -1032,18 +1058,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (hideOfflineApps) {
-                                Icons.Default.Check
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (hideOfflineApps) {
+                                    Icons.Default.Check
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (hideOfflineApps) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (hideOfflineApps) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -1058,18 +1084,18 @@ private fun PerAppProxyMenus(
                     leadingIcon = {
                         Icon(
                             imageVector =
-                            if (hideDisabledApps) {
-                                Icons.Default.Check
-                            } else {
-                                Icons.Default.RadioButtonUnchecked
-                            },
+                                if (hideDisabledApps) {
+                                    Icons.Default.Check
+                                } else {
+                                    Icons.Default.RadioButtonUnchecked
+                                },
                             contentDescription = null,
                             tint =
-                            if (hideDisabledApps) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                                if (hideDisabledApps) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             modifier = Modifier.padding(start = 24.dp),
                         )
                     },
@@ -1089,11 +1115,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showSelectMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showSelectMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -1146,11 +1172,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showBackupMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showBackupMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -1203,11 +1229,11 @@ private fun PerAppProxyMenus(
                 trailingIcon = {
                     Icon(
                         imageVector =
-                        if (showScanMenu) {
-                            Icons.Default.ExpandLess
-                        } else {
-                            Icons.Default.ExpandMore
-                        },
+                            if (showScanMenu) {
+                                Icons.Default.ExpandLess
+                            } else {
+                                Icons.Default.ExpandMore
+                            },
                         contentDescription = null,
                     )
                 },
@@ -1293,26 +1319,29 @@ object PerAppProxyScanner {
         ("(" + chinaAppPrefixList.joinToString("|").replace(".", "\\.") + ").*").toRegex()
     }
 
-    suspend fun scanAllChinaApps(): Set<String> = withContext(Dispatchers.Default) {
-        val packageManagerFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            PackageManager.MATCH_UNINSTALLED_PACKAGES
-        } else {
-            @Suppress("DEPRECATION")
-            PackageManager.GET_UNINSTALLED_PACKAGES
-        }
-        val installedPackages = PackageQueryManager.getInstalledPackages(packageManagerFlags)
-        val chinaApps = mutableSetOf<String>()
-        installedPackages.map { packageInfo ->
-            async {
-                if (scanChinaPackage(packageInfo)) {
-                    synchronized(chinaApps) {
-                        chinaApps.add(packageInfo.packageName)
-                    }
+    suspend fun scanAllChinaApps(): Set<String> =
+        withContext(Dispatchers.Default) {
+            val packageManagerFlags =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    PackageManager.MATCH_UNINSTALLED_PACKAGES
+                } else {
+                    @Suppress("DEPRECATION")
+                    PackageManager.GET_UNINSTALLED_PACKAGES
                 }
-            }
-        }.awaitAll()
-        chinaApps.toSet()
-    }
+            val installedPackages = PackageQueryManager.getInstalledPackages(packageManagerFlags)
+            val chinaApps = mutableSetOf<String>()
+            installedPackages
+                .map { packageInfo ->
+                    async {
+                        if (scanChinaPackage(packageInfo)) {
+                            synchronized(chinaApps) {
+                                chinaApps.add(packageInfo.packageName)
+                            }
+                        }
+                    }
+                }.awaitAll()
+            chinaApps.toSet()
+        }
 
     fun scanChinaPackage(packageInfo: PackageInfo): Boolean {
         val packageName = packageInfo.packageName
@@ -1327,24 +1356,27 @@ object PerAppProxyScanner {
         }
         try {
             val appInfo = packageInfo.applicationInfo ?: return false
-            val componentFlags = PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or
-                PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS
-            val archivePath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                !appInfo.splitPublicSourceDirs.isNullOrEmpty()
-            ) {
-                File(appInfo.publicSourceDir).parent
-            } else {
-                appInfo.publicSourceDir
-            }
-            val archiveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Application.packageManager.getPackageArchiveInfo(
-                    archivePath,
-                    PackageManager.PackageInfoFlags.of(componentFlags.toLong()),
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                Application.packageManager.getPackageArchiveInfo(archivePath, componentFlags)
-            }
+            val componentFlags =
+                PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or
+                    PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS
+            val archivePath =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                    !appInfo.splitPublicSourceDirs.isNullOrEmpty()
+                ) {
+                    File(appInfo.publicSourceDir).parent
+                } else {
+                    appInfo.publicSourceDir
+                }
+            val archiveInfo =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Application.packageManager.getPackageArchiveInfo(
+                        archivePath,
+                        PackageManager.PackageInfoFlags.of(componentFlags.toLong()),
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    Application.packageManager.getPackageArchiveInfo(archivePath, componentFlags)
+                }
             archiveInfo?.services?.forEach {
                 if (it.name.matches(chinaAppRegex)) {
                     Log.d("PerAppProxyScanner", "Match service ${it.name} in $packageName")
@@ -1377,7 +1409,7 @@ object PerAppProxyScanner {
                     if (!(
                             packageEntry.name.startsWith("classes") &&
                                 packageEntry.name.endsWith(".dex")
-                            )
+                        )
                     ) {
                         continue
                     }
@@ -1398,7 +1430,9 @@ object PerAppProxyScanner {
                         }
                     for (clazz in dexFile.classes) {
                         val clazzName =
-                            clazz.type.substring(1, clazz.type.length - 1).replace("/", ".")
+                            clazz.type
+                                .substring(1, clazz.type.length - 1)
+                                .replace("/", ".")
                                 .replace("$", ".")
                         if (clazzName.matches(chinaAppRegex)) {
                             Log.d("PerAppProxyScanner", "Match $clazzName in $packageName")

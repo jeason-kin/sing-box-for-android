@@ -37,7 +37,8 @@ object ProfileRefresh {
     }
 
     fun initial(url: String, profile: TypedProfile, ordinary: Boolean = false, agent: String = ""): String {
-        val content = if (ordinary) fetchSubscription(url, agent) else HTTPClient().use { it.getString(url) }
+        val content = if (ordinary || agent.isNotBlank()) fetchSubscription(url, agent) else HTTPClient().use { it.getString(url) }
+        profile.subscriptionUserAgent = agent
         if (!ordinary) {
             val validation = runCatching { Libbox.checkConfig(content) }
             if (validation.isSuccess) return content
@@ -47,7 +48,6 @@ object ProfileRefresh {
         validateSubscription(result.config)
         profile.type = TypedProfile.Type.Local
         profile.subscriptionTarget = SubscriptionConfig.DEFAULT_TARGET
-        profile.subscriptionUserAgent = agent
         profile.subscriptionInformation = result.information
         return result.config
     }
@@ -107,8 +107,7 @@ object ProfileRefresh {
         require(file.readText() == expected) {
             "Configuration changed while editing. Copy your edits, reopen the profile, and retry."
         }
-        // Preserve upstream manual editor behavior; subscription updates are
-        // always validated. Refuse to lose a concurrent refresh.
+        // The editor validates first. Check the original under the refresh lock before replacing it.
         atomicWrite(file, content)
     }
 
@@ -131,7 +130,11 @@ object ProfileRefresh {
             typed.subscriptionInformation = merged.information
             return commit(profile, previous, merged.config, merged.nodeCount, merged.skipped)
         }
-        val content = HTTPClient().use { it.getString(typed.remoteURL) }
+        val content = if (typed.subscriptionUserAgent.isNotBlank()) {
+            fetchSubscription(typed.remoteURL, typed.subscriptionUserAgent)
+        } else {
+            HTTPClient().use { it.getString(typed.remoteURL) }
+        }
         val validation = runCatching { Libbox.checkConfig(content) }
         if (validation.isSuccess) return commit(profile, previous, content)
         if (SubscriptionConfig.isJsonProfile(content)) validation.getOrThrow()

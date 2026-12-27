@@ -1,31 +1,28 @@
 package io.nekohasekai.sfa.compose.navigation
 
-import android.net.Uri
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import io.nekohasekai.sfa.compose.screen.configuration.NewProfileScreen
-import io.nekohasekai.sfa.compose.screen.connections.ConnectionDetailsRoute
-import io.nekohasekai.sfa.compose.screen.connections.ConnectionsPage
-import io.nekohasekai.sfa.compose.screen.connections.ConnectionsViewModel
-import io.nekohasekai.sfa.compose.screen.dashboard.DashboardScreen
-import io.nekohasekai.sfa.compose.screen.dashboard.DashboardViewModel
-import io.nekohasekai.sfa.compose.screen.dashboard.GroupsCard
-import io.nekohasekai.sfa.compose.screen.dashboard.groups.GroupsViewModel
+import io.nekohasekai.sfa.compose.glass.DetailBody
+import io.nekohasekai.sfa.compose.glass.DetailHeader
+import io.nekohasekai.sfa.compose.glass.GlassDestination
+import io.nekohasekai.sfa.compose.glass.ProfileEditor
+import io.nekohasekai.sfa.compose.glass.slideCurve
 import io.nekohasekai.sfa.compose.screen.log.HookLogScreen
-import io.nekohasekai.sfa.compose.screen.log.LogScreen
-import io.nekohasekai.sfa.compose.screen.log.LogViewModel
 import io.nekohasekai.sfa.compose.screen.privilegesettings.PrivilegeSettingsManageScreen
-import io.nekohasekai.sfa.compose.screen.profile.EditProfileRoute
 import io.nekohasekai.sfa.compose.screen.profileoverride.PerAppProxyScreen
 import io.nekohasekai.sfa.compose.screen.settings.AppSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.CoreSettingsScreen
@@ -35,7 +32,6 @@ import io.nekohasekai.sfa.compose.screen.settings.PrivilegeSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.ProfileOverrideScreen
 import io.nekohasekai.sfa.compose.screen.settings.RemoteControlScreen
 import io.nekohasekai.sfa.compose.screen.settings.ServiceSettingsScreen
-import io.nekohasekai.sfa.compose.screen.settings.SettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.TailscaleFontPickerScreen
 import io.nekohasekai.sfa.compose.screen.settings.TailscaleGhosttyConfigEditorScreen
 import io.nekohasekai.sfa.compose.screen.settings.TailscaleTerminalConfigScreen
@@ -68,318 +64,184 @@ import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHPromptScreen
 import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHSharedViewModel
 import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHTerminalScreen
 import io.nekohasekai.sfa.compose.screen.tools.TailscaleStatusViewModel
-import io.nekohasekai.sfa.compose.screen.tools.ToolsScreen
 import io.nekohasekai.sfa.compose.screen.usbip.USBIPDeviceDetailScreen
 import io.nekohasekai.sfa.compose.screen.usbip.USBIPServerScreen
 import io.nekohasekai.sfa.compose.screen.usbip.USBIPStatusViewModel
 import io.nekohasekai.sfa.constant.Status
 
-private val slideInFromRight: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
-}
-
-private val slideOutToRight: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
-}
-
-private val slideInFromLeft: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, animationSpec = tween(300))
-}
-
-private val slideOutToLeft: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.ExitTransition = {
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, animationSpec = tween(300))
-}
-
 @Composable
 fun NavHost(
     navController: NavHostController,
     serviceStatus: Status = Status.Stopped,
-    showStartFab: Boolean = false,
-    showStatusBar: Boolean = false,
-    newProfileArgs: NewProfileArgs = NewProfileArgs(),
-    onClearNewProfileArgs: () -> Unit = {},
-    onOpenNewProfile: (NewProfileArgs) -> Unit = {},
-    dashboardViewModel: DashboardViewModel? = null,
-    logViewModel: LogViewModel? = null,
-    groupsViewModel: GroupsViewModel? = null,
-    connectionsViewModel: ConnectionsViewModel? = null,
     tailscaleStatusViewModel: TailscaleStatusViewModel? = null,
     tailscaleSSHSharedViewModel: TailscaleSSHSharedViewModel? = null,
     usbIPStatusViewModel: USBIPStatusViewModel? = null,
     openConnectStatusViewModel: OpenConnectStatusViewModel? = null,
     openVPNStatusViewModel: OpenVPNStatusViewModel? = null,
     modifier: Modifier = Modifier,
-    home: (@Composable () -> Unit)? = null,
+    dashboardState: io.nekohasekai.sfa.compose.screen.dashboard.DashboardUiState =
+        io.nekohasekai.sfa.compose.screen.dashboard
+            .DashboardUiState(),
+    onDelete: (io.nekohasekai.sfa.database.Profile) -> Unit,
+    onRoot: (String) -> Unit,
+    home: @Composable () -> Unit,
 ) {
+    val dash = rememberUpdatedState(dashboardState)
     val currentHome = rememberUpdatedState(home)
+    val delete = rememberUpdatedState(onDelete)
+    val currentRoot = rememberUpdatedState(onRoot)
+    val status = rememberUpdatedState(serviceStatus)
+    val usb = rememberUpdatedState(usbIPStatusViewModel)
+    val openConnect = rememberUpdatedState(openConnectStatusViewModel)
+    val openVPN = rememberUpdatedState(openVPNStatusViewModel)
+    val config = LocalConfiguration.current
+    val rail = config.screenWidthDp >= 600 && config.screenWidthDp > config.screenHeightDp
+    val forward = if (rail) AnimatedContentTransitionScope.SlideDirection.Up else AnimatedContentTransitionScope.SlideDirection.Left
+    val backward = if (rail) AnimatedContentTransitionScope.SlideDirection.Down else AnimatedContentTransitionScope.SlideDirection.Right
     androidx.navigation.compose.NavHost(
         navController = navController,
         startDestination = Screen.Dashboard.route,
         modifier = modifier,
+        enterTransition = { slideIntoContainer(forward, tween(585, easing = slideCurve)) },
+        exitTransition = { slideOutOfContainer(forward, tween(585, easing = slideCurve)) },
+        popEnterTransition = { slideIntoContainer(backward, tween(585, easing = slideCurve)) },
+        popExitTransition = { slideOutOfContainer(backward, tween(585, easing = slideCurve)) },
     ) {
-        composable(Screen.Dashboard.route) {
-            val content = currentHome.value
-            if (content != null) {
-                content()
-            } else if (dashboardViewModel != null) {
-                DashboardScreen(
-                    serviceStatus = serviceStatus,
-                    showStartFab = showStartFab,
-                    showStatusBar = showStatusBar,
-                    onOpenNewProfile = onOpenNewProfile,
-                    viewModel = dashboardViewModel,
-                )
-            } else {
-                DashboardScreen(
-                    serviceStatus = serviceStatus,
-                    showStartFab = showStartFab,
-                    showStatusBar = showStatusBar,
-                    onOpenNewProfile = onOpenNewProfile,
-                )
-            }
-        }
+        composable(Screen.Dashboard.route) { currentHome.value() }
 
-        composable(Screen.Log.route) {
-            if (logViewModel != null) {
-                LogScreen(
-                    serviceStatus = serviceStatus,
-                    showStartFab = showStartFab,
-                    showStatusBar = showStatusBar,
-                    viewModel = logViewModel,
-                )
-            } else {
-                LogScreen(
-                    serviceStatus = serviceStatus,
-                    showStartFab = showStartFab,
-                    showStatusBar = showStatusBar,
-                )
-            }
-        }
-
-        composable(Screen.Groups.route) {
-            if (groupsViewModel != null) {
-                GroupsCard(
-                    serviceStatus = serviceStatus,
-                    viewModel = groupsViewModel,
-                    showTopBar = true,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                GroupsCard(
-                    serviceStatus = serviceStatus,
-                    showTopBar = true,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-
-        composable(Screen.Connections.route) {
-            if (connectionsViewModel != null) {
-                ConnectionsPage(
-                    serviceStatus = serviceStatus,
-                    viewModel = connectionsViewModel,
-                    showTitle = false,
-                    showTopBar = true,
-                    onConnectionClick = { connectionId ->
-                        navController.navigate("connections/detail/${Uri.encode(connectionId)}")
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                ConnectionsPage(
-                    serviceStatus = serviceStatus,
-                    showTitle = false,
-                    showTopBar = true,
-                    onConnectionClick = { connectionId ->
-                        navController.navigate("connections/detail/${Uri.encode(connectionId)}")
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-
-        composable(ProfileRoutes.NewProfile) {
-            DisposableEffect(Unit) {
-                onDispose { onClearNewProfileArgs() }
-            }
-            NewProfileScreen(
-                importName = newProfileArgs.importName,
-                importUrl = newProfileArgs.importUrl,
-                qrsData = newProfileArgs.qrsData,
-                onNavigateBack = {
-                    onClearNewProfileArgs()
-                    navController.navigateUp()
-                },
-                onProfileCreated = { profileId ->
-                    onClearNewProfileArgs()
-                    navController.navigate(ProfileRoutes.editProfile(profileId)) {
-                        popUpTo(ProfileRoutes.NewProfile) {
-                            inclusive = true
-                        }
-                    }
-                },
-            )
-        }
-
-        composable(
-            route = ProfileRoutes.EditProfile,
-            arguments = listOf(
-                navArgument("profileId") {
-                    type = NavType.LongType
-                },
-            ),
-        ) { backStackEntry ->
-            val profileId = backStackEntry.arguments?.getLong("profileId") ?: -1L
-            EditProfileRoute(
-                profileId = profileId,
-                onNavigateBack = { navController.navigateUp() },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        composable("connections/detail/{connectionId}") { backStackEntry ->
-            val connectionId = backStackEntry.arguments?.getString("connectionId")
-            if (connectionId != null) {
-                if (connectionsViewModel != null) {
-                    ConnectionDetailsRoute(
-                        connectionId = connectionId,
-                        serviceStatus = serviceStatus,
-                        viewModel = connectionsViewModel,
-                        onBack = { navController.navigateUp() },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    ConnectionDetailsRoute(
-                        connectionId = connectionId,
-                        serviceStatus = serviceStatus,
-                        onBack = { navController.navigateUp() },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+        // Older notifications and restored destinations resolve into the single KinRoute root.
+        Screen.entries.filterNot { it == Screen.Dashboard }.forEach { screen ->
+            composable(screen.route) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack(Screen.Dashboard.route, false)
+                    currentRoot.value(screen.route)
                 }
             }
         }
 
-        composable(Screen.Tools.route) {
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
-            val openConnectViewModel: OpenConnectStatusViewModel = openConnectStatusViewModel ?: viewModel()
-            val openVPNViewModel: OpenVPNStatusViewModel = openVPNStatusViewModel ?: viewModel()
-            ToolsScreen(navController = navController, tailscaleViewModel = tailscaleViewModel, sshSharedViewModel = sshSharedViewModel, usbIPViewModel = usbIPViewModel, openConnectViewModel = openConnectViewModel, openVPNViewModel = openVPNViewModel, showStatusBar = showStatusBar)
+        composable(ProfileRoutes.NewProfile) {
+            LaunchedEffect(Unit) {
+                navController.popBackStack(Screen.Dashboard.route, false)
+                currentRoot.value(ProfileRoutes.NewProfile)
+            }
         }
 
-        // Tools subscreens with slide animations
         composable(
+            route = ProfileRoutes.EditProfile,
+            arguments =
+                listOf(
+                    navArgument("profileId") {
+                        type = NavType.LongType
+                    },
+                ),
+        ) { backStackEntry ->
+            val profileId = backStackEntry.arguments?.getLong("profileId") ?: -1L
+            ProfileEditor(profileId, delete.value) { navController.navigateUp() }
+        }
+
+        composable("connections/detail/{connectionId}") { entry ->
+            val id = entry.arguments?.getString("connectionId").orEmpty()
+            LaunchedEffect(id) {
+                navController.popBackStack(Screen.Dashboard.route, false)
+                currentRoot.value("connections/detail/$id")
+            }
+        }
+
+        detail(
             route = "tools/network_quality",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            NetworkQualityScreen(navController = navController, serviceStatus = serviceStatus)
+            NetworkQualityScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "tools/stun_test",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            STUNTestScreen(navController = navController, serviceStatus = serviceStatus)
+            STUNTestScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "tools/usbip/{serverTag}",
             arguments = listOf(navArgument("serverTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val serverTag = Uri.decode(backStackEntry.arguments?.getString("serverTag") ?: return@composable)
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
+            val serverTag = backStackEntry.arguments?.getString("serverTag") ?: return@detail
+            val usbIPViewModel: USBIPStatusViewModel = usb.value ?: viewModel()
             USBIPServerScreen(navController = navController, viewModel = usbIPViewModel, serverTag = serverTag)
         }
 
-        composable(
+        detail(
             route = "tools/usbip/{serverTag}/device/{deviceKey}",
-            arguments = listOf(
-                navArgument("serverTag") { type = NavType.StringType },
-                navArgument("deviceKey") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("serverTag") { type = NavType.StringType },
+                    navArgument("deviceKey") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val serverTag = Uri.decode(backStackEntry.arguments?.getString("serverTag") ?: return@composable)
-            val deviceKey = Uri.decode(backStackEntry.arguments?.getString("deviceKey") ?: return@composable)
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
+            val serverTag = backStackEntry.arguments?.getString("serverTag") ?: return@detail
+            val deviceKey = backStackEntry.arguments?.getString("deviceKey") ?: return@detail
+            val usbIPViewModel: USBIPStatusViewModel = usb.value ?: viewModel()
             USBIPDeviceDetailScreen(navController = navController, viewModel = usbIPViewModel, serverTag = serverTag, deviceKey = deviceKey)
         }
 
-        composable(
+        detail(
             route = "tools/outbound_picker/{selectedOutbound}",
             arguments = listOf(navArgument("selectedOutbound") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val selectedOutbound = Uri.decode(backStackEntry.arguments?.getString("selectedOutbound") ?: "")
+            val selectedOutbound = backStackEntry.arguments?.getString("selectedOutbound").orEmpty()
             OutboundPickerScreen(navController = navController, selectedOutbound = selectedOutbound)
         }
 
-        composable(
+        detail(
+            route = "tools/outbound_picker?selectedOutbound={selectedOutbound}",
+            arguments =
+                listOf(
+                    navArgument("selectedOutbound") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                ),
+        ) { backStackEntry ->
+            val selectedOutbound = backStackEntry.arguments?.getString("selectedOutbound").orEmpty()
+            OutboundPickerScreen(navController = navController, selectedOutbound = selectedOutbound)
+        }
+
+        detail(
             route = "tools/openconnect/{endpointTag}",
             arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val openConnectViewModel: OpenConnectStatusViewModel = openConnectStatusViewModel ?: viewModel()
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
+            val openConnectViewModel: OpenConnectStatusViewModel = openConnect.value ?: viewModel()
             OpenConnectEndpointScreen(navController = navController, viewModel = openConnectViewModel, endpointTag = endpointTag)
         }
 
-        composable(
+        detail(
             route = "tools/openvpn/{endpointTag}",
             arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val openVPNViewModel: OpenVPNStatusViewModel = openVPNStatusViewModel ?: viewModel()
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
+            val openVPNViewModel: OpenVPNStatusViewModel = openVPN.value ?: viewModel()
             OpenVPNEndpointScreen(navController = navController, viewModel = openVPNViewModel, endpointTag = endpointTag)
         }
 
-        composable(
+        detail(
             route = "tools/tailscale/{endpointTag}",
             arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
             val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
             val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            TailscaleEndpointScreen(navController = navController, viewModel = tailscaleViewModel, sshSharedViewModel = sshSharedViewModel, endpointTag = endpointTag)
+            TailscaleEndpointScreen(
+                navController = navController,
+                viewModel = tailscaleViewModel,
+                sshSharedViewModel = sshSharedViewModel,
+                endpointTag = endpointTag,
+            )
         }
 
-        composable(
+        detail(
             route = "tools/tailscale/{endpointTag}/taildrop",
             arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
             val taildropViewModel: TaildropViewModel = viewModel()
             TaildropInboxScreen(
                 navController = navController,
@@ -388,49 +250,92 @@ fun NavHost(
             )
         }
 
-        composable(
+        detail(
+            "tools/tailscale/{endpointTag}/taildrop/file/{fileName}",
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("fileName") { type = NavType.StringType },
+                ),
+        ) { entry ->
+            TaildropInboxScreen(
+                navController,
+                viewModel(),
+                entry.arguments?.getString("endpointTag") ?: return@detail,
+                entry.arguments?.getString("fileName") ?: return@detail,
+            )
+        }
+        detail(
+            route = "tools/tailscale/{endpointTag}/send?peer={peer}",
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("peer") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue =
+                            null
+                    },
+                ),
+        ) { entry ->
+            io.nekohasekai.sfa.compose.glass.SendFiles(
+                tailscaleStatusViewModel ?: viewModel(),
+                status.value,
+                initialTag = entry.arguments?.getString("endpointTag"),
+                initialPeer = entry.arguments?.getString("peer"),
+                dropped = entry.savedStateHandle["dropped"],
+            ) { navController.navigateUp() }
+        }
+
+        detail(
             route = "tools/tailscale/{endpointTag}/exit_node",
             arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
             val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
             TailscaleExitNodePickerScreen(navController = navController, viewModel = tailscaleViewModel, endpointTag = endpointTag)
         }
 
-        composable(
+        detail(
+            "tools/tailscale/{endpointTag}/peer/{peerId}/ping",
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("peerId") { type = NavType.StringType },
+                ),
+        ) { entry ->
+            TailscalePeerScreen(
+                navController,
+                tailscaleStatusViewModel ?: viewModel(),
+                entry.arguments?.getString("endpointTag") ?: return@detail,
+                entry.arguments?.getString("peerId") ?: return@detail,
+                ping = true,
+            )
+        }
+        detail(
             route = "tools/tailscale/{endpointTag}/peer/{peerId}",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("peerId") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val peerId = Uri.decode(backStackEntry.arguments?.getString("peerId") ?: return@composable)
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
+            val peerId = backStackEntry.arguments?.getString("peerId") ?: return@detail
             val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
             TailscalePeerScreen(navController = navController, viewModel = tailscaleViewModel, endpointTag = endpointTag, peerId = peerId)
         }
 
-        composable(
+        detail(
             route = "tools/tailscale/{endpointTag}/peer/{peerId}/ssh",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("peerId") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val peerId = Uri.decode(backStackEntry.arguments?.getString("peerId") ?: return@composable)
+            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@detail
+            val peerId = backStackEntry.arguments?.getString("peerId") ?: return@detail
             val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
             val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
             TailscaleSSHPromptScreen(
@@ -442,16 +347,13 @@ fun NavHost(
             )
         }
 
-        composable(
+        detail(
             route = "tools/tailscale/{endpointTag}/peer/{peerId}/terminal",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("endpointTag") { type = NavType.StringType },
+                    navArgument("peerId") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
             val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
             val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
@@ -462,325 +364,278 @@ fun NavHost(
             )
         }
 
-        composable(
+        detail(
             route = "tools/crash_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
             CrashReportListScreen(navController = navController)
         }
 
-        composable(
+        detail(
             route = "tools/crash_report/{reportId}",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             CrashReportDetailScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/crash_report/{reportId}/metadata",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             CrashReportMetadataScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/crash_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("reportId") { type = NavType.StringType },
+                    navArgument("fileKind") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
+            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@detail
             CrashReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
         }
 
-        composable(
+        detail(
             route = "tools/oom_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            OOMReportListScreen(navController = navController, serviceStatus = serviceStatus)
+            OOMReportListScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "tools/oom_report/{reportId}",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             OOMReportDetailScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/oom_report/{reportId}/metadata",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             OOMReportMetadataScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/oom_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("reportId") { type = NavType.StringType },
+                    navArgument("fileKind") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
+            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@detail
             OOMReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
         }
 
-        composable(
+        detail(
             route = "tools/power_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            PowerReportListScreen(navController = navController, serviceStatus = serviceStatus)
+            PowerReportListScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "tools/power_report/{reportId}",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             PowerReportDetailScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/power_report/{reportId}/metadata",
             arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
             PowerReportMetadataScreen(navController = navController, reportId = reportId)
         }
 
-        composable(
+        detail(
             route = "tools/power_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
+            arguments =
+                listOf(
+                    navArgument("reportId") { type = NavType.StringType },
+                    navArgument("fileKind") { type = NavType.StringType },
+                ),
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
+            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@detail
+            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@detail
             PowerReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
         }
 
-        composable(Screen.Settings.route) {
-            SettingsScreen(navController = navController)
-        }
-
         // Settings subscreens with slide animations
-        composable(
+        detail(
             route = "settings/app",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            AppSettingsScreen(navController = navController, serviceStatus = serviceStatus)
+            AppSettingsScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/fdroid_mirror",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
             FDroidMirrorScreen(navController = navController)
         }
 
-        composable(
+        detail(
             route = "settings/core",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToRight,
-            popEnterTransition = slideInFromRight,
-            popExitTransition = slideOutToRight,
         ) {
             CoreSettingsScreen(navController = navController)
         }
 
-        composable(
+        detail("settings/permissions") {
+            DetailHeader("系统权限") { navController.navigateUp() }
+            DetailBody {
+                io.nekohasekai.sfa.compose.glass
+                    .Permissions()
+            }
+        }
+        detail("settings/status") {
+            DetailHeader("服务状态") { navController.navigateUp() }
+            val current = dash.value
+            DetailBody {
+                io.nekohasekai.sfa.compose.glass.Summary(
+                    io.nekohasekai.sfa.compose.glass.Glyph.Power,
+                    if (status.value ==
+                        Status.Started
+                    ) {
+                        "已连接"
+                    } else {
+                        "未连接"
+                    },
+                    current.selectedProfileName ?: "本机",
+                )
+                io.nekohasekai.sfa.compose.glass.Readout(
+                    "运行状态",
+                    listOf(
+                        "活动连接" to current.connectionsCount.toString(),
+                        "内存占用" to current.memory,
+                        "协程" to current.goroutines,
+                        "入站 / 出站" to "${current.connectionsIn} / ${current.connectionsOut}",
+                    ),
+                )
+            }
+        }
+        detail(
             route = "settings/service",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            ServiceSettingsScreen(navController = navController, serviceStatus = serviceStatus)
+            ServiceSettingsScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/profile_override",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            ProfileOverrideScreen(navController = navController, serviceStatus = serviceStatus)
+            ProfileOverrideScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/profile_override/manage",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            PerAppProxyScreen(onBack = { navController.navigateUp() }, serviceStatus = serviceStatus)
+            PerAppProxyScreen(onBack = { navController.navigateUp() }, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/remote_control",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            RemoteControlScreen(navController = navController)
+            RemoteControlScreen(navController)
         }
 
-        composable(
+        detail(
             route = "settings/remote_control/new",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            EditRemoteServerScreen(navController = navController)
+            EditRemoteServerScreen(navController)
+        }
+        detail("settings/remote_control/example") {
+            EditRemoteServerScreen(navController, example = true)
         }
 
-        composable(
+        detail(
             route = "settings/remote_control/edit/{serverId}",
             arguments = listOf(navArgument("serverId") { type = NavType.LongType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
             val serverId = backStackEntry.arguments?.getLong("serverId") ?: -1L
-            EditRemoteServerScreen(navController = navController, serverId = serverId)
+            EditRemoteServerScreen(navController, serverId)
         }
 
-        composable(
+        detail(
             route = "settings/privilege",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            PrivilegeSettingsScreen(navController = navController, serviceStatus = serviceStatus)
+            PrivilegeSettingsScreen(navController = navController, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/privilege/manage",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
-            PrivilegeSettingsManageScreen(onBack = { navController.navigateUp() }, serviceStatus = serviceStatus)
+            PrivilegeSettingsManageScreen(onBack = { navController.navigateUp() }, serviceStatus = status.value)
         }
 
-        composable(
+        detail(
             route = "settings/tailscale/terminal_config",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
             TailscaleTerminalConfigScreen(navController = navController)
         }
 
-        composable(
+        detail(
             route = "settings/tailscale/theme_picker/{isDark}",
             arguments = listOf(navArgument("isDark") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
             val isDarkStr = backStackEntry.arguments?.getString("isDark") ?: "false"
             TailscaleThemePickerScreen(navController = navController, isDark = isDarkStr == "true")
         }
 
-        composable(
+        detail(
             route = "settings/tailscale/config_editor/{isDark}",
             arguments = listOf(navArgument("isDark") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) { backStackEntry ->
             val isDarkStr = backStackEntry.arguments?.getString("isDark") ?: "false"
             TailscaleGhosttyConfigEditorScreen(navController = navController, isDark = isDarkStr == "true")
         }
 
-        composable(
+        detail(
             route = "settings/tailscale/font_picker",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
             TailscaleFontPickerScreen(navController = navController)
         }
 
-        composable(
+        detail(
             route = "settings/privilege/logs",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
         ) {
             HookLogScreen(onBack = { navController.navigateUp() })
+        }
+    }
+}
+
+private fun NavGraphBuilder.detail(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit,
+) {
+    composable(route, arguments = arguments) { entry ->
+        val remote =
+            io.nekohasekai.sfa.utils.RemoteControlManager.remoteServer
+                .collectAsState()
+                .value
+        val localOnly = (route.startsWith("settings/") && !route.startsWith("settings/remote_control")) || route.contains("_report")
+        GlassDestination(fullWidth = route.endsWith("/terminal")) {
+            if (localOnly && remote != null) {
+                val dispatcher =
+                    androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
+                        ?.onBackPressedDispatcher
+                DetailHeader("本机功能") { dispatcher?.onBackPressed() }
+                DetailBody {
+                    io.nekohasekai.sfa.compose.glass.Section {
+                        io.nekohasekai.sfa.compose.glass
+                            .Caption("当前正在控制 " + remote.displayName + "。请断开远程连接后再访问本机设置或诊断报告。")
+                    }
+                }
+            } else {
+                content(entry)
+            }
         }
     }
 }

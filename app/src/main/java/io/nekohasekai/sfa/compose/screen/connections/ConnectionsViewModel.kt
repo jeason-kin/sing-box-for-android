@@ -29,7 +29,7 @@ data class ConnectionsUiState(
     val connections: List<Connection> = emptyList(),
     val allConnections: List<Connection> = emptyList(),
     val isLoading: Boolean = false,
-    val stateFilter: ConnectionStateFilter = ConnectionStateFilter.Active,
+    val stateFilter: ConnectionStateFilter = ConnectionStateFilter.All,
     val sort: ConnectionSort = ConnectionSort.ByDate,
     val searchText: String = "",
     val isSearchActive: Boolean = false,
@@ -63,6 +63,7 @@ class ConnectionsViewModel :
 
     init {
         viewModelScope.launch {
+            var lastTarget: Long? = null
             combine(
                 AppLifecycleObserver.isForeground,
                 AppLifecycleObserver.isScreenOn,
@@ -76,7 +77,13 @@ class ConnectionsViewModel :
                 val serviceReady = if (remoteServerId != null) remoteConnected else status == Status.Started
                 val shouldConnect = foreground && screenOn && visibleCount > 0 && serviceReady
                 shouldConnect to remoteServerId
-            }.distinctUntilChanged().collect { (shouldConnect, _) ->
+            }.distinctUntilChanged().collect { (shouldConnect, target) ->
+                if (lastTarget != target) {
+                    lastTarget = target
+                    connectionsMutex.withLock { connectionsStore = null }
+                    connectionsGeneration.incrementAndGet()
+                    updateState { ConnectionsUiState() }
+                }
                 if (shouldConnect) {
                     updateState { copy(isLoading = true) }
                     commandClient.connect()

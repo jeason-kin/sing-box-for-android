@@ -7,10 +7,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.text.AnnotatedString
 import androidx.core.graphics.PathParser
+import io.nekohasekai.sfa.compose.model.Connection
 import io.nekohasekai.sfa.compose.model.Group
 import io.nekohasekai.sfa.compose.model.GroupItem
+import io.nekohasekai.sfa.compose.model.ProcessInfo
 import io.nekohasekai.sfa.compose.screen.dashboard.DashboardUiState
+import io.nekohasekai.sfa.compose.screen.dashboard.defaultOrder
+import io.nekohasekai.sfa.compose.screen.dashboard.defaultVisible
+import io.nekohasekai.sfa.compose.screen.log.LogEntryData
+import io.nekohasekai.sfa.compose.screen.log.LogLevel
+import io.nekohasekai.sfa.compose.screen.log.ProcessedLogEntry
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Profile
 import kotlinx.coroutines.delay
@@ -22,13 +30,67 @@ internal val exampleApps =
         AppFlow("Chrome", "google.com:443", "TCP", "香港 01", "153 MB"),
     )
 
+internal data class ExampleConnection(
+    val record: Connection,
+    val sent: String,
+    val received: String,
+    val total: String,
+)
+
+internal fun exampleConnection(
+    ui: Controls,
+    data: Model,
+): ExampleConnection? {
+    val i = exampleApps.indexOfFirst { it.name == ui.connectionId }
+    if (i < 0) return null
+    val app = exampleApps[i]
+    val pkg = listOf("com.google.android.youtube", "org.telegram.messenger", "com.android.chrome")[i]
+    val uid = 10128 + i * 7 % 17
+    val out = if (data.mode == 2) "直连" else data.group?.selected ?: app.outbound
+    val start =
+        java.util.Calendar
+            .getInstance()
+            .apply {
+                set(java.util.Calendar.HOUR_OF_DAY, 9)
+                set(java.util.Calendar.MINUTE, 40)
+                set(java.util.Calendar.SECOND, 1)
+            }.timeInMillis
+    val connection =
+        Connection(
+            id = app.name,
+            inbound = "tun-in",
+            inboundType = "tun",
+            ipVersion = 4,
+            network = "TCP",
+            source = "192.0.2.8:51204",
+            destination = "198.51.100.7:443",
+            domain = app.host.substringBefore(":"),
+            displayDestination = app.host,
+            protocolName = "TLS",
+            user = "",
+            fromOutbound = "",
+            createdAt = start,
+            closedAt = if (app.name in ui.closedExamples) start + 66000L else null,
+            upload = 0,
+            download = 0,
+            uploadTotal = 0,
+            downloadTotal = 0,
+            rule = "默认路由",
+            outbound = out,
+            outboundType = if (data.mode == 2) "direct" else "selector",
+            chain = listOfNotNull(data.group?.tag, out),
+            processInfo = ProcessInfo(2115L + i, uid, "u0_a${uid - 10000}", "/data/app/$pkg", listOf(pkg)),
+        )
+    return ExampleConnection(connection, listOf("18 MB", "12 MB", "9 MB")[i], listOf("1.24 GB", "414 MB", "144 MB")[i], app.amount)
+}
+
 // The example URL never reaches the HTTP client. These controls are independent
 // of the service and cannot change a profile, start a VPN, or run a network test.
 @Composable
-internal fun Example(
+internal fun exampleState(
     ui: Controls,
     real: Actions,
-) {
+): Pair<Model, Actions> {
     val profile = remember { Profile(1, name = "日常订阅") }
     var delta by remember { mutableIntStateOf(0) }
     val group =
@@ -41,7 +103,7 @@ internal fun Example(
                     val type = listOf("VLESS", "Trojan", "Hysteria 2")[i % 3]
                     GroupItem(name, if (i == 8) "urltest" else type, cities[i] + " · " + type, 0, ms[i] + delta)
                 }
-            Group("Proxy", "selector", "Selector", true, names[ui.demoSelected], false, items)
+            Group("手动选择", "selector", "Selector", true, names[ui.demoSelected], false, items)
         }
     LaunchedEffect(ui.demoStatus) {
         when (ui.demoStatus) {
@@ -67,6 +129,9 @@ internal fun Example(
         }
     }
     val active = ui.demoStatus == Status.Started
+    var cardOrder by remember { mutableStateOf(defaultOrder) }
+    var visible by remember { mutableStateOf(defaultVisible) }
+    var proxy by remember { mutableStateOf(false) }
     val dash =
         DashboardUiState(
             serviceStatus = ui.demoStatus,
@@ -78,28 +143,71 @@ internal fun Example(
             uplink = if (active) "328 KB/s" else "0 KB/s",
             downlinkTotal = "1.84 GB",
             uplinkTotal = "126 MB",
-            connectionsIn = "32",
+            connectionsIn = "3",
+            connectionsOut = "4",
+            connectionsCount = 3,
+            memory = "43 MB",
+            goroutines = "86",
+            cardOrder = cardOrder,
+            visibleCards = visible,
+            systemProxyVisible = active,
+            systemProxyEnabled = proxy,
         )
     val range = if (ui.tab == 2) ui.range else 0
     val history =
         remember(range) {
             exampleHistory.indices.map { i -> exampleHistory[(i * (range + 1) + range * 11) % exampleHistory.size] }
         }
-    val model = Model(dash, group, ui.demoTest, vpn = ui.demoVpn, history = history)
-    RouteSurface(
-        ui,
+    val automatic = group.copy(tag = "自动选择", type = "urltest", selectable = false, isExpand = true, items = group.items.take(8))
+    val model =
+        Model(
+            dash,
+            if (ui.selectedGroup ==
+                automatic.tag
+            ) {
+                automatic
+            } else {
+                group
+            },
+            ui.demoTest,
+            vpn = ui.demoVpn,
+            history = history,
+            groups = listOf(automatic, group),
+        )
+    return Pair(
         model,
         real.copy(
             power = { ui.demoStatus = if (active) Status.Stopping else Status.Starting },
             mode = { ui.demoMode = it },
             test = { ui.demoTest = true },
             select = { tag ->
-                ui.demoSelected = group.items.indexOfFirst { it.tag == tag }
-                if (ui.demoMode == 2) ui.demoMode = 0
-                ui.navigate(0)
+                if (ui.selectedGroup == automatic.tag) {
+                    ui.notice("这个策略组由内核自动选择节点。")
+                } else {
+                    ui.demoSelected = group.items.indexOfFirst { it.tag == tag }
+                    if (ui.demoMode == 2) ui.demoMode = 0
+                    ui.navigate(0)
+                }
             },
             profile = {},
             edit = {},
+            pickInGroup = { _, tag -> ui.demoSelected = group.items.indexOfFirst { it.tag == tag }.coerceAtLeast(0) },
+            testNode = { ui.demoTest = true },
+            testGroup = { ui.demoTest = true },
+            expand = {},
+            proxy = { proxy = it },
+            createLocal = {},
+            openRoute = { ui.notice("退出示例后可使用此功能") },
+            delete = {},
+            toggleCard = { visible = if (it in visible) visible - it else visible + it },
+            reorder = { cardOrder = it },
+            resetOrder = {
+                cardOrder = defaultOrder
+                visible = defaultVisible
+            },
+            move = { _, _ -> },
+            create = {},
+            transfers = null,
             refresh = {},
         ),
     )
@@ -224,5 +332,30 @@ internal fun ExampleIcon(name: String) {
                 }
             }
         }
+    }
+}
+
+internal val exampleLogs by lazy {
+    val clock =
+        java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 9)
+            set(java.util.Calendar.MINUTE, 40)
+            set(java.util.Calendar.SECOND, 59)
+        }
+    listOf(
+        "INFO  outbound · youtube.com:443",
+        "DEBUG  dns · google.com A 192.0.2.10",
+        "INFO  router · telegram.org",
+        "INFO  inbound · tun",
+        "DEBUG  dns · cache hit",
+        "INFO  network · wlan0",
+        "INFO  KinRoute started",
+    ).mapIndexed { index, message ->
+        ProcessedLogEntry(
+            index.toLong(),
+            LogEntryData(LogLevel.valueOf(message.substringBefore(" ")), message),
+            AnnotatedString(message),
+            clock.timeInMillis - index * 7000L,
+        )
     }
 }

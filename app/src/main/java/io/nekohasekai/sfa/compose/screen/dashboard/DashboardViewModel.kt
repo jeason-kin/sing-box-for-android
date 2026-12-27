@@ -13,10 +13,10 @@ import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Settings
+import io.nekohasekai.sfa.subscription.ProfileRefresh
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
 import io.nekohasekai.sfa.utils.CommandClient
 import io.nekohasekai.sfa.utils.CommandTarget
-import io.nekohasekai.sfa.subscription.ProfileRefresh
 import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -31,8 +31,11 @@ import org.json.JSONArray
 import org.json.JSONException
 import java.util.Collections
 
-enum class CardGroup(val pairGroup: CardPairGroup? = null) {
+enum class CardGroup(
+    val pairGroup: CardPairGroup? = null,
+) {
     ClashMode,
+    Chart,
     UploadTraffic(CardPairGroup.Traffic),
     DownloadTraffic(CardPairGroup.Traffic),
     Debug(CardPairGroup.Statistics),
@@ -40,6 +43,19 @@ enum class CardGroup(val pairGroup: CardPairGroup? = null) {
     SystemProxy,
     Profiles,
 }
+
+internal val defaultOrder =
+    listOf(
+        CardGroup.ClashMode,
+        CardGroup.Chart,
+        CardGroup.Debug,
+        CardGroup.Connections,
+        CardGroup.UploadTraffic,
+        CardGroup.DownloadTraffic,
+        CardGroup.SystemProxy,
+        CardGroup.Profiles,
+    )
+internal val defaultVisible = setOf(CardGroup.ClashMode, CardGroup.Chart)
 
 enum class CardPairGroup {
     Traffic,
@@ -58,8 +74,6 @@ data class DashboardUiState(
     val serviceStartTime: Long? = null,
     val deprecatedNotes: List<DeprecatedNote> = emptyList(),
     val showDeprecatedDialog: Boolean = false,
-    val showAddProfileSheet: Boolean = false,
-    val showProfilePickerSheet: Boolean = false,
     val updatingProfileId: Long? = null,
     val updatedProfileId: Long? = null,
     // Status
@@ -85,29 +99,13 @@ data class DashboardUiState(
     val systemProxyEnabled: Boolean = false,
     val systemProxySwitching: Boolean = false,
     // Card visibility settings
-    val visibleCards: Set<CardGroup> =
-        setOf(
-            CardGroup.ClashMode,
-            CardGroup.UploadTraffic,
-            CardGroup.DownloadTraffic,
-            CardGroup.Debug,
-            CardGroup.Connections,
-            CardGroup.SystemProxy,
-            CardGroup.Profiles,
-        ),
-    val cardOrder: List<CardGroup> =
-        listOf(
-            CardGroup.UploadTraffic,
-            CardGroup.DownloadTraffic,
-            CardGroup.Debug,
-            CardGroup.Connections,
-            CardGroup.SystemProxy,
-            CardGroup.ClashMode,
-            CardGroup.Profiles,
-        ),
-    val showCardSettingsDialog: Boolean = false,
+    val visibleCards: Set<CardGroup> = defaultVisible,
+    val cardOrder: List<CardGroup> = defaultOrder,
 ) {
-    data class DeprecatedNote(val message: String, val migrationLink: String?)
+    data class DeprecatedNote(
+        val message: String,
+        val migrationLink: String?,
+    )
 }
 
 // DashboardViewModel now only uses UiEvent for all events
@@ -119,6 +117,7 @@ class DashboardViewModel :
     private val _serviceStatus = MutableStateFlow(Status.Stopped)
     val serviceStatus: StateFlow<Status> = _serviceStatus.asStateFlow()
 
+    private val traffic = TrafficHistory()
     internal val commandClient =
         CommandClient(
             viewModelScope,
@@ -136,7 +135,14 @@ class DashboardViewModel :
 
         // Calculate visible items (all items minus disabled)
         val allItems = CardGroup.values().toSet()
-        val visibleCards = allItems - disabledItems
+        val visibleCards =
+            if (Settings.dashboardItemOrder.isBlank() &&
+                disabledItems.isEmpty()
+            ) {
+                defaultVisible
+            } else {
+                allItems - disabledItems
+            }
 
         return DashboardUiState(
             cardOrder = savedOrder,
@@ -149,6 +155,7 @@ class DashboardViewModel :
         ProfileManager.registerCallback(::onProfilesChanged)
 
         viewModelScope.launch {
+            var previousServerId: Long? = null
             combine(
                 AppLifecycleObserver.isForeground,
                 RemoteControlManager.remoteServer,
@@ -156,11 +163,33 @@ class DashboardViewModel :
                 _serviceStatus,
             ) { foreground, remoteServer, remoteConnected, status ->
                 SessionTarget(
-                    connect = foreground &&
-                        if (remoteServer != null) remoteConnected else status == Status.Started,
+                    connect =
+                        foreground &&
+                            if (remoteServer != null) remoteConnected else status == Status.Started,
                     remoteServerId = remoteServer?.id,
                 )
             }.distinctUntilChanged().collect { target ->
+                if (previousServerId != target.remoteServerId) {
+                    previousServerId = target.remoteServerId
+                    traffic.clear()
+                    updateState {
+                        copy(
+                            trafficVisible = false,
+                            connectionsCount = 0,
+                            connectionsIn = "0",
+                            connectionsOut = "0",
+                            uplink = "0 B/s",
+                            downlink = "0 B/s",
+                            uplinkTotal = "0 B",
+                            downlinkTotal = "0 B",
+                            uplinkHistory = List(30) { 0f },
+                            downlinkHistory = List(30) { 0f },
+                            clashModes = emptyList(),
+                            selectedClashMode = "",
+                            clashModeVisible = false,
+                        )
+                    }
+                }
                 if (target.connect) {
                     commandClient.connect()
                 } else {
@@ -170,7 +199,10 @@ class DashboardViewModel :
         }
     }
 
-    private data class SessionTarget(val connect: Boolean, val remoteServerId: Long?)
+    private data class SessionTarget(
+        val connect: Boolean,
+        val remoteServerId: Long?,
+    )
 
     override fun onCleared() {
         super.onCleared()
@@ -238,8 +270,14 @@ class DashboardViewModel :
 
     fun toggleService() {
         when (currentState.serviceStatus) {
-            Status.Starting, Status.Started -> stopService()
-            Status.Stopped -> sendGlobalEvent(UiEvent.RequestStartService)
+            Status.Starting, Status.Started -> {
+                stopService()
+            }
+
+            Status.Stopped -> {
+                sendGlobalEvent(UiEvent.RequestStartService)
+            }
+
             else -> { /* Ignore while transitioning */ }
         }
     }
@@ -306,7 +344,6 @@ class DashboardViewModel :
     }
 
     fun editProfile(profile: Profile) {
-        updateState { copy(showProfilePickerSheet = false) }
         sendGlobalEvent(UiEvent.EditProfile(profile.id))
     }
 
@@ -383,7 +420,10 @@ class DashboardViewModel :
         }
     }
 
-    fun moveProfile(from: Int, to: Int) {
+    fun moveProfile(
+        from: Int,
+        to: Int,
+    ) {
         val currentProfiles = currentState.profiles.toMutableList()
 
         if (from < to) {
@@ -408,22 +448,6 @@ class DashboardViewModel :
         }
     }
 
-    fun showAddProfileSheet() {
-        updateState { copy(showAddProfileSheet = true) }
-    }
-
-    fun hideAddProfileSheet() {
-        updateState { copy(showAddProfileSheet = false) }
-    }
-
-    fun showProfilePickerSheet() {
-        updateState { copy(showProfilePickerSheet = true) }
-    }
-
-    fun hideProfilePickerSheet() {
-        updateState { copy(showProfilePickerSheet = false) }
-    }
-
     fun updateServiceStatus(status: Status) {
         viewModelScope.launch {
             _serviceStatus.emit(status)
@@ -431,11 +455,11 @@ class DashboardViewModel :
                 copy(
                     serviceStatus = status,
                     isStatusVisible =
-                    if (RemoteControlManager.remoteServer.value != null) {
-                        isStatusVisible
-                    } else {
-                        status == Status.Starting || status == Status.Started
-                    },
+                        if (RemoteControlManager.remoteServer.value != null) {
+                            isStatusVisible
+                        } else {
+                            status == Status.Starting || status == Status.Started
+                        },
                 )
             }
             handleServiceStatusChange(status)
@@ -583,8 +607,6 @@ class DashboardViewModel :
         }
     }
 
-    private val traffic = TrafficHistory()
-
     internal fun trafficSamples(range: Int) = traffic.samples(range)
 
     override fun updateStatus(status: StatusMessage) {
@@ -619,7 +641,10 @@ class DashboardViewModel :
         }
     }
 
-    override fun initializeClashMode(modeList: List<String>, currentMode: String) {
+    override fun initializeClashMode(
+        modeList: List<String>,
+        currentMode: String,
+    ) {
         viewModelScope.launch(Dispatchers.Main) {
             updateState {
                 copy(
@@ -648,18 +673,7 @@ class DashboardViewModel :
         }
     }
 
-    fun toggleCardSettingsDialog() {
-        updateState {
-            copy(showCardSettingsDialog = !showCardSettingsDialog)
-        }
-    }
-
     fun toggleCardVisibility(cardGroup: CardGroup) {
-        // Profiles card cannot be disabled
-        if (cardGroup == CardGroup.Profiles) {
-            return
-        }
-
         updateState {
             val newVisibleCards =
                 if (visibleCards.contains(cardGroup)) {
@@ -674,12 +688,6 @@ class DashboardViewModel :
                 saveItemOrder(cardOrder)
             }
             copy(visibleCards = newVisibleCards)
-        }
-    }
-
-    fun closeCardSettingsDialog() {
-        updateState {
-            copy(showCardSettingsDialog = false)
         }
     }
 
@@ -698,21 +706,13 @@ class DashboardViewModel :
         updateState {
             copy(
                 cardOrder = getDefaultItemOrder(),
-                visibleCards = CardGroup.values().toSet(),
+                visibleCards = defaultVisible,
             )
         }
     }
 
     // Helper functions for serialization
-    private fun getDefaultItemOrder() = listOf(
-        CardGroup.UploadTraffic,
-        CardGroup.DownloadTraffic,
-        CardGroup.Debug,
-        CardGroup.Connections,
-        CardGroup.SystemProxy,
-        CardGroup.ClashMode,
-        CardGroup.Profiles,
-    )
+    private fun getDefaultItemOrder() = defaultOrder
 
     private fun loadItemOrder(): List<CardGroup> {
         val savedOrder = Settings.dashboardItemOrder
@@ -726,7 +726,7 @@ class DashboardViewModel :
 
             for (i in 0 until jsonArray.length()) {
                 val itemName = jsonArray.getString(i)
-                stringToCardGroup(itemName)?.let { order.add(it) }
+                stringToCardGroup(itemName)?.let { if (it !in order) order.add(it) }
             }
 
             // Add any new items that aren't in the saved order
@@ -751,25 +751,23 @@ class DashboardViewModel :
 
     private fun loadDisabledItems(): Set<CardGroup> {
         val savedDisabled = Settings.dashboardDisabledItems
-        // Filter out Profiles from disabled items (it cannot be disabled)
-        return savedDisabled.mapNotNull { stringToCardGroup(it) }
-            .filter { it != CardGroup.Profiles }
+        return savedDisabled
+            .mapNotNull { stringToCardGroup(it) }
             .toSet()
     }
 
     private fun saveDisabledItems(visibleCards: Set<CardGroup>) {
         val allItems = CardGroup.values().toSet()
-        // Always ensure Profiles is in visibleCards (cannot be disabled)
-        val actualVisibleCards = visibleCards + CardGroup.Profiles
-        val disabledItems = allItems - actualVisibleCards
+        val disabledItems = allItems - visibleCards
         Settings.dashboardDisabledItems = disabledItems.map { cardGroupToString(it) }.toSet()
     }
 
     private fun cardGroupToString(card: CardGroup): String = card.name
 
-    private fun stringToCardGroup(name: String): CardGroup? = try {
-        CardGroup.valueOf(name)
-    } catch (e: IllegalArgumentException) {
-        null
-    }
+    private fun stringToCardGroup(name: String): CardGroup? =
+        try {
+            CardGroup.valueOf(name)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
 }

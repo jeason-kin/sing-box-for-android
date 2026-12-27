@@ -8,7 +8,7 @@ class KinRouteTest {
     @Test fun waterMatchesPrototypeDuringSwipeAndRelease() {
         val water = Water(0)
         // Reference coordinates from docs/design/KinRoute.html, 400 × 60 viewBox.
-        val positions = mapOf(1 to 61.59269624665, 20 to 345.8599193946, 60 to 350.0, 68 to 314.6811197028, 99 to 150.7639649349)
+        val positions = mapOf(1 to 55.47501718817, 20 to 327.22426104712, 60 to 350.0, 68 to 314.6811197028, 99 to 150.16143050044)
         for (frame in 1..180) {
             val i = frame - 1
             val destination =
@@ -78,7 +78,7 @@ class KinRouteTest {
         val ui = Controls()
         ui.sample = true
         ui.navigate(2, 1)
-        ui.panel = Panel.Connection
+        ui.show(Panel.Range)
         ui.back()
         assertNull(ui.panel)
         assertEquals(1, ui.section)

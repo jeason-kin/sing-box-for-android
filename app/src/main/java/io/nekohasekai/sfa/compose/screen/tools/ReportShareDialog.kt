@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.jeziellago.compose.markdowntext.MarkdownText
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.DetailDialog
+import io.nekohasekai.sfa.compose.glass.DetailSwitch
 
 @Composable
 fun ReportShareDialog(
@@ -33,11 +35,11 @@ fun ReportShareDialog(
     var includeConfig by remember { mutableStateOf(false) }
     var includeLog by remember { mutableStateOf(true) }
     var useAgeEncryption by remember { mutableStateOf(false) }
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.report_share)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (hasLog) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -47,7 +49,7 @@ fun ReportShareDialog(
                             stringResource(R.string.report_with_log),
                             modifier = Modifier.weight(1f),
                         )
-                        Switch(checked = includeLog, onCheckedChange = { includeLog = it })
+                        DetailSwitch(checked = includeLog, onCheckedChange = { includeLog = it })
                     }
                 }
                 if (hasConfig) {
@@ -59,16 +61,17 @@ fun ReportShareDialog(
                             stringResource(R.string.report_with_config),
                             modifier = Modifier.weight(1f),
                         )
-                        Switch(checked = includeConfig, onCheckedChange = { includeConfig = it })
+                        DetailSwitch(checked = includeConfig, onCheckedChange = { includeConfig = it })
                     }
                 }
                 if (hasConfig || hasLog) {
                     Text(
-                        text = if (hasLog) {
-                            stringResource(R.string.report_share_privacy_warning)
-                        } else {
-                            stringResource(R.string.report_share_privacy_warning_config)
-                        },
+                        text =
+                            if (hasLog) {
+                                stringResource(R.string.report_share_privacy_warning)
+                            } else {
+                                stringResource(R.string.report_share_privacy_warning_config)
+                            },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 16.dp),
@@ -82,13 +85,14 @@ fun ReportShareDialog(
                         stringResource(R.string.report_with_age_encryption),
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(checked = useAgeEncryption, onCheckedChange = { useAgeEncryption = it })
+                    DetailSwitch(checked = useAgeEncryption, onCheckedChange = { useAgeEncryption = it })
                 }
                 MarkdownText(
                     markdown = stringResource(R.string.report_age_encryption_description),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
+                    style =
+                        MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                 )
             }
         },

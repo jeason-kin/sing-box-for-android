@@ -1,6 +1,5 @@
 package io.nekohasekai.sfa.compose.screen.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,12 +14,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.github.sagernet.libghostty.extras.GhosttyThemeStore
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.DetailItem
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.database.Settings
@@ -54,9 +52,10 @@ fun TailscaleThemePickerScreen(
     var themes by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(Unit) {
-        themes = withContext(Dispatchers.IO) {
-            GhosttyThemeStore.listThemes(context, isDark)
-        }
+        themes =
+            withContext(Dispatchers.IO) {
+                GhosttyThemeStore.listThemes(context, isDark)
+            }
         if (selectedTheme !in themes) {
             selectedTheme = GhosttyThemeStore.defaultTheme(isDark)
             if (isDark) {
@@ -67,14 +66,15 @@ fun TailscaleThemePickerScreen(
         }
     }
 
-    val filteredThemes = if (searchQuery.isBlank()) {
-        themes
-    } else {
-        themes.filter { it.contains(searchQuery, ignoreCase = true) }
-    }
+    val filteredThemes =
+        if (searchQuery.isBlank()) {
+            themes
+        } else {
+            themes.filter { it.contains(searchQuery, ignoreCase = true) }
+        }
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = {
                 Text(
                     if (isDark) {
@@ -95,10 +95,10 @@ fun TailscaleThemePickerScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(top = scaffoldPadding.calculateTopPadding()),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(top = scaffoldPadding.calculateTopPadding()),
     ) {
         SearchBarDefaults.InputField(
             query = searchQuery,
@@ -106,9 +106,10 @@ fun TailscaleThemePickerScreen(
             onSearch = {},
             expanded = false,
             onExpandedChange = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = { Text(stringResource(R.string.tailscale_terminal_search_themes)) },
             leadingIcon = {
                 Icon(Icons.Default.Search, contentDescription = null)
@@ -117,12 +118,13 @@ fun TailscaleThemePickerScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                bottom = scaffoldPadding.calculateBottomPadding() + 16.dp,
-            ),
+            contentPadding =
+                PaddingValues(
+                    bottom = scaffoldPadding.calculateBottomPadding() + 16.dp,
+                ),
         ) {
             items(filteredThemes) { theme ->
-                ListItem(
+                DetailItem(
                     headlineContent = { Text(theme) },
                     leadingContent = {
                         RadioButton(
@@ -130,14 +132,15 @@ fun TailscaleThemePickerScreen(
                             onClick = null,
                         )
                     },
-                    modifier = Modifier.clickable {
-                        selectedTheme = theme
-                        if (isDark) {
-                            Settings.tailscaleSSHDarkTheme = theme
-                        } else {
-                            Settings.tailscaleSSHLightTheme = theme
-                        }
-                    },
+                    modifier =
+                        Modifier.clickable {
+                            selectedTheme = theme
+                            if (isDark) {
+                                Settings.tailscaleSSHDarkTheme = theme
+                            } else {
+                                Settings.tailscaleSSHLightTheme = theme
+                            }
+                        },
                 )
             }
         }

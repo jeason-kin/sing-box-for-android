@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -51,11 +52,11 @@ internal suspend fun Context.readPaper() =
         val image = if (file.exists()) BitmapFactory.decodeFile(file.path) else null
         with(prefs()) {
             Paper(
-                getInt("wall", 0).takeIf { it != 5 || image != null } ?: 0,
-                getFloat("x", .5f),
-                getFloat("y", .5f),
-                getFloat("zoom", 1f),
-                getFloat("blur", 0f),
+                getInt("wall", 0).takeIf { it in walls.indices || (it == 5 && image != null) } ?: 0,
+                getFloat("x", .5f).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .5f,
+                getFloat("y", .5f).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .5f,
+                getFloat("zoom", 1f).takeIf { it.isFinite() }?.coerceIn(1f, 2.5f) ?: 1f,
+                getFloat("blur", 0f).takeIf { it.isFinite() }?.coerceIn(0f, 14f) ?: 0f,
                 image,
             )
         }
@@ -139,13 +140,29 @@ internal fun WallpaperEditor(
         }
 
     fun choose() = pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(10.dp)) {
+    val w = layout
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(500, easing = panelCurve)) }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(
+            horizontal = if (w.split) w.gutter else 10.dp,
+            vertical =
+                if (w.tiny) {
+                    6.dp
+                } else if (w.tablet) {
+                    24.dp
+                } else {
+                    12.dp
+                },
+        ),
+    ) {
+        val panelWidth = minOf(maxWidth, if (w.tablet) 440.dp else maxWidth)
         Box(
-            Modifier.fillMaxWidth().weight(1f).pointerInput(bg.photo, paper.zoom) {
+            Modifier.fillMaxSize().pointerInput(bg.photo, paper.zoom, bg.viewport) {
                 if (paper.custom) {
                     detectDragGestures { _, delta ->
-                        val dx = bg.photo.width * bg.scale - bg.viewport.width * 1.04f
-                        val dy = bg.photo.height * bg.scale - bg.viewport.height * 1.06f
+                        val dx = bg.photo.width * bg.scale - bg.viewport.width * (if (w.tablet) 1.08f else 1.04f)
+                        val dy = bg.photo.height * bg.scale - bg.viewport.height * (if (w.tablet) 1.08f else 1.06f)
                         val p = latest
                         preview(
                             p.copy(
@@ -156,7 +173,7 @@ internal fun WallpaperEditor(
                     }
                 }
             },
-            contentAlignment = Alignment.BottomCenter,
+            contentAlignment = if (w.split) Alignment.BottomStart else Alignment.TopCenter,
         ) {
             if (paper.custom) {
                 Label(
@@ -172,16 +189,28 @@ internal fun WallpaperEditor(
             }
         }
         Glass(
-            Modifier.fillMaxWidth().heightIn(
-                max =
-                    with(androidx.compose.ui.platform.LocalDensity.current) {
-                        (bg.viewport.height * .72f).toDp()
+            Modifier
+                .align(
+                    if (w.split) {
+                        Alignment.CenterEnd
+                    } else if (w.tiny) {
+                        Alignment.Center
+                    } else {
+                        Alignment.BottomCenter
                     },
-            ),
+                ).width(panelWidth)
+                .heightIn(max = if (w.tiny) maxHeight else w.height * .77f)
+                .graphicsLayer {
+                    if (w.split) {
+                        translationX = (1 - enter.value) * size.width * 1.1f
+                    } else {
+                        translationY = (1 - enter.value) * size.height
+                    }
+                }.pointerInput(Unit) { awaitPointerEventScope { while (true)awaitPointerEvent() } },
             34.dp,
             Finish.Paper,
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(17.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(if (w.tablet) 22.dp else 17.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     RoundAction(Glyph.Close, "取消", 35) { close(false) }
                     Label("更换背景", 19, weight = 600)

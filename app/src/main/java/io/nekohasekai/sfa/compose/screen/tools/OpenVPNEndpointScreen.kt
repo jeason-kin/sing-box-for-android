@@ -23,8 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,17 +47,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.base.UiEvent
 import io.nekohasekai.sfa.compose.component.qr.QRCodeDialog
+import io.nekohasekai.sfa.compose.glass.DetailButton
+import io.nekohasekai.sfa.compose.glass.DetailCard
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.theme.LocalStatusColors
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
@@ -80,7 +78,7 @@ fun OpenVPNEndpointScreen(
     val endpoint = state.endpoints.firstOrNull { it.endpointTag == endpointTag }
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = {
                 Text(
                     if (state.endpoints.size <= 1) {
@@ -119,21 +117,23 @@ fun OpenVPNEndpointScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(scaffoldPadding)
-            .padding(vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(scaffoldPadding)
+                .padding(vertical = 8.dp),
     ) {
         SectionHeader(stringResource(R.string.endpoint_status))
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+        DetailCard(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -164,12 +164,14 @@ fun OpenVPNEndpointScreen(
                         TunnelInfoRow(tunnelInfo.mtu.toString(), stringResource(R.string.endpoint_mtu))
                     }
                     if (tunnelInfo.connectedSince > 0) {
-                        val connectedText = DateUtils.getRelativeTimeSpanString(
-                            tunnelInfo.connectedSince * 1000,
-                            System.currentTimeMillis(),
-                            DateUtils.MINUTE_IN_MILLIS,
-                            0,
-                        ).toString()
+                        val connectedText =
+                            DateUtils
+                                .getRelativeTimeSpanString(
+                                    tunnelInfo.connectedSince * 1000,
+                                    System.currentTimeMillis(),
+                                    DateUtils.MINUTE_IN_MILLIS,
+                                    0,
+                                ).toString()
                         TunnelInfoRow(connectedText, stringResource(R.string.endpoint_connected))
                     }
                 }
@@ -179,13 +181,15 @@ fun OpenVPNEndpointScreen(
         if (challenge != null && (challenge.kind == "open-url" || challenge.kind == "credentials" || challenge.kind == "secret")) {
             Spacer(modifier = Modifier.height(16.dp))
             SectionHeader(stringResource(R.string.endpoint_authentication))
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
+            DetailCard(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -278,11 +282,12 @@ private fun ColumnScope.ChallengeContent(
         Text(
             String.format(Locale.US, "%d:%02d", remainingSeconds / 60, remainingSeconds % 60),
             style = MaterialTheme.typography.labelLarge,
-            color = if (expired) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.tertiary
-            },
+            color =
+                if (expired) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
         )
     }
     if (challenge.kind == "credentials") {
@@ -292,10 +297,11 @@ private fun ColumnScope.ChallengeContent(
             label = { Text(stringResource(R.string.endpoint_username)) },
             singleLine = true,
             enabled = editable,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-            ),
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                ),
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
@@ -314,17 +320,18 @@ private fun ColumnScope.ChallengeContent(
     } else {
         SecretField(challenge, secret, { secret = it }, editable)
     }
-    Button(
+    DetailButton(
         onClick = {
             scope.launch {
                 submitting = true
-                val message = viewModel.submitChallengeResponse(
-                    endpointTag = endpointTag,
-                    challengeID = challenge.id,
-                    username = if (challenge.kind == "credentials") username else "",
-                    password = if (challenge.kind == "credentials") password else "",
-                    secret = secret,
-                )
+                val message =
+                    viewModel.submitChallengeResponse(
+                        endpointTag = endpointTag,
+                        challengeID = challenge.id,
+                        username = if (challenge.kind == "credentials") username else "",
+                        password = if (challenge.kind == "credentials") password else "",
+                        secret = secret,
+                    )
                 submitting = false
                 if (message != null) {
                     viewModel.sendGlobalEvent(UiEvent.ErrorMessage(message))
@@ -355,19 +362,21 @@ private fun SecretField(
         },
         singleLine = true,
         enabled = enabled,
-        visualTransformation = if (challenge.echo) {
-            VisualTransformation.None
-        } else {
-            PasswordVisualTransformation()
-        },
-        keyboardOptions = if (challenge.echo) {
-            KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-            )
-        } else {
-            KeyboardOptions(keyboardType = KeyboardType.Password)
-        },
+        visualTransformation =
+            if (challenge.echo) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+        keyboardOptions =
+            if (challenge.echo) {
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                )
+            } else {
+                KeyboardOptions(keyboardType = KeyboardType.Password)
+            },
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -383,7 +392,10 @@ private fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun StateRow(state: String, stateText: String) {
+private fun StateRow(
+    state: String,
+    stateText: String,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -400,10 +412,11 @@ private fun StateRow(state: String, stateText: String) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(stateColor(state)),
+                modifier =
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(stateColor(state)),
             )
             Text(
                 stateText,
@@ -415,7 +428,10 @@ private fun StateRow(state: String, stateText: String) {
 }
 
 @Composable
-private fun TunnelInfoRow(value: String, label: String) {
+private fun TunnelInfoRow(
+    value: String,
+    label: String,
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             value,
@@ -430,9 +446,10 @@ private fun TunnelInfoRow(value: String, label: String) {
 }
 
 @Composable
-private fun stateColor(state: String): Color = when (state) {
-    "connected" -> LocalStatusColors.current.good
-    "connecting" -> LocalStatusColors.current.medium
-    "auth-pending", "error" -> LocalStatusColors.current.bad
-    else -> Color.Gray
-}
+private fun stateColor(state: String): Color =
+    when (state) {
+        "connected" -> LocalStatusColors.current.good
+        "connecting" -> LocalStatusColors.current.medium
+        "auth-pending", "error" -> LocalStatusColors.current.bad
+        else -> Color.Gray
+    }

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.UsbOff
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -33,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.nekohasekai.libbox.Libbox
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.DetailCard
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.usbip.ProvidedDevice
@@ -87,7 +87,7 @@ fun USBIPServerScreen(
     val attach = rememberUsbAttacher(serverTag)
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = {
                 Text(
                     if (state.servers.size <= 1) {
@@ -113,12 +113,12 @@ fun USBIPServerScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(scaffoldPadding)
-            .padding(vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(scaffoldPadding)
+                .padding(vertical = 8.dp),
     ) {
         if (server == null) {
             Text(
@@ -148,10 +148,11 @@ fun USBIPServerScreen(
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 24.dp),
             )
         } else {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+            DetailCard(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 Column {
@@ -173,7 +174,10 @@ fun USBIPServerScreen(
 }
 
 @Composable
-private fun AddDeviceMenu(provided: List<ProvidedDevice>, onPick: (android.hardware.usb.UsbDevice) -> Unit) {
+private fun AddDeviceMenu(
+    provided: List<ProvidedDevice>,
+    onPick: (android.hardware.usb.UsbDevice) -> Unit,
+) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -221,32 +225,40 @@ private fun AddDeviceMenu(provided: List<ProvidedDevice>, onPick: (android.hardw
 }
 
 @Composable
-private fun DeviceItem(row: UsbDeviceRow, onOpen: () -> Unit, onDetach: (String) -> Unit) {
+private fun DeviceItem(
+    row: UsbDeviceRow,
+    onOpen: () -> Unit,
+    onDetach: (String) -> Unit,
+) {
     val (label, tone) = stateInfo(row)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clickable(enabled = row.deviceData != null, onClick = onOpen)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(enabled = row.deviceData != null, onClick = onOpen)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(toneColor(tone)),
+                modifier =
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(toneColor(tone)),
             )
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -271,10 +283,11 @@ private fun DeviceItem(row: UsbDeviceRow, onOpen: () -> Unit, onDetach: (String)
         }
         if (row.providedDeviceId != null) {
             Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(52.dp)
-                    .clickable { onDetach(row.providedDeviceId) },
+                modifier =
+                    Modifier
+                        .fillMaxHeight()
+                        .width(52.dp)
+                        .clickable { onDetach(row.providedDeviceId) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -306,14 +319,18 @@ private fun stateInfo(row: UsbDeviceRow): Pair<String, Tone> {
 }
 
 @Composable
-private fun toneColor(tone: Tone): Color = when (tone) {
-    Tone.GOOD -> Color(0xFF4CAF50)
-    Tone.MEDIUM -> MaterialTheme.colorScheme.primary
-    Tone.BAD -> MaterialTheme.colorScheme.error
-    Tone.NEUTRAL -> Color.Gray
-}
+private fun toneColor(tone: Tone): Color =
+    when (tone) {
+        Tone.GOOD -> Color(0xFF4CAF50)
+        Tone.MEDIUM -> MaterialTheme.colorScheme.primary
+        Tone.BAD -> MaterialTheme.colorScheme.error
+        Tone.NEUTRAL -> Color.Gray
+    }
 
-private fun mergeRows(server: UsbipServerData, provided: List<ProvidedDevice>): List<UsbDeviceRow> {
+private fun mergeRows(
+    server: UsbipServerData,
+    provided: List<ProvidedDevice>,
+): List<UsbDeviceRow> {
     val providedByBusId =
         provided.filter { it.state == ProvidedDeviceState.READY && it.busId != null }.associateBy { it.busId!! }
     val matched = HashSet<String>()

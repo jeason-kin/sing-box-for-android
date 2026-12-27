@@ -11,62 +11,97 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.nekohasekai.sfa.BuildConfig
 import io.nekohasekai.sfa.R
-import io.nekohasekai.sfa.database.Settings
+import io.nekohasekai.sfa.compose.screen.dashboard.ImportPrompt
+import io.nekohasekai.sfa.compose.screen.tools.OutboundPickerViewModel
 
 @Composable
-private fun Option(
+internal fun Option(
     label: String,
     icon: Glyph?,
     value: String = "",
     toggle: Boolean? = null,
     tray: Boolean = false,
+    iconId: String? = null,
+    hold: (() -> Unit)? = null,
     action: () -> Unit,
 ) {
+    val w = layout
     val bg = scene
-    val color =
-        when (icon) {
-            Glyph.File -> Color(0xffff8c22)
-            Glyph.Tools -> Color(0xff6549f6)
-            Glyph.Activity -> Color(0xff009688)
-            Glyph.Info -> Color(0xff5b7195)
-            else -> Color(0xff1468ff)
+    val colors =
+        when (label) {
+            "终端设置", "Tailscale 终端", "网络工具", "诊断报告", "终端设置", "运行日志" -> listOf(Color(0xffaa88ff), Color(0xff6455ed))
+            "配置文件", "添加订阅", "订阅链接", "导入或新建", "应用设置" -> listOf(Color(0xffffd05e), Color(0xfff68224))
+            "远程控制", "内核与数据", "配置覆写", "开机恢复连接" -> listOf(Color(0xff24d4c2), Color(0xff009986))
+            else -> listOf(Color(0xff418bff), Color(0xff0061e8))
         }
     Row(
-        Modifier.fillMaxWidth().height(if (tray) 60.dp else 70.dp).tap(action = action),
-        Arrangement.spacedBy(13.dp),
+        Modifier
+            .fillMaxWidth()
+            .height(if (tray) 60.dp else 64.dp)
+            .tap(hold = hold, action = action),
+        Arrangement.spacedBy(if (w.width <= 375.dp) 8.dp else 12.dp),
         Alignment.CenterVertically,
     ) {
         val size = if (tray) 38.dp else 35.dp
-        if (icon == null) {
+        val custom =
+            androidx.compose.runtime.remember(iconId) {
+                iconId?.let { id ->
+                    io.nekohasekai.sfa.compose.util.icons.MaterialIconsLibrary.getAllIcons().find {
+                        it.id ==
+                            id
+                    }
+                }
+            }
+        if (custom != null) {
+            androidx.compose.material3.Icon(custom.icon, custom.label, Modifier.size(size), tint = bg.blue)
+        } else if (icon == null) {
             Brand(size)
         } else {
             Box(
-                Modifier.size(size).background(if (tray) color else bg.milk, RoundedCornerShape(13.dp)),
+                Modifier
+                    .size(
+                        size,
+                    ).background(Brush.linearGradient(colors), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Mark(icon, 21, if (tray) Color.White else bg.blue)
+                Mark(icon, 21, Color.White)
             }
         }
-        Label(label, 16, weight = 600, modifier = Modifier.weight(1f))
+        Label(label, if (w.width <= 375.dp && !tray) 14 else 16, weight = 600, modifier = Modifier.weight(1f))
         if (toggle != null) {
             Toggle(toggle)
         } else {
-            if (value.isNotEmpty()) Label(value, 13, bg.sub, 400, Modifier.widthIn(max = 112.dp))
+            if (value.isNotEmpty()) Label(value, 13, bg.sub, 400, Modifier.widthIn(max = if (w.width <= 360.dp) 78.dp else 112.dp))
             Mark(Glyph.Next, 16, bg.sub)
         }
     }
 }
 
 @Composable
-internal fun GroupTitle(label: String) =
-    Label(label, 14, modifier = Modifier.fillMaxWidth().padding(start = 10.dp, top = 20.dp, bottom = 10.dp))
+internal fun GroupTitle(
+    label: String,
+    initial: Boolean = false,
+) = AdaptiveInk { ink ->
+    Label(
+        label,
+        14,
+        weight = 600,
+        modifier =
+            ink.fillMaxWidth().padding(
+                start = 10.dp,
+                top = if (initial) 0.dp else 16.dp,
+                bottom = 8.dp,
+            ),
+    )
+}
 
 @Composable
-private fun Section(content: @Composable ColumnScope.() -> Unit) {
-    Glass(Modifier.fillMaxWidth(), finish = Finish.List) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), content = content)
+internal fun Section(content: @Composable ColumnScope.() -> Unit) {
+    Glass(Modifier.fillMaxWidth(), 28.dp, Finish.List) {
+        Column(Modifier.padding(horizontal = (layout.width * .03f).coerceIn(15.dp, 25.dp), vertical = 3.dp), content = content)
     }
 }
 
@@ -75,43 +110,99 @@ internal fun SettingsPage(
     ui: Controls,
     model: Model,
     theme: () -> Unit,
+    actions: Actions,
 ) {
-    var boot by remember(ui.sample) { mutableStateOf(ui.sample || Settings.resumeOnBoot) }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 18.dp)
-            .padding(bottom = 98.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(top = 10.dp, bottom = 20.dp),
-    ) {
+    val local = model.remoteName == null
+    var boot by remember(ui.sample, local) { mutableStateOf(ui.sample || (local && actions.loadBoot())) }
+    val w = layout
+    Hub(tools = false, first = {
+        GroupTitle("网络与配置", initial = true)
         Section {
-            Option("配置文件", Glyph.File, model.profile?.name ?: "未添加") { ui.panel = Panel.Profiles }
-            Rule(50)
-            TailscaleRow(model, 71, ui::auth)
-            Rule(50)
-            Option("服务模式", Glyph.Shield, if (model.vpn) "VPN" else "仅代理") { ui.panel = Panel.Service }
-            Rule(50)
-            Option("开机自动启动", Glyph.Power, toggle = boot) {
-                boot = !boot
-                if (!ui.sample) Settings.resumeOnBoot = boot
+            if (local) {
+                Option("配置文件", Glyph.File, model.profile?.name ?: "未添加") { ui.open(Page.Profiles) }
+                Rule(50)
+                TailscaleRow(model, 64, ui::auth, w.width <= 375.dp)
+                Rule(50)
+                Option("服务模式", Glyph.Shield, if (model.vpn) "VPN" else "仅代理") { ui.show(Panel.Service) }
+                Rule(50)
+                Option("配置覆写", Glyph.Tools, "分应用代理") { actions.openRoute("settings/profile_override") }
+                Rule(50)
+            }
+            Option("远程控制", Glyph.Nodes, model.remoteName ?: "本机") { ui.open(Page.Remote) }
+        }
+        if (local) {
+            GroupTitle("服务与系统")
+            Section {
+                Option("开机恢复连接", Glyph.Power, toggle = boot) {
+                    boot = !boot
+                    if (!ui.sample) actions.saveBoot(boot)
+                }
+                Rule(50)
+                Option("服务设置", Glyph.Shield) { actions.openRoute("settings/service") }
+                Rule(50)
+                Option("系统权限", Glyph.Shield) { ui.open(Page.Permissions) }
+                Rule(50)
+                Option("内核与数据", Glyph.Grid) { actions.openRoute("settings/core") }
+                Rule(50)
+                Option("特权设置", Glyph.Smart) { actions.openRoute("settings/privilege") }
             }
         }
-        GroupTitle("显示与工具")
+    }) {
+        GroupTitle("外观与应用", initial = w.split)
         Section {
-            Option("背景图片", Glyph.Picture, wallNames[scene.paper.id]) { ui.panel = Panel.Paper }
+            Option("背景图片", Glyph.Picture, wallNames[scene.paper.id]) { ui.show(Panel.Paper) }
             Rule(50)
-            Option("图标与快捷开关", null) { ui.panel = Panel.Icons }
+            Option("图标与快捷开关", null) { ui.show(Panel.Icons) }
             Rule(50)
             Option("深色模式", Glyph.Moon, toggle = scene.dark, action = theme)
+            if (local) {
+                Rule(50)
+                Option("首页卡片", Glyph.Home) { ui.open(Page.Cards) }
+                Rule(50)
+                Option("应用设置", Glyph.Settings) { actions.openRoute("settings/app") }
+            }
+        }
+        GroupTitle("工具与诊断")
+        Section {
+            Option("网络工具", Glyph.Tools) { ui.open(Page.Tools) }
             Rule(50)
-            Option("网络工具", Glyph.Tools) { ui.panel = Panel.Tools }
-            Rule(50)
-            Option("运行日志", Glyph.Activity) { ui.navigate(2, 2) }
+            Option("运行日志", Glyph.Activity) { ui.open(Page.Logs) }
+            if (local) {
+                Rule(50)
+                Option("诊断报告", Glyph.File) { ui.open(Page.Reports) }
+            }
         }
         GroupTitle("关于")
         Section {
-            Option("KinRoute", Glyph.Grid, BuildConfig.VERSION_NAME) { ui.panel = Panel.About }
+            Option("KinRoute", Glyph.Info, BuildConfig.VERSION_NAME) { ui.open(Page.About) }
+        }
+    }
+}
+
+@Composable
+internal fun Hub(
+    tools: Boolean,
+    first: @Composable () -> Unit,
+    second: @Composable () -> Unit,
+) {
+    val w = layout
+    val inset = if (tools) (w.width * .04f).coerceIn(16.dp, 40.dp) else w.gutter
+    val top = if (tools) 8.dp else w.top
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = inset)
+            .padding(top = top, bottom = w.foot),
+    ) {
+        if (w.split) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f)) { first() }
+                Column(Modifier.weight(1f)) { second() }
+            }
+        } else {
+            first()
+            second()
         }
     }
 }
@@ -124,173 +215,170 @@ internal fun Sheet(
     ui: Controls,
     model: Model,
     actions: Actions,
+    prompt: ImportPrompt?,
+) {
+    val dismiss = prompt?.cancel ?: ui::back
+    val bg = scene
+    Tray(if (panel == Panel.ConfirmImport) prompt?.title ?: panel.title else panel.title, dismiss, panel == Panel.Icons) {
+        when (panel) {
+            Panel.Source -> {
+                listOf("普通节点订阅", "远程配置").forEachIndexed { i, title ->
+                    Choice(title, ui.optionDraft.ordinary == (i == 0)) {
+                        ui.optionDraft = ui.optionDraft.copy(ordinary = i == 0)
+                        ui.back()
+                    }
+                }
+            }
+
+            Panel.Filter, Panel.Sort, Panel.CloseOne, Panel.CloseAll -> {
+                ConnectionMenu(panel, ui, model)
+            }
+
+            Panel.Level, Panel.LogMenu, Panel.ClearLogs -> {
+                LogMenu(panel, ui, model)
+            }
+
+            Panel.More -> {
+                Option("背景图片", Glyph.Picture, wallNames[bg.paper.id], tray = true) { ui.show(Panel.Paper) }
+                Option("图标与快捷开关", null, tray = true) { ui.show(Panel.Icons) }
+                if (model.remoteName == null) {
+                    Option("配置文件", Glyph.File, model.profile?.name ?: "未添加", tray = true) { ui.open(Page.Profiles) }
+                }
+                Option("网络工具", Glyph.Tools, tray = true) { ui.open(Page.Tools) }
+                Option("运行日志", Glyph.Activity, tray = true) { ui.open(Page.Logs) }
+                Option("远程控制", Glyph.Nodes, model.remoteName ?: "本机", tray = true) { ui.open(Page.Remote) }
+                Option("关于 KinRoute", Glyph.Info, tray = true) { ui.open(Page.About) }
+                if (ui.sample) {
+                    Option("退出示例", Glyph.Back, tray = true) {
+                        ui.sample = false
+                        ui.navigate(0)
+                    }
+                }
+            }
+
+            Panel.Icons -> {
+                IconPair(model.online)
+            }
+
+            Panel.Discard -> {
+                Option("继续编辑", Glyph.Back, tray = true, action = ui::back)
+                Option("放弃修改", Glyph.Trash, tray = true, action = ui::discard)
+            }
+
+            Panel.ConfirmImport -> {
+                requireNotNull(prompt)
+                Label(prompt.message, 16, lines = Int.MAX_VALUE)
+                Option("取消", Glyph.Back, tray = true, action = prompt.cancel)
+                Option("确认导入", Glyph.Check, tray = true, action = prompt.confirm)
+            }
+
+            Panel.Message -> {
+                Label(ui.message, 16, lines = Int.MAX_VALUE)
+                Option("知道了", Glyph.Check, tray = true, action = ui::back)
+            }
+
+            Panel.ProfileMenu, Panel.DeleteProfile -> {
+                ProfileMenu(ui, model, actions)
+            }
+
+            Panel.Outbound -> {
+                val vm: OutboundPickerViewModel = viewModel(key = "outbound-" + model.remoteName)
+                DisposableEffect(vm) {
+                    vm.connect()
+                    onDispose { vm.disconnect() }
+                }
+                val rows by vm.outbounds.collectAsState()
+
+                fun pick(tag: String) {
+                    ui.outbound = tag
+                    ui.back()
+                }
+                Choice("自动选择", ui.outbound.isEmpty()) { pick("") }
+                rows.forEach { row -> Choice(row.tag, ui.outbound == row.tag) { pick(row.tag) } }
+            }
+
+            Panel.Range -> {
+                ranges.forEachIndexed { i, text ->
+                    Choice(text, ui.range == i) {
+                        ui.range = i
+                        ui.back()
+                    }
+                }
+            }
+
+            Panel.Service -> {
+                listOf("VPN", "仅代理").forEachIndexed { i, text ->
+                    Choice(text, model.vpn == (i == 0)) {
+                        ui.back()
+                        if (ui.sample) {
+                            ui.demoVpn = i == 0
+                        } else if (model.vpn != (i == 0)) {
+                            model.profile?.let(actions.edit) ?: ui.add()
+                        }
+                    }
+                }
+                if (!ui.sample) Label("服务模式由当前配置决定。包含 TUN 入站时使用 VPN。选择另一模式可打开配置编辑器。", 14, bg.sub, lines = 5)
+            }
+
+            Panel.Paper -> {}
+        }
+    }
+}
+
+@Composable
+internal fun Tray(
+    title: String,
+    dismiss: () -> Unit,
+    icons: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val bg = scene
-    val icons = panel == Panel.Icons
-    val enter = remember(panel) { Animatable(0f) }
-    LaunchedEffect(panel) { enter.animateTo(1f, tween(350, easing = CubicBezierEasing(.18f, .8f, .2f, 1f))) }
-    Box(Modifier.fillMaxSize().background(Color(0x4203152d)).tap("关闭", 1f) { ui.panel = null })
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    val tablet = layout.tablet
+    val scroll = key(title) { rememberScrollState() }
+    val enter = remember(title) { Animatable(0f) }
+    LaunchedEffect(title) { enter.animateTo(1f, tween(500, easing = panelCurve)) }
+    Box(Modifier.fillMaxSize().background(Color(0x4203152d)).tap("关闭", 1f) { dismiss() })
+    BoxWithConstraints(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(if (tablet) 24.dp else 0.dp),
+        contentAlignment = if (tablet) Alignment.Center else Alignment.BottomCenter,
+    ) {
         Glass(
             Modifier
-                .widthIn(max = 600.dp)
+                .widthIn(max = if (tablet) 460.dp else 600.dp)
                 .fillMaxWidth()
-                .heightIn(max = maxHeight * .85f)
-                .graphicsLayer { translationY = (1 - enter.value) * size.height * .9f }
-                .offset(y = 34.dp)
-                .pointerInput(panel) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
-            38.dp,
+                .heightIn(max = if (tablet) maxHeight else (maxHeight - 32.dp).coerceAtLeast(0.dp))
+                .graphicsLayer {
+                    val t = enter.value
+                    translationY = (1 - t) * if (tablet) 52.dp.toPx() else size.height
+                    if (tablet) {
+                        alpha = t
+                        scaleX = .975f + .025f * t
+                        scaleY = scaleX
+                    }
+                }.offset(y = if (tablet) 0.dp else 34.dp)
+                .pointerInput(title) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
+            if (tablet) 34.dp else 38.dp,
             if (icons) Finish.Icon else Finish.Tray,
         ) {
             Column(
                 Modifier
-                    .navigationBarsPadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 23.dp)
-                    .padding(top = 10.dp, bottom = 73.dp),
+                    .verticalScroll(scroll)
+                    .padding(horizontal = if (tablet) 26.dp else 23.dp)
+                    .padding(top = if (tablet) 8.dp else 10.dp, bottom = if (tablet) 23.dp else 62.dp),
             ) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 4.dp).background(bg.ink.copy(.2f), CircleShape))
+                if (!tablet) Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 4.dp).background(bg.ink.copy(.2f), CircleShape))
                 Row(Modifier.fillMaxWidth().padding(top = 15.dp, bottom = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Label(panel.title, if (icons) 20 else 22, if (icons) Color.White else bg.ink, 600)
-                    RoundAction(Glyph.Close, "关闭", 34) { ui.panel = null }
+                    Label(title, if (icons) 20 else 22, if (icons) Color.White else bg.ink, 600)
+                    RoundAction(Glyph.Close, "关闭", if (tablet) 43 else 34) { dismiss() }
                 }
-                when (panel) {
-                    Panel.More -> {
-                        Option("背景图片", Glyph.Picture, wallNames[bg.paper.id], tray = true) { ui.panel = Panel.Paper }
-                        Option("图标与快捷开关", null, tray = true) { ui.panel = Panel.Icons }
-                        Option("配置文件", Glyph.File, model.profile?.name ?: "未添加", tray = true) { ui.panel = Panel.Profiles }
-                        Option("网络工具", Glyph.Tools, tray = true) { ui.panel = Panel.Tools }
-                        Option("运行日志", Glyph.Activity, tray = true) { ui.navigate(2, 2) }
-                        Option("关于 KinRoute", Glyph.Info, tray = true) { ui.panel = Panel.About }
-                        Advanced(ui, actions)
-                    }
-
-                    Panel.Tools -> {
-                        Option("节点测速", Glyph.Speed, tray = true) {
-                            ui.panel = null
-                            actions.test()
-                        }
-                        Option("实时流量", Glyph.Activity, tray = true) { ui.navigate(2) }
-                        Option("运行日志", Glyph.File, tray = true) { ui.navigate(2, 2) }
-                        Advanced(ui, actions)
-                    }
-
-                    Panel.Icons -> {
-                        IconPair(model.online)
-                    }
-
-                    Panel.Profiles -> {
-                        model.dash.profiles.forEach { profile ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 58.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                                Label(
-                                    profile.name,
-                                    16,
-                                    modifier =
-                                        Modifier
-                                            .weight(1f)
-                                            .tap {
-                                                ui.panel = null
-                                                actions.profile(profile)
-                                            }.padding(vertical = 16.dp),
-                                )
-                                if (profile == model.profile) Mark(Glyph.Check, 21, bg.blue)
-                                if (!ui.sample) {
-                                    if (profile.typed.canRefresh) {
-                                        if (model.dash.updatingProfileId == profile.id) {
-                                            Label("更新中", 13)
-                                        } else {
-                                            Mark(
-                                                if (model.dash.updatedProfileId == profile.id) Glyph.Check else Glyph.Refresh,
-                                                20,
-                                                bg.blue,
-                                                modifier = Modifier.tap("刷新订阅") { actions.refresh(profile) }.padding(8.dp),
-                                            )
-                                        }
-                                    }
-                                    Link("编辑", null) {
-                                        ui.panel = null
-                                        actions.edit(profile)
-                                    }
-                                }
-                            }
-                            profile.typed.subscriptionInformation.forEach { Label(it, 13, bg.sub, lines = 4) }
-                            Rule()
-                        }
-                        if (ui.sample) {
-                            Option("退出示例", Glyph.Back, tray = true) {
-                                ui.sample = false
-                                ui.navigate(0)
-                            }
-                        } else {
-                            Option("添加订阅", Glyph.Plus, tray = true) { ui.add() }
-                        }
-                        TailscaleRow(model, 78, ui::auth)
-                        Advanced(ui, actions)
-                    }
-
-                    Panel.Range -> {
-                        ranges.forEachIndexed { i, text ->
-                            Choice(text, ui.range == i) {
-                                ui.range = i
-                                ui.panel = null
-                            }
-                        }
-                    }
-
-                    Panel.Service -> {
-                        listOf("VPN", "仅代理").forEachIndexed { i, text ->
-                            Choice(text, model.vpn == (i == 0)) {
-                                ui.panel = null
-                                if (ui.sample) {
-                                    ui.demoVpn = i == 0
-                                } else if (model.vpn != (i == 0)) {
-                                    model.profile?.let(actions.edit) ?: ui.add()
-                                }
-                            }
-                        }
-                        if (!ui.sample) Label("服务模式由当前配置决定。包含 TUN 入站时使用 VPN。选择另一模式可打开配置编辑器。", 14, bg.sub, lines = 5)
-                    }
-
-                    Panel.About -> {
-                        Label("KinRoute  ${BuildConfig.VERSION_NAME}", 17, weight = 600)
-                        Label("基于 sing-box 的独立 Android 客户端。", 14, bg.sub, modifier = Modifier.padding(vertical = 16.dp), lines = 3)
-                        Advanced(ui, actions)
-                    }
-
-                    Panel.Connection -> {
-                        ui.detail.forEach { (key, value) ->
-                            Row(Modifier.padding(vertical = 12.dp)) {
-                                Label(key, 14, bg.sub, modifier = Modifier.width(94.dp))
-                                Label(value, 15, lines = 6)
-                            }
-                        }
-                    }
-
-                    Panel.Paper -> {}
-                }
+                content()
             }
         }
     }
 }
 
 @Composable
-private fun Advanced(
-    ui: Controls,
-    actions: Actions,
-) {
-    Option(if (ui.sample) "返回真实配置" else "高级管理", Glyph.Settings, tray = true) {
-        if (ui.sample) {
-            ui.sample = false
-            ui.navigate(0)
-        } else {
-            ui.panel = null
-            actions.advanced()
-        }
-    }
-}
-
-@Composable
-private fun Choice(
+internal fun Choice(
     text: String,
     selected: Boolean,
     click: () -> Unit,

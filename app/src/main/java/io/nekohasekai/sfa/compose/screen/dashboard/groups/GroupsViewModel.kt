@@ -58,6 +58,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         }
 
         viewModelScope.launch {
+            var previousServerId: Long? = null
             combine(
                 AppLifecycleObserver.isForeground,
                 RemoteControlManager.remoteServer,
@@ -70,6 +71,10 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
                     remoteServerId = remoteServer?.id,
                 )
             }.distinctUntilChanged().collect { target ->
+                if (previousServerId != target.remoteServerId) {
+                    previousServerId = target.remoteServerId
+                    updateState { GroupsUiState() }
+                }
                 if (target.connect) {
                     if (isUsingSharedClient) {
                         commandClient.addHandler(this@GroupsViewModel)

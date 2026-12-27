@@ -43,6 +43,7 @@ data class QRScanUiState(
     val isLoading: Boolean = true,
     val useFrontCamera: Boolean = false,
     val torchEnabled: Boolean = false,
+    val hasFlash: Boolean = false,
     val useVendorAnalyzer: Boolean = true,
     val vendorAnalyzerAvailable: Boolean = false,
     val qrsMode: Boolean = false,
@@ -109,7 +110,6 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
     private fun handleScanSuccess(rawValue: String) {
         if (imageAnalysis == null || _uiState.value.errorMessage != null || rawValue == lastRejectedQRCode) return
 
-        Log.d(TAG, "Scanned: ${rawValue.take(100)}...")
         val qrsPayload = extractQRSPayload(rawValue)
         Log.d(TAG, "extractQRSPayload result: ${qrsPayload?.size ?: "null"}")
         if (qrsPayload != null) {
@@ -191,6 +191,7 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
         val analysis = imageAnalysis ?: return
 
         provider.unbindAll()
+        _uiState.update { it.copy(torchEnabled = false, hasFlash = false) }
 
         val cameraSelector = if (_uiState.value.useFrontCamera) {
             CameraSelector.DEFAULT_FRONT_CAMERA
@@ -206,7 +207,7 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
                 analysis,
             )
             val maxZoom = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f
-            _uiState.update { it.copy(maxZoomRatio = maxZoom, zoomRatio = 1f) }
+            _uiState.update { it.copy(maxZoomRatio = maxZoom, zoomRatio = 1f, hasFlash = camera?.cameraInfo?.hasFlashUnit() == true) }
         } catch (e: Exception) {
             _uiState.update { it.copy(errorMessage = e.message, isLoading = false) }
         }
@@ -224,6 +225,7 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleTorch() {
+        if (!_uiState.value.hasFlash) return
         val newTorchState = !_uiState.value.torchEnabled
         camera?.cameraControl?.enableTorch(newTorchState)
         _uiState.update { it.copy(torchEnabled = newTorchState) }
@@ -380,6 +382,10 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
     private fun processQRCode(value: String) {
         try {
             val uri = Uri.parse(value)
+            if (uri.scheme == "https" && !uri.host.isNullOrBlank()) {
+                _uiState.update { it.copy(result = QRScanResult.RemoteProfile(uri)) }
+                return
+            }
             require(uri.scheme in setOf("sing-box", "kinroute") && uri.host == "import-remote-profile") {
                 getApplication<Application>().getString(R.string.error_invalid_remote_profile_uri)
             }

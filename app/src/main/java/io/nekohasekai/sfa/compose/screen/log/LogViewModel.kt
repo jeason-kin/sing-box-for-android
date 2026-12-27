@@ -36,6 +36,7 @@ class LogViewModel :
 
     init {
         viewModelScope.launch {
+            var lastTarget: Long? = null
             combine(
                 AppLifecycleObserver.isForeground,
                 RemoteControlManager.remoteServer,
@@ -48,6 +49,12 @@ class LogViewModel :
                     remoteServerId = remoteServer?.id,
                 )
             }.distinctUntilChanged().collect { target ->
+                if (target.remoteServerId != lastTarget) {
+                    lastTarget = target.remoteServerId
+                    clearLogs()
+                    updateSearchQuery("")
+                    setLogLevel(LogLevel.Default)
+                }
                 if (target.connect) {
                     commandClient.connect()
                 } else {
@@ -67,6 +74,9 @@ class LogViewModel :
             annotatedString = AnsiColorUtils.ansiToAnnotatedString(entry.message),
         )
     }
+
+    override fun matchesLevel(level: LogLevel, filter: LogLevel, default: LogLevel): Boolean =
+        filter == LogLevel.Default || filter == level
 
     override fun updateServiceStatus(status: Status) {
         lastServiceStatus = status
@@ -131,17 +141,10 @@ class LogViewModel :
         viewModelScope.launch(Dispatchers.Main) {
             if (_uiState.value.isPaused) {
                 bufferedLogs.addAll(processedLogs)
+                while (bufferedLogs.size > maxLines) bufferedLogs.removeFirst()
             } else {
-                val totalSize = allLogs.size + processedLogs.size
-                val removeCount = (totalSize - maxLines).coerceAtLeast(0)
-
-                if (removeCount > 0) {
-                    repeat(removeCount) {
-                        allLogs.removeFirst()
-                    }
-                }
-
                 allLogs.addAll(processedLogs)
+                while (allLogs.size > maxLines) allLogs.removeFirst()
                 updateDisplayedLogs()
 
                 if (_autoScrollEnabled.value && !_uiState.value.isPaused && !_uiState.value.isSearchActive) {
@@ -159,7 +162,7 @@ class LogViewModel :
 
             if (removeCount > 0) {
                 repeat(removeCount) {
-                    allLogs.removeFirst()
+                    if (allLogs.isNotEmpty()) allLogs.removeFirst() else bufferedLogs.removeFirst()
                 }
             }
 

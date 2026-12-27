@@ -39,11 +39,12 @@ class TaildropSendFile(
 ) {
     val size: Long = text?.size?.toLong() ?: descriptor!!.statSize
 
-    fun open(): InputStream = if (text != null) {
-        ByteArrayInputStream(text)
-    } else {
-        FileInputStream(descriptor!!.fileDescriptor)
-    }
+    fun open(): InputStream =
+        if (text != null) {
+            ByteArrayInputStream(text)
+        } else {
+            FileInputStream(descriptor!!.fileDescriptor)
+        }
 
     fun close() {
         descriptor?.let { runCatching { it.close() } }
@@ -84,9 +85,11 @@ object TaildropSendManager {
                     throw FileNotFoundException("unsupported share source: $uri")
                 }
                 val resolver = Application.application.contentResolver
-                val descriptor = resolver.openFileDescriptor(uri, "r")
-                    ?: throw FileNotFoundException(uri.toString())
-                files.add(TaildropSendFile(displayName(resolver, uri), descriptor))
+                val name = displayName(resolver, uri)
+                val descriptor =
+                    resolver.openFileDescriptor(uri, "r")
+                        ?: throw FileNotFoundException(uri.toString())
+                files.add(TaildropSendFile(name, descriptor))
             }
         } catch (e: Exception) {
             for (file in files) {
@@ -97,34 +100,58 @@ object TaildropSendManager {
         return files
     }
 
-    fun createTextFile(name: String, text: String): TaildropSendFile = TaildropSendFile(name, null, text.encodeToByteArray())
+    fun createTextFile(
+        name: String,
+        text: String,
+    ): TaildropSendFile = TaildropSendFile(name, null, text.encodeToByteArray())
 
-    fun send(endpointTag: String, peerStableID: String, peerName: String, files: List<TaildropSendFile>): Long {
+    fun send(
+        endpointTag: String,
+        peerStableID: String,
+        peerName: String,
+        files: List<TaildropSendFile>,
+    ): Long {
         if (files.isEmpty()) return -1L
         val id: Long
         val holder = SessionHolder()
+        val target = CommandTarget.remoteServer
         val job: Job
         synchronized(access) {
             id = ++nextID
             holders[id] = holder
-            job = scope.launch(start = CoroutineStart.LAZY) {
-                runSession(id, holder, endpointTag, peerStableID, files)
-            }
+            job =
+                scope.launch(start = CoroutineStart.LAZY) {
+                    runSession(id, holder, endpointTag, peerStableID, files, target)
+                }
             jobs[id] = job
         }
         _sessions.update { sessions ->
-            sessions + TaildropSendState(
-                id = id,
-                endpointTag = endpointTag,
-                peerName = peerName,
-                files = files.map { TaildropSendFileState(name = it.name, size = it.size) },
-            )
+            sessions +
+                TaildropSendState(
+                    id = id,
+                    endpointTag = endpointTag,
+                    peerName = peerName,
+                    files = files.map { TaildropSendFileState(name = it.name, size = it.size) },
+                )
         }
-        ContextCompat.startForegroundService(
-            Application.application,
-            Intent(Application.application, TaildropSendService::class.java),
-        )
-        job.start()
+        // A lazy job may be cancelled before runSession ever starts.
+        job.invokeOnCompletion {
+            files.forEach { it.close() }
+            synchronized(access) {
+                jobs.remove(id)
+                holders.remove(id)
+            }
+        }
+        try {
+            ContextCompat.startForegroundService(
+                Application.application,
+                Intent(Application.application, TaildropSendService::class.java),
+            )
+            job.start()
+        } catch (e: Exception) {
+            cancel(id)
+            throw e
+        }
         return id
     }
 
@@ -180,6 +207,7 @@ object TaildropSendManager {
         endpointTag: String,
         peerStableID: String,
         files: List<TaildropSendFile>,
+        target: io.nekohasekai.sfa.database.RemoteServer?,
     ) {
         try {
             val options = TaildropSendOptions()
@@ -189,22 +217,29 @@ object TaildropSendManager {
                 options.addFile(file.name, file.size)
             }
             val finish = CompletableDeferred<String>()
-            val session = CommandTarget.standaloneClient().sendTaildropFiles(
-                options,
-                object : TaildropSendHandler {
-                    override fun onProgress(fileIndex: Int, sentBytes: Long) {
-                        updateFile(id, fileIndex) { copy(sentBytes = sentBytes) }
-                    }
+            val session =
+                CommandTarget.clientForTransfer(target).sendTaildropFiles(
+                    options,
+                    object : TaildropSendHandler {
+                        override fun onProgress(
+                            fileIndex: Int,
+                            sentBytes: Long,
+                        ) {
+                            updateFile(id, fileIndex) { copy(sentBytes = sentBytes) }
+                        }
 
-                    override fun onFileCompleted(fileIndex: Int, sentBytes: Long) {
-                        updateFile(id, fileIndex) { copy(size = sentBytes, sentBytes = sentBytes, completed = true) }
-                    }
+                        override fun onFileCompleted(
+                            fileIndex: Int,
+                            sentBytes: Long,
+                        ) {
+                            updateFile(id, fileIndex) { copy(size = sentBytes, sentBytes = sentBytes, completed = true) }
+                        }
 
-                    override fun onFinish(errorMessage: String) {
-                        finish.complete(errorMessage)
-                    }
-                },
-            )
+                        override fun onFinish(errorMessage: String) {
+                            finish.complete(errorMessage)
+                        }
+                    },
+                )
             holder.set(session)
 
             var readFailure: IOException? = null
@@ -235,18 +270,14 @@ object TaildropSendManager {
                 )
             }
         } finally {
-            synchronized(access) {
-                jobs.remove(id)
-                holders.remove(id)
-            }
             holder.close()
-            for (file in files) {
-                file.close()
-            }
         }
     }
 
-    private fun writeFile(session: TaildropSendSession, input: InputStream) {
+    private fun writeFile(
+        session: TaildropSendSession,
+        input: InputStream,
+    ) {
         val chunkSize = Libbox.TaildropChunkSize.toInt()
         var reachedEnd = false
         while (!reachedEnd) {
@@ -267,7 +298,10 @@ object TaildropSendManager {
         session.finishFile()
     }
 
-    private fun displayName(resolver: ContentResolver, uri: Uri): String {
+    internal fun displayName(
+        resolver: ContentResolver,
+        uri: Uri,
+    ): String {
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst() && !cursor.isNull(0)) {
                 val name = cursor.getString(0)
@@ -277,7 +311,10 @@ object TaildropSendManager {
         return uri.lastPathSegment?.let { File(it).name }?.takeIf { it.isNotEmpty() } ?: "file"
     }
 
-    private fun updateSession(id: Long, reducer: TaildropSendState.() -> TaildropSendState) {
+    private fun updateSession(
+        id: Long,
+        reducer: TaildropSendState.() -> TaildropSendState,
+    ) {
         _sessions.update { sessions ->
             sessions.map { if (it.id == id) it.reducer() else it }
         }
@@ -293,9 +330,10 @@ object TaildropSendManager {
                 this
             } else {
                 copy(
-                    files = files.mapIndexed { index, file ->
-                        if (index == fileIndex) file.reducer() else file
-                    },
+                    files =
+                        files.mapIndexed { index, file ->
+                            if (index == fileIndex) file.reducer() else file
+                        },
                 )
             }
         }

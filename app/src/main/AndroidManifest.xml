@@ -77,9 +77,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data
-                    android:host="import-remote-profile"
-                    android:scheme="kinroute" />
+                <data android:scheme="kinroute" />
+                <data android:scheme="sing-box" />
+                <data android:host="import-remote-profile" />
+                <data android:host="taildrop" />
 
             </intent-filter>
 

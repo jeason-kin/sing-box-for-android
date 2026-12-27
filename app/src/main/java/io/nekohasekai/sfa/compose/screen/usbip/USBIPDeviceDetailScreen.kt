@@ -1,6 +1,5 @@
 package io.nekohasekai.sfa.compose.screen.usbip
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,14 +10,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,6 +26,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.DetailCard
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.usbip.bcdToVersion
@@ -46,10 +45,14 @@ fun USBIPDeviceDetailScreen(
     deviceKey: String,
 ) {
     val state by viewModel.uiState.collectAsState()
-    val device = state.servers.firstOrNull { it.serverTag == serverTag }?.devices?.firstOrNull { it.key == deviceKey }
+    val device =
+        state.servers
+            .firstOrNull { it.serverTag == serverTag }
+            ?.devices
+            ?.firstOrNull { it.key == deviceKey }
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = {
                 Text(device?.product?.ifEmpty { device.busId } ?: stringResource(R.string.title_usbip))
             },
@@ -69,12 +72,12 @@ fun USBIPDeviceDetailScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(scaffoldPadding)
-            .padding(vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(scaffoldPadding)
+                .padding(vertical = 8.dp),
     ) {
         DetailSection(stringResource(R.string.usbip_identity)) {
             if (device.product.isNotEmpty()) DataLine(stringResource(R.string.usbip_product), device.product)
@@ -112,17 +115,21 @@ fun USBIPDeviceDetailScreen(
 }
 
 @Composable
-private fun DetailSection(title: String, content: @Composable () -> Unit) {
+private fun DetailSection(
+    title: String,
+    content: @Composable () -> Unit,
+) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
     )
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+    DetailCard(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(
@@ -135,7 +142,11 @@ private fun DetailSection(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun DataLine(label: String, value: String, mono: Boolean = false) {
+private fun DataLine(
+    label: String,
+    value: String,
+    mono: Boolean = false,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

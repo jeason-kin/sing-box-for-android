@@ -1,7 +1,5 @@
 package io.nekohasekai.sfa.compose.screen.profile
 
-import io.nekohasekai.sfa.subscription.ProfileRefresh
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,6 +11,7 @@ import io.nekohasekai.sfa.compat.ProfileEditorColors
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.ktx.unwrap
+import io.nekohasekai.sfa.subscription.ProfileRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,7 +41,10 @@ data class EditProfileContentUiState(
     val profileName: String = "", // Add profile name
 )
 
-class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly: Boolean = false) : ViewModel() {
+class EditProfileContentViewModel(
+    private val profileId: Long,
+    initialIsReadOnly: Boolean = false,
+) : ViewModel() {
     private val _uiState =
         MutableStateFlow(
             EditProfileContentUiState(
@@ -51,6 +53,7 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
         )
     val uiState: StateFlow<EditProfileContentUiState> = _uiState.asStateFlow()
 
+    private var draft: String? = null
     private var profile: Profile? = null
     private var editor: ProfileCodeEditor? = null
     private var configCheckJob: Job? = null
@@ -61,6 +64,7 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
             val content = editor.getText()
             _uiState.update { state ->
                 state.copy(
+                    errorMessage = null,
                     canUndo = editor.canUndo(),
                     canRedo = editor.canRedo(),
                     hasUnsavedChanges = content != state.originalContent,
@@ -90,6 +94,7 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
     }
 
     fun detachEditor() {
+        draft = editor?.getText()?.takeIf { _uiState.value.hasUnsavedChanges }
         editor?.release()
         editor = null
         configCheckJob?.cancel()
@@ -152,6 +157,13 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
     }
 
     fun loadConfiguration() {
+        val pending = draft
+        if (pending != null) {
+            editor?.setText(pending)
+            editor?.search(_uiState.value.searchQuery)
+            draft = null
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -161,11 +173,11 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
                         ?: throw IllegalArgumentException(Application.application.getString(R.string.error_profile_not_found))
                 profile = loadedProfile
 
-                // Just load the content, we already have profile metadata from Intent
                 val content = File(loadedProfile.typed.path).readText()
 
                 withContext(Dispatchers.Main) {
                     editor?.setText(content)
+                    editor?.search(_uiState.value.searchQuery)
                     _uiState.update {
                         it.copy(
                             originalContent = content,
@@ -186,7 +198,13 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
         }
     }
 
+    fun discardDraft() {
+        draft = null
+        _uiState.update { it.copy(hasUnsavedChanges = false, errorMessage = null, configurationError = null) }
+    }
+
     fun saveConfiguration() {
+        if (_uiState.value.isReadOnly || _uiState.value.isLoading) return
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -196,10 +214,10 @@ class EditProfileContentViewModel(private val profileId: Long, initialIsReadOnly
                         editor?.getText() ?: ""
                     }
 
-                // Save to file without validation
-                profile?.let { p ->
-                    ProfileRefresh.saveLocalContent(p.id, _uiState.value.originalContent, currentContent)
-                }
+                val current = requireNotNull(profile)
+                require(currentContent.isNotBlank()) { "配置内容不能为空" }
+                Libbox.checkConfig(currentContent)
+                ProfileRefresh.saveLocalContent(current.id, _uiState.value.originalContent, currentContent)
 
                 _uiState.update {
                     it.copy(

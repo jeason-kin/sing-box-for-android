@@ -8,16 +8,18 @@ import io.nekohasekai.libbox.NetworkQualityProgress
 import io.nekohasekai.libbox.NetworkQualityResult
 import io.nekohasekai.libbox.NetworkQualityTestHandler
 import io.nekohasekai.libbox.NetworkQualityTestSession
-import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.base.BaseViewModel
 import io.nekohasekai.sfa.utils.CommandTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class MaxRuntimeOption(val seconds: Int, val labelRes: Int) {
-    THIRTY(30, R.string.network_quality_max_runtime_30s),
-    SIXTY(60, R.string.network_quality_max_runtime_60s),
+enum class MaxRuntimeOption(
+    val seconds: Int,
+) {
+    TEN(10),
+    THIRTY(30),
+    SIXTY(60),
 }
 
 data class NetworkQualityState(
@@ -41,6 +43,7 @@ data class NetworkQualityState(
 )
 
 class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
+    private var runId = 0L
     private var standaloneTest: io.nekohasekai.libbox.NetworkQualityTest? = null
     private var nqSession: NetworkQualityTestSession? = null
 
@@ -71,7 +74,10 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
         updateState { copy(selectedOutbound = "") }
     }
 
-    fun requestStartTest(context: Context, vpnRunning: Boolean) {
+    fun requestStartTest(
+        context: Context,
+        vpnRunning: Boolean,
+    ) {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         if (connectivityManager.isActiveNetworkMetered) {
@@ -112,13 +118,15 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
         val serial = currentState.serial
         val http3 = currentState.http3
         val maxRuntimeSeconds = currentState.maxRuntime.seconds
-        val handler = createHandler()
+        val id = ++runId
+        val handler = createHandler(id)
 
         if (vpnRunning) {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    nqSession =
-                        CommandTarget.standaloneClient()
+                    val session =
+                        CommandTarget
+                            .standaloneClient()
                             .startNetworkQualityTest(
                                 configURL,
                                 outboundTag,
@@ -127,9 +135,16 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
                                 http3,
                                 handler,
                             )
+                    withContext(Dispatchers.Main) {
+                        if (id == runId && currentState.isRunning) {
+                            nqSession = session
+                        } else {
+                            runCatching { session.close() }
+                        }
+                    }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        if (!currentState.isRunning) return@withContext
+                        if (id != runId || !currentState.isRunning) return@withContext
                         updateState { copy(isRunning = false) }
                         nqSession = null
                         sendError(e)
@@ -139,7 +154,12 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
         } else {
             val test = Libbox.newNetworkQualityTest()
             standaloneTest = test
-            launch {
+            launch(onError = { error ->
+                if (id == runId) {
+                    cancelTest()
+                    sendError(error)
+                }
+            }) {
                 withContext(Dispatchers.IO) {
                     test.start(configURL, serial, maxRuntimeSeconds, http3, handler)
                 }
@@ -148,6 +168,7 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
     }
 
     fun cancelTest() {
+        runId++
         try {
             nqSession?.close()
         } catch (_: Exception) {
@@ -163,12 +184,12 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
         super.onCleared()
     }
 
-    private fun createHandler(): NetworkQualityTestHandler {
+    private fun createHandler(id: Long): NetworkQualityTestHandler {
         return object : NetworkQualityTestHandler {
             override fun onProgress(progress: NetworkQualityProgress?) {
                 progress ?: return
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState {
                         copy(
                             phase = progress.phase.toInt(),
@@ -189,7 +210,7 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
             override fun onResult(result: NetworkQualityResult?) {
                 result ?: return
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState {
                         copy(
                             phase = Libbox.NetworkQualityPhaseDone.toInt(),
@@ -212,7 +233,7 @@ class NetworkQualityViewModel : BaseViewModel<NetworkQualityState, Nothing>() {
 
             override fun onError(message: String?) {
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState { copy(isRunning = false) }
                     standaloneTest = null
                     nqSession = null

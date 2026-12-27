@@ -7,30 +7,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,28 +21,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.*
 import io.nekohasekai.sfa.compose.screen.qrscan.QRCodeCropArea
 import io.nekohasekai.sfa.compose.screen.qrscan.QRScanResult
 import io.nekohasekai.sfa.compose.screen.qrscan.QRScanViewModel
 import kotlin.math.max
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QRScanSheet(onDismiss: () -> Unit, onScanResult: (QRScanResult) -> Unit, viewModel: QRScanViewModel = viewModel()) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+fun QRScanSheet(
+    onDismiss: () -> Unit,
+    onScanResult: (QRScanResult) -> Unit,
+    viewModel: QRScanViewModel = viewModel(),
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
@@ -73,15 +60,16 @@ fun QRScanSheet(onDismiss: () -> Unit, onScanResult: (QRScanResult) -> Unit, vie
         )
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { isGranted ->
-        if (isGranted) {
-            hasPermission = true
-        } else {
-            onDismiss()
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+        ) { isGranted ->
+            if (isGranted) {
+                hasPermission = true
+            } else {
+                onDismiss()
+            }
         }
-    }
 
     LaunchedEffect(Unit) {
         if (!hasPermission) {
@@ -93,163 +81,78 @@ fun QRScanSheet(onDismiss: () -> Unit, onScanResult: (QRScanResult) -> Unit, vie
         uiState.result?.let(onScanResult)
     }
 
-    var showMenu by remember { mutableStateOf(false) }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.9f),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.profile_add_scan_qr_code),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-
-                Box {
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.more_options),
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = showMenu,
-                        onDismissRequest = { showMenu = false },
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        GlassFrame { _, theme, _ ->
+            val w = layout
+            Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    Modifier.fillMaxWidth().height(w.header).padding(horizontal = w.gutter),
+                    Arrangement.SpaceBetween,
+                    Alignment.CenterVertically,
+                ) {
+                    RoundAction(Glyph.Back, "返回", action = onDismiss)
+                    Label("扫描二维码", 18, weight = 600)
+                    RoundAction(if (scene.dark) Glyph.Sun else Glyph.Moon, "切换外观", action = theme)
+                }
+                Column(
+                    Modifier
+                        .widthIn(max = 772.dp)
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = (w.width * .04f).coerceIn(16.dp, 40.dp))
+                        .padding(top = 8.dp, bottom = 36.dp),
+                ) {
+                    Summary(Glyph.Grid, "扫描二维码", if (uiState.useFrontCamera) "前置摄像头" else "后置摄像头")
+                    Spacer(Modifier.height(16.dp))
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .size(minOf(w.width * .6f, 220.dp))
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(Color(0xb6172339)),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    (if (uiState.useFrontCamera) "✓ " else "   ") +
-                                        stringResource(R.string.profile_add_scan_use_front_camera),
-                                )
-                            },
-                            onClick = {
-                                viewModel.toggleFrontCamera(lifecycleOwner)
-                                showMenu = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    (if (uiState.torchEnabled) "✓ " else "   ") +
-                                        stringResource(R.string.profile_add_scan_enable_torch),
-                                )
-                            },
-                            onClick = {
-                                viewModel.toggleTorch()
-                                showMenu = false
-                            },
-                        )
-                        if (uiState.vendorAnalyzerAvailable) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        (if (uiState.useVendorAnalyzer) "✓ " else "   ") +
-                                            stringResource(R.string.profile_add_scan_use_vendor_analyzer),
-                                    )
-                                },
-                                onClick = {
-                                    viewModel.toggleVendorAnalyzer()
-                                    showMenu = false
-                                },
-                            )
+                        if (hasPermission) CameraPreview(Modifier.fillMaxSize(), viewModel, lifecycleOwner, uiState.cropArea)
+                        if (uiState.isLoading) CircularProgressIndicator(color = Color.White)
+                        if (uiState.qrsMode) {
+                            uiState.qrsProgress?.let { (decoded, total) ->
+                                Box(Modifier.fillMaxSize().background(Color.Black.copy(.5f)), contentAlignment = Alignment.Center) {
+                                    if (total > 0) {
+                                        val progress = (decoded.toFloat() / total / 1.2f).coerceIn(0f, .99f)
+                                        CircularProgressIndicator(
+                                            progress = { progress },
+                                            modifier = Modifier.size(96.dp),
+                                            color = Color.White,
+                                        )
+                                        Label("QRS ${(progress * 100).toInt()}%", 14, Color.White)
+                                    }
+                                }
+                            }
                         }
                     }
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                if (hasPermission) {
-                    CameraPreview(
-                        modifier = Modifier.fillMaxSize(),
-                        viewModel = viewModel,
-                        lifecycleOwner = lifecycleOwner,
-                        cropArea = uiState.cropArea,
-                    )
-                }
-
-                if (uiState.isLoading) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surface),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator()
+                    if (uiState.errorMessage != null) {
+                        Caption("无法识别配置或打开相机，请检查权限、切换镜头或重新扫码。")
+                        Primary("重新扫码") { viewModel.dismissError() }
                     }
-                }
-
-                if (uiState.qrsMode && uiState.qrsProgress != null) {
-                    val (decoded, total) = uiState.qrsProgress!!
-                    val progress = if (total > 0) decoded.toFloat() / total.toFloat() / 1.2f else 0f
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.5f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(
-                                progress = { progress.coerceIn(0f, 1f) },
-                                modifier = Modifier.size(96.dp),
-                                color = Color.White,
-                                strokeWidth = 8.dp,
-                                trackColor = Color.White.copy(alpha = 0.3f),
-                            )
-                            if (total > 0) {
-                                Text(
-                                    text = "${minOf(99, (progress * 100).toInt())}%",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                    color = Color.White,
-                                )
-                            }
-                            Text(
-                                text = "QRS",
-                                style = MaterialTheme.typography.headlineLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                color = Color.White,
-                                modifier = Modifier.offset(y = (-88).dp),
-                            )
+                    GroupTitle("扫码选项")
+                    Section {
+                        Option("前置摄像头", Glyph.Picture, toggle = uiState.useFrontCamera) { viewModel.toggleFrontCamera(lifecycleOwner) }
+                        Rule(50)
+                        if (uiState.hasFlash) {
+                            Option("手电筒", Glyph.Smart, toggle = uiState.torchEnabled) { viewModel.toggleTorch() }
+                        } else {
+                            PairLine("手电筒", "当前镜头不可用")
+                        }
+                        Rule(50)
+                        if (uiState.vendorAnalyzerAvailable) {
+                            Option("ML Kit 分析器", Glyph.Tools, toggle = uiState.useVendorAnalyzer) { viewModel.toggleVendorAnalyzer() }
+                        } else {
+                            PairLine("二维码分析器", "ZXing")
                         }
                     }
                 }
             }
         }
-    }
-
-    if (uiState.errorMessage != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissError() },
-            title = { Text(stringResource(android.R.string.dialog_alert_title)) },
-            text = { Text(uiState.errorMessage ?: "") },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissError() }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-        )
     }
 }
 
@@ -269,7 +172,6 @@ private fun CameraPreview(
                     previewStreamState.observe(lifecycleOwner) { state ->
                         if (state == PreviewView.StreamState.STREAMING) {
                             viewModel.onPreviewStreamStateChanged(true)
-                            implementationMode = PreviewView.ImplementationMode.PERFORMANCE
                         }
                     }
                     viewModel.startCamera(lifecycleOwner, this)
@@ -293,7 +195,11 @@ private fun CameraPreview(
     }
 }
 
-private fun mapCropAreaToPreview(area: QRCodeCropArea, viewWidth: Float, viewHeight: Float): Rect? {
+private fun mapCropAreaToPreview(
+    area: QRCodeCropArea,
+    viewWidth: Float,
+    viewHeight: Float,
+): Rect? {
     if (viewWidth <= 0f || viewHeight <= 0f) return null
 
     val rotation = ((area.rotationDegrees % 360) + 360) % 360
@@ -312,12 +218,14 @@ private fun mapCropAreaToPreview(area: QRCodeCropArea, viewWidth: Float, viewHei
             imageWidth = area.imageHeight.toFloat()
             imageHeight = area.imageWidth.toFloat()
         }
+
         180 -> {
             rotLeft = (area.imageWidth - area.right).toFloat()
             rotTop = (area.imageHeight - area.bottom).toFloat()
             rotRight = (area.imageWidth - area.left).toFloat()
             rotBottom = (area.imageHeight - area.top).toFloat()
         }
+
         270 -> {
             rotLeft = area.top.toFloat()
             rotTop = (area.imageWidth - area.right).toFloat()

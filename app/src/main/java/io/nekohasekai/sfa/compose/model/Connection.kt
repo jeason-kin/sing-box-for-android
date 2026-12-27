@@ -54,7 +54,7 @@ data class Connection(
         for (item in content.trim().split(" ").filter { it.isNotEmpty() }) {
             val parts = item.split(":", limit = 2)
             if (parts.size == 2) {
-                if (!performSearchType(parts[0], parts[1])) return false
+                if (!performSearchType(parts[0], parts[1]) && !performSearchPlain(item)) return false
             } else {
                 if (!performSearchPlain(item)) return false
             }
@@ -62,7 +62,8 @@ data class Connection(
         return true
     }
 
-    private fun performSearchPlain(content: String): Boolean = destination.contains(content, ignoreCase = true) ||
+    private fun performSearchPlain(content: String): Boolean = displayDestination.contains(content, ignoreCase = true) ||
+        destination.contains(content, ignoreCase = true) ||
         domain.contains(content, ignoreCase = true) ||
         outbound.contains(content, ignoreCase = true) ||
         rule.contains(content, ignoreCase = true) ||

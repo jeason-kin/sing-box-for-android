@@ -15,6 +15,16 @@ internal class Water(
     private var target = x
     private var distance = 0.0
 
+    fun snap(destination: Double) {
+        target = destination
+        x = target
+        velocity = 0.0
+        deform = 0.0
+        lift = 0.0
+        held = false
+        distance = 0.0
+    }
+
     fun advance(
         destination: Double,
         pressed: Boolean,
@@ -24,7 +34,7 @@ internal class Water(
         held = pressed
         target = destination
         val dt = seconds.coerceIn(0.0, .06)
-        val omega = if (held) 57.0 else 23 - 2 * (distance - 1).coerceIn(0.0, 2.0)
+        val omega = if (held) 57.0 else 15 - 1.1 * (distance - 1).coerceIn(0.0, 2.0)
         val offset = x - target
         val acc = velocity + omega * offset
         val decay = exp(-omega * dt)

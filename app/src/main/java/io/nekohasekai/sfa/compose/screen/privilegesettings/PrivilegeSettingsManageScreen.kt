@@ -9,7 +9,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.base.UiEvent
 import io.nekohasekai.sfa.compose.base.rememberApplyServiceChangeNotifier
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.shared.AppSelectionCard
 import io.nekohasekai.sfa.compose.shared.PackageCache
 import io.nekohasekai.sfa.compose.shared.SortMode
@@ -77,7 +76,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-private data class LoadResult(val packages: List<PackageCache>, val selectedUids: Set<Int>)
+private data class LoadResult(
+    val packages: List<PackageCache>,
+    val selectedUids: Set<Int>,
+)
 
 private const val VPN_SERVICE_PERMISSION = "android.permission.BIND_VPN_SERVICE"
 
@@ -139,7 +141,7 @@ fun PrivilegeSettingsManageScreen(
                 (
                     permissions.any { it == VPN_SERVICE_PERMISSION } ||
                         packageCache.info.services?.any { it.permission == VPN_SERVICE_PERMISSION } == true
-                    )
+                )
         return when {
             hasManagement && hasVpnService -> RiskCategory.BOTH
             hasManagement -> RiskCategory.MANAGEMENT_APP
@@ -148,9 +150,11 @@ fun PrivilegeSettingsManageScreen(
         }
     }
 
-    fun buildPackageList(newUids: Set<Int>): Set<String> = newUids.mapNotNull { uid ->
-        packages.find { it.uid == uid }?.packageName
-    }.toSet()
+    fun buildPackageList(newUids: Set<Int>): Set<String> =
+        newUids
+            .mapNotNull { uid ->
+                packages.find { it.uid == uid }?.packageName
+            }.toSet()
 
     fun updateCurrentPackages(filterQuery: String) {
         currentPackages =
@@ -250,7 +254,10 @@ fun PrivilegeSettingsManageScreen(
         riskyWarningMessage = messages.joinToString("\n")
     }
 
-    fun postSaveSelectedApplications(newUids: Set<Int>, warnRisky: Boolean = true) {
+    fun postSaveSelectedApplications(
+        newUids: Set<Int>,
+        warnRisky: Boolean = true,
+    ) {
         if (warnRisky) {
             warnIfRiskySelected(newUids)
         }
@@ -258,7 +265,10 @@ fun PrivilegeSettingsManageScreen(
         saveSelectedApplications(newUids)
     }
 
-    fun toggleSelection(packageCache: PackageCache, selected: Boolean) {
+    fun toggleSelection(
+        packageCache: PackageCache,
+        selected: Boolean,
+    ) {
         val newSelected =
             if (selected) {
                 selectedUids + packageCache.uid
@@ -286,13 +296,14 @@ fun PrivilegeSettingsManageScreen(
                     val packageCaches = loadPackageCaches(context.packageManager, installedPackages)
                     val selectedPackageNames = Settings.privilegeSettingsList.toMutableSet()
                     val selectedUidSet =
-                        packageCaches.mapNotNull { packageCache ->
-                            if (selectedPackageNames.contains(packageCache.packageName)) {
-                                packageCache.uid
-                            } else {
-                                null
-                            }
-                        }.toSet()
+                        packageCaches
+                            .mapNotNull { packageCache ->
+                                if (selectedPackageNames.contains(packageCache.packageName)) {
+                                    packageCache.uid
+                                } else {
+                                    null
+                                }
+                            }.toSet()
                     LoadResult(packageCaches, selectedUidSet)
                 } catch (_: PrivilegedAccessRequiredException) {
                     loadError = context.getString(R.string.privileged_access_required)
@@ -303,11 +314,12 @@ fun PrivilegeSettingsManageScreen(
                 }
             }
         if (loadResult == null) {
-            Toast.makeText(
-                context,
-                loadError,
-                Toast.LENGTH_LONG,
-            ).show()
+            Toast
+                .makeText(
+                    context,
+                    loadError,
+                    Toast.LENGTH_LONG,
+                ).show()
             onBack()
             return@LaunchedEffect
         }
@@ -347,7 +359,7 @@ fun PrivilegeSettingsManageScreen(
     }
 
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = { Text(stringResource(R.string.privilege_settings_hide_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
@@ -408,29 +420,34 @@ fun PrivilegeSettingsManageScreen(
                     },
                     onImport = {
                         val packageNames =
-                            clipboardText?.split("\n")?.distinct()
+                            clipboardText
+                                ?.split("\n")
+                                ?.distinct()
                                 ?.takeIf { it.isNotEmpty() && it[0].isNotEmpty() }
                         if (packageNames.isNullOrEmpty()) {
-                            Toast.makeText(
-                                context,
-                                R.string.toast_clipboard_empty,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    R.string.toast_clipboard_empty,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         } else {
                             val newSelected =
-                                packages.mapNotNull { packageCache ->
-                                    if (packageNames.contains(packageCache.packageName)) {
-                                        packageCache.uid
-                                    } else {
-                                        null
-                                    }
-                                }.toSet()
+                                packages
+                                    .mapNotNull { packageCache ->
+                                        if (packageNames.contains(packageCache.packageName)) {
+                                            packageCache.uid
+                                        } else {
+                                            null
+                                        }
+                                    }.toSet()
                             postSaveSelectedApplications(newSelected)
-                            Toast.makeText(
-                                context,
-                                R.string.toast_imported_from_clipboard,
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    R.string.toast_imported_from_clipboard,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         }
                     },
                     onExport = {
@@ -443,19 +460,20 @@ fun PrivilegeSettingsManageScreen(
                                 }
                             }
                         clipboardText = packageList.joinToString("\n")
-                        Toast.makeText(
-                            context,
-                            R.string.toast_copied_to_clipboard,
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        Toast
+                            .makeText(
+                                context,
+                                R.string.toast_copied_to_clipboard,
+                                Toast.LENGTH_SHORT,
+                            ).show()
                     },
                 )
             },
             colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
         )
     }
 
@@ -463,10 +481,10 @@ fun PrivilegeSettingsManageScreen(
     val iconCache = rememberAppIconCache()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(scaffoldPadding),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(scaffoldPadding),
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -499,10 +517,10 @@ fun PrivilegeSettingsManageScreen(
                     updateCurrentPackages(it)
                 },
                 modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .focusRequester(focusRequester),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .focusRequester(focusRequester),
                 placeholder = { Text(stringResource(R.string.search)) },
                 leadingIcon = {
                     Icon(
@@ -532,12 +550,12 @@ fun PrivilegeSettingsManageScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding =
-                androidx.compose.foundation.layout.PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 12.dp,
-                    bottom = scaffoldPadding.calculateBottomPadding() + 12.dp,
-                ),
+                    androidx.compose.foundation.layout.PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 12.dp,
+                        bottom = scaffoldPadding.calculateBottomPadding() + 12.dp,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(currentPackages, key = { it.packageName }) { packageCache ->

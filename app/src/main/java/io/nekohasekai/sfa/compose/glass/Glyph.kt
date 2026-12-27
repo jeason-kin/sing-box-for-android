@@ -4,6 +4,7 @@ package io.nekohasekai.sfa.compose.glass
 internal enum class Glyph(
     val path: String,
 ) {
+    Tailscale("M4 4h.01M12 4h.01M20 4h.01M4 12h.01M12 12h.01M20 12h.01M4 20h.01M12 20h.01M20 20h.01"),
     Info("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 16v-5h-1m1-3v.25"),
     Picture(
         "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 5-6 4 4M11 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z",

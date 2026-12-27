@@ -20,11 +20,12 @@ data class STUNTestState(
     val natFiltering: Int = 0,
     val natTypeSupported: Boolean = false,
     val isRunning: Boolean = false,
-    val server: String = Libbox.STUNDefaultServer,
+    val server: String = "",
     val selectedOutbound: String = "",
 )
 
 class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
+    private var runId = 0L
     private var standaloneTest: io.nekohasekai.libbox.STUNTest? = null
     private var stunSession: STUNTestSession? = null
 
@@ -56,19 +57,28 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
             )
         }
 
-        val server = currentState.server
+        val server = currentState.server.ifBlank { Libbox.STUNDefaultServer }
         val outboundTag = currentState.selectedOutbound
-        val handler = createHandler()
+        val id = ++runId
+        val handler = createHandler(id)
 
         if (vpnRunning) {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    stunSession =
-                        CommandTarget.standaloneClient()
+                    val session =
+                        CommandTarget
+                            .standaloneClient()
                             .startSTUNTest(server, outboundTag, handler)
+                    withContext(Dispatchers.Main) {
+                        if (id == runId && currentState.isRunning) {
+                            stunSession = session
+                        } else {
+                            runCatching { session.close() }
+                        }
+                    }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        if (!currentState.isRunning) return@withContext
+                        if (id != runId || !currentState.isRunning) return@withContext
                         updateState { copy(isRunning = false) }
                         stunSession = null
                         sendError(e)
@@ -78,7 +88,12 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
         } else {
             val test = Libbox.newSTUNTest()
             standaloneTest = test
-            launch {
+            launch(onError = { error ->
+                if (id == runId) {
+                    cancelTest()
+                    sendError(error)
+                }
+            }) {
                 withContext(Dispatchers.IO) {
                     test.start(server, handler)
                 }
@@ -87,6 +102,7 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
     }
 
     fun cancelTest() {
+        runId++
         try {
             stunSession?.close()
         } catch (_: Exception) {
@@ -102,12 +118,12 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
         super.onCleared()
     }
 
-    private fun createHandler(): STUNTestHandler {
+    private fun createHandler(id: Long): STUNTestHandler {
         return object : STUNTestHandler {
             override fun onProgress(progress: STUNTestProgress?) {
                 progress ?: return
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState {
                         copy(
                             phase = progress.phase.toInt(),
@@ -123,7 +139,7 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
             override fun onResult(result: STUNTestResult?) {
                 result ?: return
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState {
                         copy(
                             phase = Libbox.STUNPhaseDone.toInt(),
@@ -142,7 +158,7 @@ class STUNTestViewModel : BaseViewModel<STUNTestState, Nothing>() {
 
             override fun onError(message: String?) {
                 viewModelScope.launch {
-                    if (!currentState.isRunning) return@launch
+                    if (id != runId || !currentState.isRunning) return@launch
                     updateState { copy(isRunning = false) }
                     standaloneTest = null
                     stunSession = null

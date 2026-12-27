@@ -14,61 +14,33 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Autorenew
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.SystemUpdateAlt
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,9 +51,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -99,8 +69,8 @@ import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.base.UiEvent
 import io.nekohasekai.sfa.compose.base.rememberApplyServiceChangeNotifier
 import io.nekohasekai.sfa.compose.component.UpdateAvailableDialog
-import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
-import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
+import io.nekohasekai.sfa.compose.glass.*
+import io.nekohasekai.sfa.compose.glass.DetailDialog
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.clipboardText
@@ -126,20 +96,7 @@ fun AppSettingsScreen(
     navController: NavController,
     serviceStatus: Status = Status.Stopped,
 ) {
-    OverrideTopBar {
-        TopAppBar(
-            title = { Text(stringResource(R.string.title_app_settings)) },
-            navigationIcon = {
-                IconButton(onClick = { navController.navigateUp() }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.content_description_back),
-                    )
-                }
-            },
-        )
-    }
-
+    DetailHeader("应用设置") { navController.navigateUp() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val hasUpdate by UpdateState.hasUpdate
@@ -212,25 +169,28 @@ fun AppSettingsScreen(
                 ),
             )
             val channel = Application.notification.getNotificationChannel("service")
-            notificationEnabled = channel?.importance != NotificationManager.IMPORTANCE_NONE
+            notificationEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+                channel?.importance != NotificationManager.IMPORTANCE_NONE
         } else {
             notificationEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         }
         if (silentInstallEnabled) {
             scope.launch {
-                val success = withContext(Dispatchers.IO) {
-                    Vendor.verifySilentInstallMethod(silentInstallMethod)
-                }
-                isMethodAvailable = success
-                silentInstallError = if (success) {
-                    null
-                } else {
-                    when (silentInstallMethod) {
-                        "PACKAGE_INSTALLER" -> context.getString(R.string.package_installer_not_available)
-                        "SHIZUKU" -> context.getString(R.string.shizuku_not_available)
-                        else -> context.getString(R.string.silent_install_verify_failed, silentInstallMethod)
+                val success =
+                    withContext(Dispatchers.IO) {
+                        Vendor.verifySilentInstallMethod(silentInstallMethod)
                     }
-                }
+                isMethodAvailable = success
+                silentInstallError =
+                    if (success) {
+                        null
+                    } else {
+                        when (silentInstallMethod) {
+                            "PACKAGE_INSTALLER" -> context.getString(R.string.package_installer_not_available)
+                            "SHIZUKU" -> context.getString(R.string.shizuku_not_available)
+                            else -> context.getString(R.string.silent_install_verify_failed, silentInstallMethod)
+                        }
+                    }
             }
         }
     }
@@ -280,7 +240,7 @@ fun AppSettingsScreen(
     }
 
     showErrorDialog?.let { message ->
-        AlertDialog(
+        DetailDialog(
             onDismissRequest = { showErrorDialog = null },
             title = { Text(stringResource(R.string.check_update)) },
             text = { Text(message) },
@@ -293,7 +253,7 @@ fun AppSettingsScreen(
     }
 
     if (showDownloadDialog) {
-        AlertDialog(
+        DetailDialog(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.update)) },
             text = {
@@ -351,20 +311,22 @@ fun AppSettingsScreen(
                 Settings.silentInstallMethod = method
                 isVerifyingMethod = true
                 scope.launch {
-                    val success = withContext(Dispatchers.IO) {
-                        Vendor.verifySilentInstallMethod(method)
-                    }
+                    val success =
+                        withContext(Dispatchers.IO) {
+                            Vendor.verifySilentInstallMethod(method)
+                        }
                     isVerifyingMethod = false
                     isMethodAvailable = success
-                    silentInstallError = if (success) {
-                        null
-                    } else {
-                        when (method) {
-                            "PACKAGE_INSTALLER" -> context.getString(R.string.package_installer_not_available)
-                            "SHIZUKU" -> context.getString(R.string.shizuku_not_available)
-                            else -> context.getString(R.string.silent_install_verify_failed, method)
+                    silentInstallError =
+                        if (success) {
+                            null
+                        } else {
+                            when (method) {
+                                "PACKAGE_INSTALLER" -> context.getString(R.string.package_installer_not_available)
+                                "SHIZUKU" -> context.getString(R.string.shizuku_not_available)
+                                else -> context.getString(R.string.silent_install_verify_failed, method)
+                            }
                         }
-                    }
                 }
             },
             onDismiss = { showInstallMethodMenu = false },
@@ -372,7 +334,7 @@ fun AppSettingsScreen(
     }
 
     if (showDisableNotificationDialog) {
-        AlertDialog(
+        DetailDialog(
             onDismissRequest = { showDisableNotificationDialog = false },
             title = { Text(stringResource(R.string.enable_notification)) },
             text = {
@@ -423,17 +385,18 @@ fun AppSettingsScreen(
             onUpdate = {
                 showDownloadDialog = true
                 downloadError = null
-                downloadJob = scope.launch {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            Vendor.downloadAndInstall(context, updateInfo!!.downloadUrl)
+                downloadJob =
+                    scope.launch {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                Vendor.downloadAndInstall(context, updateInfo!!.downloadUrl)
+                            }
+                            showDownloadDialog = false
+                        } catch (e: Exception) {
+                            Log.e("AppSettingsScreen", "Error downloading update", e)
+                            downloadError = e.message
                         }
-                        showDownloadDialog = false
-                    } catch (e: Exception) {
-                        Log.e("AppSettingsScreen", "Error downloading update", e)
-                        downloadError = e.message
                     }
-                }
             },
         )
     }
@@ -444,11 +407,12 @@ fun AppSettingsScreen(
             availableLocales = availableLocales,
             onLocaleSelected = { tag ->
                 currentLocaleTag = tag
-                val localeList = if (tag.isEmpty()) {
-                    LocaleListCompat.getEmptyLocaleList()
-                } else {
-                    LocaleListCompat.forLanguageTags(tag)
-                }
+                val localeList =
+                    if (tag.isEmpty()) {
+                        LocaleListCompat.getEmptyLocaleList()
+                    } else {
+                        LocaleListCompat.forLanguageTags(tag)
+                    }
                 AppCompatDelegate.setApplicationLocales(localeList)
                 showLanguageDialog = false
             },
@@ -456,900 +420,168 @@ fun AppSettingsScreen(
         )
     }
 
-    val scaffoldPadding = LocalScaffoldPadding.current
-
-    Column(
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(
-                top = scaffoldPadding.calculateTopPadding() + 8.dp,
-                bottom = scaffoldPadding.calculateBottomPadding() + 8.dp,
-            ),
-    ) {
-        // Info Card
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            Column {
-                Box {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.app_version_title),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                BuildConfig.VERSION_NAME,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        trailingContent = {
-                            if (hasUpdate) {
-                                Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(stringResource(R.string.badge_new)) }
-                            }
-                        },
-                        modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                            .combinedClickable(
-                                onClick = {},
-                                onLongClick = { showVersionMenu = true },
-                            ),
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-                    Box(modifier = Modifier.align(Alignment.BottomEnd)) {
-                        DropdownMenu(
-                            expanded = showVersionMenu,
-                            onDismissRequest = { showVersionMenu = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.per_app_proxy_action_copy)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Filled.ContentCopy,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    clipboardText = BuildConfig.VERSION_NAME
-                                    Toast.makeText(
-                                        context,
-                                        R.string.copied_to_clipboard,
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                    showVersionMenu = false
-                                },
-                            )
-                        }
-                    }
-                }
-
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.language),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    supportingContent = {
-                        val displayName = if (currentLocaleTag.isEmpty()) {
-                            stringResource(R.string.system_default)
-                        } else {
-                            val locale = Locale.forLanguageTag(currentLocaleTag)
-                            locale.getDisplayName(locale).replaceFirstChar { it.uppercase(locale) }
-                        }
-                        Text(displayName, style = MaterialTheme.typography.bodyMedium)
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    modifier =
-                    Modifier
-                        .clickable { showLanguageDialog = true },
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.cache_size),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    supportingContent = {
-                        if (cacheSizeText.isNotEmpty()) {
-                            Text(cacheSizeText, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.DeleteSweep,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    modifier =
-                    Modifier
-                        .clip(
-                            if (cacheSize > 0L) {
-                                RoundedCornerShape(0.dp)
-                            } else {
-                                RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-                            },
-                        ),
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
-                if (cacheSize > 0L) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.clear_cache),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.DeleteForever,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .clickable {
-                                scope.launch(Dispatchers.IO) {
-                                    context.cacheDir?.listFiles()?.forEach { it.deleteRecursively() }
-                                    withContext(Dispatchers.Main) {
-                                        cacheSize = 0L
-                                        cacheSizeText = Formatter.formatFileSize(context, 0L)
-                                    }
-                                }
-                            },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-                }
+    var clear by remember { mutableStateOf(false) }
+    val fdroid = UpdateSource.fromString(currentSource) == UpdateSource.FDROID
+    val method =
+        if (xposedActivated) {
+            "Root"
+        } else {
+            when (silentInstallMethod) {
+                "ROOT" -> "Root"
+                "SHIZUKU" -> "Shizuku"
+                else -> "PackageInstaller"
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = stringResource(R.string.tailscale),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-        )
-
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            ListItem(
-                headlineContent = {
-                    Text(
-                        stringResource(R.string.tailscale_terminal_config),
-                        style = MaterialTheme.typography.bodyLarge,
+    fun verify() {
+        isVerifyingMethod = true
+        scope.launch {
+            isMethodAvailable =
+                withContext(Dispatchers.IO) { runCatching { Vendor.verifySilentInstallMethod(silentInstallMethod) }.getOrDefault(false) }
+            silentInstallError =
+                if (isMethodAvailable) {
+                    null
+                } else {
+                    context.getString(
+                        R.string.silent_install_verify_failed,
+                        silentInstallMethod,
                     )
-                },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Default.Terminal,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                modifier =
-                Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { navController.navigate("settings/tailscale/terminal_config") },
-                colors =
-                ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                ),
-            )
+                }
+            isVerifyingMethod = false
         }
+    }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = stringResource(R.string.notification_settings),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-        )
-
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            Column {
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.enable_notification),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Notifications,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = notificationEnabled,
-                            onCheckedChange = null,
-                        )
-                    },
-                    modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                        .clickable { showDisableNotificationDialog = true },
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.dynamic_notification),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Speed,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = dynamicNotification,
-                            onCheckedChange = { checked ->
-                                dynamicNotification = checked
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.dynamicNotification = checked
-                                    withContext(Dispatchers.Main) {
-                                        notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Restart)
-                                    }
-                                }
-                            },
-                        )
-                    },
-                    modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)),
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
+    fun checkUpdates() {
+        if (isChecking) return
+        scope.launch {
+            UpdateState.isChecking.value = true
+            try {
+                val result = withContext(Dispatchers.IO) { Vendor.checkUpdateAsync() }
+                UpdateState.setUpdate(result)
+                if (result == null) showErrorDialog = context.getString(R.string.no_updates_available) else showUpdateAvailableDialog = true
+            } catch (e: UpdateCheckException.TrackNotSupported) {
+                UpdateState.setUpdate(null)
+                showErrorDialog = context.getString(R.string.update_track_not_supported)
+            } catch (e: Exception) {
+                showErrorDialog = e.message ?: "无法检查更新，请重试。"
+            } finally {
+                UpdateState.isChecking.value = false
             }
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = stringResource(R.string.update_settings),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+    }
+    val locale = Locale.forLanguageTag(currentLocaleTag)
+    val state =
+        AppOptions(
+            BuildConfig.VERSION_NAME,
+            if (currentLocaleTag.isEmpty()) "跟随系统" else locale.getDisplayName(locale),
+            notificationEnabled,
+            dynamicNotification,
+            checkUpdateEnabled,
+            fdroid,
+            Vendor.updateSources.size > 1,
+            Vendor.hasCustomUpdate,
+            githubToken.isNotEmpty(),
+            if (fdroid) Settings.fdroidMirror.name else "",
+            UpdateTrack.fromString(currentTrack) == UpdateTrack.BETA,
+            isChecking,
+            updateInfo?.versionName?.takeIf { hasUpdate },
+            silentInstallEnabled,
+            method,
+            autoUpdateEnabled,
+            cacheSizeText,
+            isVerifyingMethod,
+            silentInstallError,
         )
+    DetailBody {
+        AppRows(state) { item ->
+            when (item) {
+                AppAction.Version -> {
+                    clipboardText = BuildConfig.VERSION_NAME
+                    Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+                }
 
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            Column {
-                val isFDroid = UpdateSource.fromString(currentSource) == UpdateSource.FDROID
-                val updateItemCount =
-                    run {
-                        var count = 0
-                        if (Vendor.updateSources.size > 1) {
-                            count += 1
-                        }
-                        if (Vendor.hasCustomUpdate) {
-                            count += 1
-                        }
-                        if (Vendor.hasCustomUpdate && !isFDroid) {
-                            count += 1
-                        }
-                        if (isFDroid) {
-                            count += 1
-                        }
-                        count += 1
-                        if (Vendor.hasCustomUpdate) {
-                            count += 1
-                            if (silentInstallEnabled) {
-                                count += 1
-                                if (silentInstallMethod == "SHIZUKU" && !isMethodAvailable) {
-                                    count += 1
-                                }
-                                if (silentInstallMethod == "PACKAGE_INSTALLER" && !isMethodAvailable) {
-                                    count += 1
-                                }
-                            }
-                        }
-                        if (Vendor.hasCustomUpdate) {
-                            count += 1
-                        }
-                        count
-                    }
+                AppAction.Language -> {
+                    showLanguageDialog = true
+                }
 
-                var updateItemIndex = 0
-                fun updateItemModifier(): Modifier {
-                    val index = updateItemIndex++
-                    return when {
-                        updateItemCount == 1 -> Modifier.clip(RoundedCornerShape(12.dp))
-                        index == 0 -> Modifier.clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                        index == updateItemCount - 1 ->
-                            Modifier.clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                        else -> Modifier
+                AppAction.Notifications -> {
+                    if (notificationEnabled) {
+                        showDisableNotificationDialog = true
+                    } else {
+                        navController.navigate("settings/permissions")
                     }
                 }
 
-                if (Vendor.updateSources.size > 1) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.update_source),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            val sourceName = when (UpdateSource.fromString(currentSource)) {
-                                UpdateSource.GITHUB -> stringResource(R.string.update_source_github)
-                                UpdateSource.FDROID -> stringResource(R.string.update_source_fdroid)
-                            }
-                            Text(sourceName, style = MaterialTheme.typography.bodyMedium)
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.NewReleases,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        updateItemModifier()
-                            .clickable { showSourceDialog = true },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
+                AppAction.Speed -> {
+                    dynamicNotification = !dynamicNotification
+                    Settings.dynamicNotification = dynamicNotification
+                    notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Restart)
                 }
 
-                if (Vendor.hasCustomUpdate) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.update_track),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            val trackName = if (isFDroid) {
-                                stringResource(R.string.update_track_stable)
-                            } else {
-                                when (UpdateTrack.fromString(currentTrack)) {
-                                    UpdateTrack.STABLE -> stringResource(R.string.update_track_stable)
-                                    UpdateTrack.BETA -> stringResource(R.string.update_track_beta)
-                                }
-                            }
-                            Text(trackName, style = MaterialTheme.typography.bodyMedium)
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.NewReleases,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        updateItemModifier().let {
-                            if (isFDroid) it.alpha(0.38f) else it.clickable { showTrackDialog = true }
-                        },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
+                AppAction.Terminal -> {
+                    navController.navigate("settings/tailscale/terminal_config")
                 }
 
-                if (Vendor.hasCustomUpdate && !isFDroid) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.github_token),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                stringResource(R.string.github_token_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Key,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        updateItemModifier()
-                            .clickable { showGitHubTokenDialog = true },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
+                AppAction.Automatic -> {
+                    checkUpdateEnabled = !checkUpdateEnabled
+                    Settings.checkUpdateEnabled = checkUpdateEnabled
                 }
 
-                if (isFDroid) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.fdroid_mirror),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                Settings.fdroidMirror.name,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Speed,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        updateItemModifier()
-                            .clickable { navController.navigate("settings/fdroid_mirror") },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
+                AppAction.Source -> {
+                    showSourceDialog = true
                 }
 
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.check_update_automatic),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Autorenew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = checkUpdateEnabled,
-                            onCheckedChange = { checked ->
-                                checkUpdateEnabled = checked
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.checkUpdateEnabled = checked
-                                }
-                            },
-                        )
-                    },
-                    modifier = updateItemModifier(),
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
-                if (Vendor.hasCustomUpdate) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.silent_install),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                silentInstallError ?: stringResource(R.string.silent_install_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (silentInstallError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.AdminPanelSettings,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        trailingContent = {
-                            if (isVerifyingMethod) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    strokeWidth = 2.dp,
-                                )
-                            } else {
-                                Switch(
-                                    checked = silentInstallEnabled,
-                                    onCheckedChange = { checked ->
-                                        silentInstallEnabled = checked
-                                        Settings.silentInstallEnabled = checked
-                                        if (checked) {
-                                            isVerifyingMethod = true
-                                            scope.launch {
-                                                val success = withContext(Dispatchers.IO) {
-                                                    Vendor.verifySilentInstallMethod(silentInstallMethod)
-                                                }
-                                                isVerifyingMethod = false
-                                                isMethodAvailable = success
-                                                silentInstallError = if (success) {
-                                                    null
-                                                } else {
-                                                    when (silentInstallMethod) {
-                                                        "PACKAGE_INSTALLER" -> context.getString(R.string.package_installer_not_available)
-                                                        "SHIZUKU" -> context.getString(R.string.shizuku_not_available)
-                                                        else -> context.getString(R.string.silent_install_verify_failed, silentInstallMethod)
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            silentInstallError = null
-                                        }
-                                    },
-                                )
-                            }
-                        },
-                        modifier = updateItemModifier(),
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-
-                    if (silentInstallEnabled) {
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    stringResource(R.string.silent_install_method),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
-                            },
-                            supportingContent = {
-                                Text(
-                                    if (xposedActivated) {
-                                        stringResource(R.string.install_method_root)
-                                    } else {
-                                        when (silentInstallMethod) {
-                                            "PACKAGE_INSTALLER" -> stringResource(R.string.install_method_package_installer)
-                                            "SHIZUKU" -> stringResource(R.string.install_method_shizuku)
-                                            "ROOT" -> stringResource(R.string.install_method_root)
-                                            else -> silentInstallMethod
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            },
-                            leadingContent = {
-                                Icon(
-                                    imageVector = Icons.Outlined.Settings,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                            modifier =
-                            updateItemModifier()
-                                .let { if (!xposedActivated) it.clickable { showInstallMethodMenu = true } else it },
-                            colors =
-                            ListItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                            ),
-                        )
-
-                        if (silentInstallMethod == "SHIZUKU" && !isMethodAvailable) {
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(R.string.get_shizuku),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                },
-                                supportingContent = {
-                                    Text(
-                                        stringResource(R.string.shizuku_description),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
-                                leadingContent = {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Download,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                },
-                                modifier =
-                                updateItemModifier()
-                                    .clickable {
-                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/"))
-                                        context.startActivity(intent)
-                                    },
-                                colors =
-                                ListItemDefaults.colors(
-                                    containerColor = Color.Transparent,
-                                ),
-                            )
-                        }
-
-                        if (silentInstallMethod == "PACKAGE_INSTALLER" && !isMethodAvailable) {
-                            ListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(R.string.grant_install_permission),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                },
-                                supportingContent = {
-                                    Text(
-                                        stringResource(R.string.grant_install_permission_description),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
-                                leadingContent = {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Settings,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                },
-                                modifier =
-                                updateItemModifier()
-                                    .clickable {
-                                        val intent = Intent(
-                                            AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                            Uri.parse("package:${context.packageName}"),
-                                        )
-                                        context.startActivity(intent)
-                                    },
-                                colors =
-                                ListItemDefaults.colors(
-                                    containerColor = Color.Transparent,
-                                ),
-                            )
-                        }
-                    }
+                AppAction.Token -> {
+                    showGitHubTokenDialog = true
                 }
 
-                if (Vendor.hasCustomUpdate) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.auto_update),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                stringResource(R.string.auto_update_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.SystemUpdateAlt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = autoUpdateEnabled,
-                                onCheckedChange = { checked ->
-                                    autoUpdateEnabled = checked
-                                    scope.launch(Dispatchers.IO) {
-                                        Settings.autoUpdateEnabled = checked
-                                        Vendor.scheduleAutoUpdate()
-                                    }
-                                },
-                            )
-                        },
-                        modifier = updateItemModifier(),
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
+                AppAction.Mirror -> {
+                    navController.navigate("settings/fdroid_mirror")
+                }
+
+                AppAction.Track -> {
+                    showTrackDialog = true
+                }
+
+                AppAction.Check -> {
+                    checkUpdates()
+                }
+
+                AppAction.Download -> {
+                    showUpdateAvailableDialog = true
+                }
+
+                AppAction.Silent -> {
+                    silentInstallEnabled = !silentInstallEnabled
+                    Settings.silentInstallEnabled = silentInstallEnabled
+                    if (silentInstallEnabled) verify() else silentInstallError = null
+                }
+
+                AppAction.Method -> {
+                    if (!xposedActivated) showInstallMethodMenu = true else showErrorDialog = "安装方式由已激活的模块管理。"
+                }
+
+                AppAction.Permission -> {
+                    navController.navigate("settings/permissions")
+                }
+
+                AppAction.Background -> {
+                    autoUpdateEnabled = !autoUpdateEnabled
+                    Settings.autoUpdateEnabled = autoUpdateEnabled
+                }
+
+                AppAction.Cache -> {
+                    clear = true
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Action Section
-        Text(
-            text = stringResource(R.string.action),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-        )
-
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            Column {
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.check_update),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        if (isChecking) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                            )
-                        }
-                    },
-                    modifier =
-                    Modifier
-                        .clip(
-                            if (hasUpdate) {
-                                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                            } else {
-                                RoundedCornerShape(12.dp)
-                            },
-                        )
-                        .clickable(enabled = !isChecking) {
-                            scope.launch {
-                                UpdateState.isChecking.value = true
-                                withContext(Dispatchers.IO) {
-                                    try {
-                                        val result = Vendor.checkUpdateAsync()
-                                        UpdateState.setUpdate(result)
-                                        if (result == null) {
-                                            showErrorDialog = context.getString(R.string.no_updates_available)
-                                        } else {
-                                            showUpdateAvailableDialog = true
-                                        }
-                                    } catch (_: UpdateCheckException.TrackNotSupported) {
-                                        UpdateState.setUpdate(null)
-                                        showErrorDialog = context.getString(R.string.update_track_not_supported)
-                                    } catch (e: Exception) {
-                                        Log.e("AppSettingsScreen", "checkUpdateAsync failed", e)
-                                        UpdateState.setUpdate(null)
-                                        showErrorDialog = e.message
-                                    }
-                                }
-                                UpdateState.isChecking.value = false
-                            }
-                        },
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
-                if (hasUpdate && updateInfo != null) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.update),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                updateInfo!!.versionName,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Download,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .clickable {
-                                showUpdateAvailableDialog = true
-                            },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-                }
+    }
+    if (clear) {
+        Confirm("清理缓存？", cacheSizeText, "清理", { clear = false }) {
+            clear = false
+            scope.launch {
+                withContext(Dispatchers.IO) { context.cacheDir?.listFiles()?.forEach { it.deleteRecursively() } }
+                refreshCacheSize()
             }
         }
     }
@@ -1361,12 +593,13 @@ private fun UpdateSourceDialog(
     onSourceSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sources = listOf(
-        "github" to stringResource(R.string.update_source_github),
-        "fdroid" to stringResource(R.string.update_source_fdroid),
-    )
+    val sources =
+        listOf(
+            "github" to stringResource(R.string.update_source_github),
+            "fdroid" to stringResource(R.string.update_source_fdroid),
+        )
 
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.update_source)) },
         text = {
@@ -1374,11 +607,11 @@ private fun UpdateSourceDialog(
                 sources.forEach { (value, label) ->
                     Row(
                         modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onSourceSelected(value) }
-                            .padding(vertical = 8.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onSourceSelected(value) }
+                                .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -1408,12 +641,13 @@ private fun UpdateTrackDialog(
     onTrackSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val tracks = listOf(
-        "stable" to stringResource(R.string.update_track_stable),
-        "beta" to stringResource(R.string.update_track_beta),
-    )
+    val tracks =
+        listOf(
+            "stable" to stringResource(R.string.update_track_stable),
+            "beta" to stringResource(R.string.update_track_beta),
+        )
 
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.update_track)) },
         text = {
@@ -1421,11 +655,11 @@ private fun UpdateTrackDialog(
                 tracks.forEach { (value, label) ->
                     Row(
                         modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onTrackSelected(value) }
-                            .padding(vertical = 8.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onTrackSelected(value) }
+                                .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -1458,7 +692,7 @@ private fun GitHubTokenDialog(
     var token by remember(currentToken) { mutableStateOf(currentToken) }
     var tokenVisible by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.github_token)) },
         text = {
@@ -1499,18 +733,18 @@ private fun LanguageDialog(
     onLocaleSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.language)) },
         text = {
             Column {
                 Row(
                     modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onLocaleSelected("") }
-                        .padding(vertical = 8.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onLocaleSelected("") }
+                            .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(
@@ -1527,11 +761,11 @@ private fun LanguageDialog(
                     val tag = locale.toLanguageTag()
                     Row(
                         modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onLocaleSelected(tag) }
-                            .padding(vertical = 8.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onLocaleSelected(tag) }
+                                .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -1576,19 +810,21 @@ private fun getSupportedLocales(context: Context): List<Locale> {
 private fun parseLocalesConfig(context: Context): List<Locale> {
     val locales = mutableListOf<Locale>()
     try {
-        val resId = context.resources.getIdentifier(
-            "_generated_res_locale_config",
-            "xml",
-            context.packageName,
-        )
+        val resId =
+            context.resources.getIdentifier(
+                "_generated_res_locale_config",
+                "xml",
+                context.packageName,
+            )
         if (resId == 0) return emptyList()
         val parser = context.resources.getXml(resId)
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
             if (parser.eventType == XmlPullParser.START_TAG && parser.name == "locale") {
-                val name = parser.getAttributeValue(
-                    "http://schemas.android.com/apk/res/android",
-                    "name",
-                )
+                val name =
+                    parser.getAttributeValue(
+                        "http://schemas.android.com/apk/res/android",
+                        "name",
+                    )
                 if (name != null) {
                     locales.add(Locale.forLanguageTag(name))
                 }
@@ -1605,15 +841,16 @@ private fun InstallMethodDialog(
     onMethodSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val methods = buildList {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            add("PACKAGE_INSTALLER" to stringResource(R.string.install_method_package_installer))
+    val methods =
+        buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add("PACKAGE_INSTALLER" to stringResource(R.string.install_method_package_installer))
+            }
+            add("SHIZUKU" to stringResource(R.string.install_method_shizuku))
+            add("ROOT" to stringResource(R.string.install_method_root))
         }
-        add("SHIZUKU" to stringResource(R.string.install_method_shizuku))
-        add("ROOT" to stringResource(R.string.install_method_root))
-    }
 
-    AlertDialog(
+    DetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.silent_install_method)) },
         text = {
@@ -1621,11 +858,11 @@ private fun InstallMethodDialog(
                 methods.forEach { (value, label) ->
                     Row(
                         modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { onMethodSelected(value) }
-                            .padding(vertical = 8.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onMethodSelected(value) }
+                                .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(

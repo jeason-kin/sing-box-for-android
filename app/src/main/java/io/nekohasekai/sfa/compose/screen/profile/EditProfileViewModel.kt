@@ -53,6 +53,7 @@ data class EditProfileUiState(
     val isUpdating: Boolean = false,
     val showUpdateSuccess: Boolean = false,
     val isSaving: Boolean = false,
+    val saved: Boolean = false,
     val errorMessage: String? = null,
     val autoUpdateIntervalError: String? = null,
     val showIconDialog: Boolean = false,
@@ -66,7 +67,17 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
     var pendingExportContent: String? = null
     var pendingExportFileName: String? = null
 
+    fun reloadTargets() {
+        val profile = _uiState.value.profile ?: return
+        if (profile.typed.type != TypedProfile.Type.Local) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val items = runCatching { SubscriptionConfig.selectors(File(profile.typed.path).readText()) }.getOrNull() ?: return@launch
+            _uiState.update { it.copy(subscriptionTargets = items) }
+        }
+    }
+
     fun loadProfile(profileId: Long) {
+        if (_uiState.value.profile?.id == profileId) return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val profile = ProfileManager.get(profileId)
@@ -238,6 +249,7 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                     profile.name = state.name
                     profile.icon = state.icon
                     profile.typed.remoteURL = state.remoteUrl
+                    profile.typed.subscriptionUserAgent = state.subscriptionUserAgent
                     profile.typed.autoUpdate = state.autoUpdate
                     profile.typed.autoUpdateInterval = state.autoUpdateInterval
                     ProfileManager.update(profile)
@@ -250,6 +262,7 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                 // Update UI state with new original values
                 _uiState.update {
                     it.copy(
+                        saved = true,
                         originalName = state.name,
                         originalIcon = state.icon,
                         profile = saved.profile,

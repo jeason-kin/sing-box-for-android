@@ -140,7 +140,9 @@ object RemoteControlManager : CommandClient.Handler {
             } else {
                 Application.application.getString(R.string.remote_connect_failed, server.displayName)
             }
-        exitRemoteControl()
-        GlobalEventBus.emit(UiEvent.ErrorMessage("$description\n$message"))
+        // A lost remote session must never silently retarget a pending operation at this phone.
+        _isConnected.value = false
+        _startedAt.value = null
+        GlobalEventBus.emit(UiEvent.ErrorMessage("$description。请在远程控制中重试连接或断开并返回本机。"))
     }
 }

@@ -1,7 +1,6 @@
 package io.nekohasekai.sfa.compose.screen.settings
 
 import android.webkit.URLUtil
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,21 +20,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -53,6 +48,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.nekohasekai.libbox.Libbox
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.glass.DetailButton
+import io.nekohasekai.sfa.compose.glass.DetailCard
+import io.nekohasekai.sfa.compose.glass.DetailItem
+import io.nekohasekai.sfa.compose.glass.DetailTopBar
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.database.Settings
@@ -67,7 +66,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun FDroidMirrorScreen(navController: NavController) {
     OverrideTopBar {
-        TopAppBar(
+        DetailTopBar(
             title = { Text(stringResource(R.string.fdroid_mirror)) },
             navigationIcon = {
                 IconButton(onClick = { navController.navigateUp() }) {
@@ -93,9 +92,10 @@ fun FDroidMirrorScreen(navController: NavController) {
     var customMirrors by remember { mutableStateOf(Settings.fdroidCustomMirrors) }
 
     val builtinMirrors = FDroidMirror.builtin
-    val parsedCustomMirrors = remember(customMirrors) {
-        customMirrors.associateWith(FDroidMirror::fromCustom)
-    }
+    val parsedCustomMirrors =
+        remember(customMirrors) {
+            customMirrors.associateWith(FDroidMirror::fromCustom)
+        }
 
     val allMirrors = builtinMirrors + parsedCustomMirrors.values
 
@@ -109,18 +109,19 @@ fun FDroidMirrorScreen(navController: NavController) {
         latencyResults.clear()
         latencyErrors.clear()
         scope.launch {
-            allMirrors.map { mirror ->
-                async(Dispatchers.IO) {
-                    val r = Libbox.pingFDroidMirror(mirror.url)
-                    withContext(Dispatchers.Main) {
-                        if (r.latencyMs < 0) {
-                            latencyErrors[mirror.url] = true
-                        } else {
-                            latencyResults[mirror.url] = r.latencyMs
+            allMirrors
+                .map { mirror ->
+                    async(Dispatchers.IO) {
+                        val r = Libbox.pingFDroidMirror(mirror.url)
+                        withContext(Dispatchers.Main) {
+                            if (r.latencyMs < 0) {
+                                latencyErrors[mirror.url] = true
+                            } else {
+                                latencyResults[mirror.url] = r.latencyMs
+                            }
                         }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
             val fastest = latencyResults.minByOrNull { it.value }
             if (fastest != null) {
                 selectMirror(allMirrors.first { it.url == fastest.key })
@@ -129,29 +130,31 @@ fun FDroidMirrorScreen(navController: NavController) {
         }
     }
 
-    val grouped = remember(builtinMirrors) {
-        builtinMirrors.groupBy { it.country }
-    }
+    val grouped =
+        remember(builtinMirrors) {
+            builtinMirrors.groupBy { it.country }
+        }
     val countryOrder = remember(grouped) { grouped.keys.toList() }
 
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(
-                top = scaffoldPadding.calculateTopPadding() + 8.dp,
-                bottom = scaffoldPadding.calculateBottomPadding() + 8.dp,
-            ),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    top = scaffoldPadding.calculateTopPadding() + 8.dp,
+                    bottom = scaffoldPadding.calculateBottomPadding() + 8.dp,
+                ),
     ) {
         FilledTonalButton(
             onClick = { testAllMirrors() },
             enabled = !isTesting,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
         ) {
             if (isTesting) {
                 CircularProgressIndicator(
@@ -183,26 +186,40 @@ fun FDroidMirrorScreen(navController: NavController) {
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
             )
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
+            DetailCard(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
             ) {
                 Column {
                     mirrors.forEachIndexed { index, mirror ->
-                        val shape = when {
-                            mirrors.size == 1 -> RoundedCornerShape(12.dp)
-                            index == 0 -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                            index == mirrors.lastIndex -> RoundedCornerShape(
-                                bottomStart = 12.dp,
-                                bottomEnd = 12.dp,
-                            )
-                            else -> RoundedCornerShape(0.dp)
-                        }
-                        ListItem(
+                        val shape =
+                            when {
+                                mirrors.size == 1 -> {
+                                    RoundedCornerShape(12.dp)
+                                }
+
+                                index == 0 -> {
+                                    RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                                }
+
+                                index == mirrors.lastIndex -> {
+                                    RoundedCornerShape(
+                                        bottomStart = 12.dp,
+                                        bottomEnd = 12.dp,
+                                    )
+                                }
+
+                                else -> {
+                                    RoundedCornerShape(0.dp)
+                                }
+                            }
+                        DetailItem(
                             headlineContent = {
                                 Text(
                                     mirror.name,
@@ -222,12 +239,14 @@ fun FDroidMirrorScreen(navController: NavController) {
                                     latencyErrors = latencyErrors,
                                 )
                             },
-                            modifier = Modifier
-                                .clip(shape)
-                                .clickable { selectMirror(mirror) },
-                            colors = ListItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                            ),
+                            modifier =
+                                Modifier
+                                    .clip(shape)
+                                    .clickable { selectMirror(mirror) },
+                            colors =
+                                ListItemDefaults.colors(
+                                    containerColor = Color.Transparent,
+                                ),
                         )
                     }
                 }
@@ -243,27 +262,41 @@ fun FDroidMirrorScreen(navController: NavController) {
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
         )
 
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+        DetailCard(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
         ) {
             Column {
                 parsedCustomMirrors.entries.forEachIndexed { index, (encoded, mirror) ->
                     val isLast = index == parsedCustomMirrors.size - 1 && !showAddForm
-                    val shape = when {
-                        index == 0 && isLast -> RoundedCornerShape(12.dp)
-                        index == 0 -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                        isLast -> RoundedCornerShape(
-                            bottomStart = 12.dp,
-                            bottomEnd = 12.dp,
-                        )
-                        else -> RoundedCornerShape(0.dp)
-                    }
-                    ListItem(
+                    val shape =
+                        when {
+                            index == 0 && isLast -> {
+                                RoundedCornerShape(12.dp)
+                            }
+
+                            index == 0 -> {
+                                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                            }
+
+                            isLast -> {
+                                RoundedCornerShape(
+                                    bottomStart = 12.dp,
+                                    bottomEnd = 12.dp,
+                                )
+                            }
+
+                            else -> {
+                                RoundedCornerShape(0.dp)
+                            }
+                        }
+                    DetailItem(
                         headlineContent = {
                             Text(
                                 mirror.name,
@@ -307,20 +340,23 @@ fun FDroidMirrorScreen(navController: NavController) {
                                 }
                             }
                         },
-                        modifier = Modifier
-                            .clip(shape)
-                            .clickable { selectMirror(mirror) },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
+                        modifier =
+                            Modifier
+                                .clip(shape)
+                                .clickable { selectMirror(mirror) },
+                        colors =
+                            ListItemDefaults.colors(
+                                containerColor = Color.Transparent,
+                            ),
                     )
                 }
 
                 if (showAddForm) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         OutlinedTextField(
@@ -347,11 +383,11 @@ fun FDroidMirrorScreen(navController: NavController) {
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Button(onClick = {
+                            DetailButton(onClick = {
                                 val url = newMirrorUrl.trim().trimEnd('/')
                                 if (!URLUtil.isHttpsUrl(url)) {
                                     urlError = invalidUrlMessage
-                                    return@Button
+                                    return@DetailButton
                                 }
                                 val name = newMirrorName.trim().ifEmpty { url }
                                 val encoded = "$name|$url"
@@ -369,7 +405,7 @@ fun FDroidMirrorScreen(navController: NavController) {
                         }
                     }
                 } else {
-                    ListItem(
+                    DetailItem(
                         headlineContent = {
                             Text(
                                 stringResource(R.string.fdroid_mirror_add),
@@ -384,18 +420,19 @@ fun FDroidMirrorScreen(navController: NavController) {
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         },
-                        modifier = Modifier
-                            .clip(
-                                if (parsedCustomMirrors.isEmpty()) {
-                                    RoundedCornerShape(12.dp)
-                                } else {
-                                    RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
-                                },
-                            )
-                            .clickable { showAddForm = true },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
+                        modifier =
+                            Modifier
+                                .clip(
+                                    if (parsedCustomMirrors.isEmpty()) {
+                                        RoundedCornerShape(12.dp)
+                                    } else {
+                                        RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                                    },
+                                ).clickable { showAddForm = true },
+                        colors =
+                            ListItemDefaults.colors(
+                                containerColor = Color.Transparent,
+                            ),
                     )
                 }
             }
@@ -418,13 +455,15 @@ private fun LatencyBadge(
             Text(
                 text = stringResource(R.string.fdroid_mirror_latency, latency),
                 style = MaterialTheme.typography.labelMedium,
-                color = when {
-                    latency < 100 -> MaterialTheme.colorScheme.primary
-                    latency < 500 -> MaterialTheme.colorScheme.onSurfaceVariant
-                    else -> MaterialTheme.colorScheme.error
-                },
+                color =
+                    when {
+                        latency < 100 -> MaterialTheme.colorScheme.primary
+                        latency < 500 -> MaterialTheme.colorScheme.onSurfaceVariant
+                        else -> MaterialTheme.colorScheme.error
+                    },
             )
         }
+
         failed -> {
             Text(
                 text = stringResource(R.string.fdroid_mirror_failed),
@@ -432,6 +471,7 @@ private fun LatencyBadge(
                 color = MaterialTheme.colorScheme.error,
             )
         }
+
         else -> {}
     }
 }

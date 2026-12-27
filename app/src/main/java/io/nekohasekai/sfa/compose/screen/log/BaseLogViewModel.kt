@@ -123,19 +123,16 @@ abstract class BaseLogViewModel :
 
     override fun getAllLogsText(): String = _uiState.value.logs.joinToString("\n") { AnsiColorUtils.stripAnsi(it.entry.message) }
 
+    protected open fun matchesLevel(level: LogLevel, filter: LogLevel, default: LogLevel): Boolean =
+        level.priority <= (if (filter == LogLevel.Default) default else filter).priority
+
     protected fun updateDisplayedLogs() {
         val currentState = _uiState.value
-        val levelPriority =
-            if (currentState.filterLogLevel != LogLevel.Default) {
-                currentState.filterLogLevel.priority
-            } else {
-                currentState.defaultLogLevel.priority
-            }
         val searchQuery = currentState.searchQuery
 
         val logsToDisplay =
             allLogs.asSequence()
-                .filter { log -> log.entry.level.priority <= levelPriority }
+                .filter { log -> matchesLevel(log.entry.level, currentState.filterLogLevel, currentState.defaultLogLevel) }
                 .filter { log ->
                     searchQuery.isEmpty() || log.entry.message.contains(searchQuery, ignoreCase = true)
                 }
